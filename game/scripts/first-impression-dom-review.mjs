@@ -36,7 +36,7 @@ try{
   await page.waitForSelector('.village-guide[open]');
   assert.equal(await page.locator('[data-guide-mood="learn"]').getAttribute('aria-pressed'),'true');
   assert.deepEqual(await page.locator('[data-guide-start]:visible').evaluateAll(es=>es.map(e=>e.dataset.guideStart)),['homeStudy']);
-  for(const [mood,expected] of [['rest',['park']],['play',['amusementIsland']],['learn',['homeStudy']],['all',['park','amusementIsland','homeStudy']]]){
+  for(const [mood,expected] of [['rest',['park']],['play',['photoStudio']],['learn',['homeStudy']],['all',['park','photoStudio','homeStudy']]]){
    await press(`[data-guide-mood="${mood}"]`);
    assert.deepEqual(await page.locator('[data-guide-start]:visible').evaluateAll(es=>es.map(e=>e.dataset.guideStart)),expected);
   }

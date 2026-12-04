@@ -1,4 +1,4 @@
-import {GARDEN_BED_IDS,isGardenBed} from '../world/garden-layout.js';
+import {GARDEN_BEDS,GARDEN_BED_IDS,isGardenBed} from '../world/garden-layout.js';
 import {DISCOVERIES} from '../world/activities.js';
 export const FLOWER_RECIPES={
  'flower-vase':{label:'들꽃 꽃병',cost:1},
@@ -37,4 +37,19 @@ export function gardenInteraction(target,garden=initialGarden()){
  if(!isGardenBed(target?.id))return target;
  if(garden.phase==='seed')return {...target,label:'꽃밭에 물 주기',text:'물을 준 뒤 서로 다른 놀이 두 가지를 즐기면 꽃이 피어요. 기다리거나 매일 찾아올 필요는 없어요.'};
  return {...target,type:'garden',label:gardenCanHarvest(garden,target.id)?`${target.label.split(' · ')[0]} · 꽃잎 3개 수확하기`:garden.phase==='ready'?'이미 딴 꽃밭 · 다른 꽃밭 찾기':'자라는 꽃 살펴보기'};
+}
+
+const GROWTH_VISITS=[
+ {activityId:'playground.swing',moment:'cloud-swing',roomId:'playground',label:'놀이터에서 그네 타기',arrival:'그네 앞에서 ‘그네에 올라타기’를 눌러요'},
+ {activityId:'park.bench',moment:'pond-sky',roomId:'park',label:'공원에서 연못 바라보기',arrival:'연못을 바라보는 벤치에 잠깐 앉아 보세요'}
+];
+
+export function gardenNextVisit({garden=initialGarden(),ownedItemIds=[]}={}){
+ const decoration=Object.entries(FLOWER_RECIPES).find(([id,recipe])=>!ownedItemIds.includes(id)&&recipe.cost<=garden.petals);
+ if(decoration)return {roomId:'home',decorationId:decoration[0],label:'집에서 꽃 장식 만들기'};
+ if(garden.phase==='growing')return GROWTH_VISITS.find(visit=>!garden.moments.includes(visit.moment));
+ const bed=GARDEN_BEDS.find(bed=>!garden.harvestedBedIds?.includes(bed.id));
+ if(!bed)return null;
+ const watering=garden.phase==='seed';
+ return {roomId:'park',activityId:bed.id,label:watering?'꽃밭에 물 주러 가기':bed.label+' 꽃잎 거두러 가기',arrival:watering?bed.label+' 앞에서 ‘물 주기’를 눌러요':bed.label+' 앞에서 꽃잎을 거둬요'};
 }

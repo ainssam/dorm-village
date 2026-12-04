@@ -37,6 +37,35 @@ export function buildCoasterView(def){const root=new THREE.Group();root.name=def
  // Low still planting stays outside both track and the full-size support envelope.
  for(const[x,z]of[[-.45,-.95],[.45,-.95],[-.45,.95],[.45,.95]]){cylinder(.23,.27,.16,P.wood,x,.12,z);sphere(.31,P.mint,x,.32,z,1,.65,1);sphere(.10,P.rose,x+.13,.50,z,1,.6,1);}
  addMeadow(root,{name:'coaster.flower-garden',seed:62,patches:[{x:0,z:0,r:.55,count:40},{x:0,z:1.1,r:.35,count:20},{x:0,z:-1.1,r:.35,count:20}]});
+ // Keep both small scenes inside the existing track garden and out of the boarding aisle.
+ const pond=new THREE.Group();
+ pond.name='coaster.waterlily-pond';
+ pond.position.set(0,0,-.65);
+ root.add(pond);
+ cylinder(.62,.63,.055,'#f4e3c3',0,.052,0,pond);
+ cylinder(.53,.54,.048,'#81b6bf',0,.079,0,pond);
+ for(const [x,z] of [[-.23,.01],[.18,-.18],[.21,.22]]){
+  cylinder(.12,.13,.022,'#6e9a78',x,.116,z,pond);
+  sphere(.066,'#faacb4',x,.151,z,1,.55,1,pond);
+ }
+
+ const flowers=new THREE.Group();
+ flowers.name='coaster.pinwheel-garden';
+ flowers.position.set(0,0,1.48);
+ root.add(flowers);
+ for(const [x,z,height,color,angle] of [[-.35,.05,.69,'#e7a17e',0],[.08,-.18,1.02,'#f1c86d',.7],[.38,.12,.57,'#c2a0d4',-.65]]){
+  cylinder(.018,.023,height,'#688e73',x,height/2,z,flowers);
+  const head=new THREE.Group();
+  head.position.set(x,height,z);
+  head.rotation.y=angle;
+  flowers.add(head);
+  for(let blade=0;blade<4;blade++){
+   const pose=blade*Math.PI/2;
+   const petal=box(.09,.18,.035,color,.13*Math.sin(pose),.13*Math.cos(pose),0,.015,head);
+   petal.rotation.z=-pose+.35;
+  }
+  sphere(.055,'#fff1d3',0,0,.028,1,1,1,head);
+ }
  box(7.55,.30,9.5,P.wood,.675,-.26,0,.10);
  let disposed=false;function setCoasterFrame(f){if(disposed)return;player.group.position.set(f?.carX??C.dock.x,f?.carY??C.railY+C.railRadius,f?.carZ??C.dock.z);player.group.rotation.set(f?.carPitch??0,f?.carYaw??0,f?.carRoll??0,'YXZ');const amount=Math.max(0,Math.min(1,f?.coasterBridge??1));bridge.visible=amount>0;bridge.position.y=C.railY+C.railRadius-(1-amount)*1.05;player.gate.position.y=.83-.53*Math.max(0,Math.min(1,f?.coasterGate??1));}
  setCoasterFrame();root.updateMatrixWorld(true);return{root,stars:[],occluders:[],camera:def.camera,setCoasterFrame,sync(){},setActivityProgress(){},dispose(){if(disposed)return;disposed=true;disposeToyTree(root);}};

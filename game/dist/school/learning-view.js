@@ -6,7 +6,7 @@ const pressed=(selector,value,key)=>all(selector).forEach(b=>b.setAttribute('ari
 const canvas=(id,label)=>`<canvas id="${id}" class="learning-canvas" width="640" height="360" role="img" aria-label="${label}"></canvas>`;
 const feedback=()=>'<p id="learning-status" class="learning-feedback" role="status" aria-live="polite">움직여 보고, 달라진 것을 살펴봐요</p>';
 const say=t=>{$('#learning-status').textContent=t;};
-const finish='<p class="caption">시간 제한과 점수는 없어요. 언제든 닫고 다시 놀 수 있어요. 이번 탐색은 저장되지 않아요.</p><div class="school-tool-row"><button data-close>마을로 돌아가기</button></div>';
+const finish='<p class="caption">시간 제한과 점수는 없어요. 언제든 닫고 다시 놀 수 있어요. 이번 탐색은 저장되지 않아요.</p>';
 function source(l){return `<details class="learning-source"><summary>어떤 고교 개념일까요?</summary><p>${l.subject} · [${l.standard}]</p><p>${l.connection}</p><p class="caption">${l.location}</p><p><a href="${l.source}" target="_blank" rel="noopener noreferrer">교육과정 원문 안내</a></p><p class="caption">${l.limit}</p><p class="caption">과목의 일부를 가볍게 탐색하는 활동이에요. 학교별 이수 학년은 다르며, 이 놀이만으로 성취기준 전체를 평가하거나 학습효과를 보장하지 않아요.</p></details>`;}
 export function createLearningTools({ui,applyArt=()=>{},getAudio=null}){
  const open=(id,body,mount)=>{const l=LESSONS[id];return ui.workshop(l.title,`<div class="learning-workspace"><p class="learning-kicker">${l.concept}</p>${body}${source(l)}${finish}</div>`,mount);};

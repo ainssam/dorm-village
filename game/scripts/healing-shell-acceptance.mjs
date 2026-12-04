@@ -43,7 +43,7 @@ try{
    await press('#camera-home');
    await page.keyboard.press('Escape');assert.equal(await page.locator('#hud-menu').getAttribute('aria-expanded'),'false');assert.equal(await page.evaluate(()=>document.activeElement.id),'hud-menu');
    await press('#hud-menu');await press('#play-guide');
-   for(const [mood,room] of [['rest','park'],['play','amusementIsland'],['learn','homeStudy']]){await press(`[data-guide-mood="${mood}"]`);assert.equal(await page.locator('[data-guide-start]:visible').count(),1);assert.ok(await page.locator(`[data-guide-start="${room}"]`).isVisible());}
+   for(const [mood,room] of [['rest','park'],['play','photoStudio'],['learn','homeStudy']]){await press(`[data-guide-mood="${mood}"]`);assert.equal(await page.locator('[data-guide-start]:visible').count(),1);assert.ok(await page.locator(`[data-guide-start="${room}"]`).isVisible());}
    await press('[data-guide-mood="all"]');await page.locator('#guide-search').fill('피아노');assert.equal(await page.locator('[data-guide-place]').count(),1);
    await press('[data-guide-place="music"]');await arrived('music');
    await press('#hud-menu');await press('#daybook');await page.waitForSelector('.daybook[open]');

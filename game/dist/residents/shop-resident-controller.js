@@ -1,3 +1,4 @@
+import {dialogueLabel} from './dialogue-label.js';
 import {ResidentCourtesy} from './resident-courtesy.js';
 import {canMove,RADIUS} from '../physics.js';
 import {lineClear} from '../interactions.js';
@@ -31,7 +32,7 @@ export class ShopResidentController{
    r.x=x;r.z=z;r.distance+=amount;r.moving=true;
   }
  }
- interactions(){return this.residents.map(r=>({id:'resident.'+r.id,type:'resident',residentId:r.id,at:r.spec.talkAt??{x:r.x,z:r.z},radius:r.spec.interactionRadius,label:r.spec.name+'와 이야기하기',name:r.spec.name,role:r.spec.role,text:r.spec.text}));}
+ interactions(){return this.residents.map(r=>({id:'resident.'+r.id,type:'resident',residentId:r.id,at:r.spec.talkAt??{x:r.x,z:r.z},radius:r.spec.interactionRadius,label:dialogueLabel(r.spec.name),name:r.spec.name,role:r.spec.role,text:r.spec.text}));}
  collisionWorld(){return {...this.room,circles:[...(this.room.circles??[]),...this.residents.map(r=>({x:r.x,z:r.z,radius:r.spec.radius,...(Number.isFinite(r.spec.floorY)?{floor:r.spec.floor,floorY:r.spec.floorY,supportY:r.spec.floorY,minY:r.spec.floorY,maxY:r.spec.floorY+(r.height??1.8)}:{})}))]};}
  snapshot(){return this.residents.map(({id,x,z,yaw,moving,action,phase,distance})=>({id,x,z,yaw,moving,action,phase,distance}));}
 }

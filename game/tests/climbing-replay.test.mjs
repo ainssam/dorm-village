@@ -18,7 +18,7 @@ function fixture(){
  controller.open();controller.tick(1/30);
  const click=id=>nodes.get('#climbing-'+id).dispatch('click');
  function until(predicate){for(let n=0;n<1000&&!predicate();n++)controller.tick(1/30);assert(predicate(),'controller did not reach expected state');}
- function complete(){click('start');for(let n=1;n<=6;n++){click('choice-0');until(()=>controller.snapshot().completed===n);}assert.equal(controller.snapshot().state,'complete');}
+ function complete(firstChoice=0){click('start');for(let n=1;n<=6;n++){click('choice-'+(n===1?firstChoice:0));until(()=>controller.snapshot().completed===n);}assert.equal(controller.snapshot().state,'complete');}
  return{controller,nodes,click,until,complete};
 }
 
@@ -38,5 +38,17 @@ test('steady climbing status is not re-announced on every animation frame',()=>{
  const f=fixture();try{let writes=0;for(const id of['status','score']){const node=f.nodes.get('#climbing-'+id);let text=node.textContent;Object.defineProperty(node,'textContent',{get:()=>text,set:value=>{writes++;text=value;}});}
  for(let i=0;i<120;i++)f.controller.tick(1/30);assert.equal(writes,0,'unchanged live-region content stays untouched');
  f.click('start');assert(writes>0,'a meaningful state change still announces');
+ }finally{f.controller.cancel();}
+});
+
+test('the lower and higher starts are acknowledged only after finishing each route',()=>{
+ const f=fixture();try{
+  f.complete();
+  const journal=()=>f.nodes.get('#climbing-route')?.textContent;
+  assert.match(journal(),/낮은 손잡이.*높은 손잡이/);
+  f.click('start');
+  f.until(()=>f.controller.snapshot().state==='stopped');
+  f.complete(1);
+  assert.match(journal(),/낮은 길과 높은 길을 모두/);
  }finally{f.controller.cancel();}
 });

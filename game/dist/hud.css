@@ -59,9 +59,10 @@ body:has(dialog[open]) .camera-mouse-help,body.plaza-show .camera-mouse-help,bod
 .scene-top .mission-pill{top:max(104px,var(--hud-mission-top,104px))}
 
 /* Keep the instrument route visible when compact seating help is folded. */
-#piano-seat-play{min-height:48px;padding:8px 14px;font:inherit;font-size:20px;line-height:1.35;background:#f5dda0;color:#35534a;border:1px solid #b79d5c;border-radius:12px;pointer-events:auto}
-#piano-seat-play[hidden]{display:none}
-@media(max-width:640px),(max-height:520px){#stage[data-activity-active=true] .action-area:has(#piano-seat-play:not([hidden])){flex-wrap:wrap;width:min(330px,100%);justify-content:flex-end}#stage[data-activity-active=true] #piano-seat-play{flex:0 0 100%}}
+#piano-seat-play,#robot-seat-open,#photo-view-close{min-height:48px;padding:8px 14px;font:inherit;font-size:20px;line-height:1.35;background:#f5dda0;color:#35534a;border:1px solid #b79d5c;border-radius:12px;pointer-events:auto}
+#piano-seat-play[hidden],#robot-seat-open[hidden],#photo-view-close[hidden]{display:none}
+#stage:has(#photo-view-close:not([hidden])) .mission-pill{visibility:hidden}
+@media(max-width:640px),(max-height:520px){#stage[data-activity-active=true] .action-area:has(:is(#piano-seat-play,#robot-seat-open):not([hidden])){flex-wrap:wrap;width:min(330px,100%);justify-content:flex-end}#stage[data-activity-active=true] :is(#piano-seat-play,#robot-seat-open){flex:0 0 100%}}
 
 /* Optional guidance folds away; essential actions, errors and save warnings remain. */
 body[data-guidance=off] .mission-pill,body[data-guidance=off] #nearby-hint,body[data-guidance=off] .hints,body[data-guidance=off] #stick-help{display:none!important}

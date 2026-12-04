@@ -6,7 +6,7 @@
 
 - [게임 실행·수정 안내](game/README.md)
 - [코딩 도구를 위한 작업 안내](game/AGENTS.md)
-- [현재 공개된 도름마을](https://dormi-little-star-classroom.brave-mouse-9204.chatgpt.site)
+- [현재 공개된 도름마을](https://dorm-village.vercel.app/)
 
 `game/`은 2026년 10월 11일 공개된 v149를 기준으로 정리한 소스입니다. 게임의 JavaScript, 화면, 모델, 소리, 글꼴 및 필요한 라이선스 고지를 포함합니다. 실행과 검사는 `game/` 안에서 진행합니다.
 

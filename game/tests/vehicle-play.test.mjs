@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {KartRaceRide,KART_ACTIVITY} from '../dist/amusement/kart-ride.js';
 import {kartTrackPoint,kartTrackProgress} from '../dist/amusement/kart-track.js';
+import {CarouselRide} from '../dist/amusement/ride.js';
+import {CAROUSEL_ACTIVITY} from '../dist/amusement/layout.js';
 import {BumperRide,BUMPER_ACTIVITY} from '../dist/amusement/bumper-ride.js';
 import {bumperSafeArea} from '../dist/amusement/bumper-camera.js';
 import {mountKartInput} from '../dist/amusement/kart-input.js';
@@ -19,3 +21,35 @@ test('the upper-right activity guide does not collapse the driving viewport',()=
 test('native vehicle controls select practice, announce results, and retry without held input',t=>{const dom=bumperDom();t.after(dom.restore);const r=kart(),h=mountKartInput({stage:dom.stage,ride:r,walking:{clear(){}},isAllowed:()=>true});t.after(()=>h.dispose());dom.find('[data-kart-practice]').emit('click');assert.equal(r.raceState,'practice');dom.find('[data-kart-assist]').emit('click');assert.equal(r.assistance,true);dom.find('[data-kart-challenge]').emit('click');tick(r,3.1);finish(r);h.sync();assert.match(dom.find('[data-vehicle-result]').textContent,/완주/);assert.equal(dom.find('[data-vehicle-result]').getAttribute('aria-live'),'polite');h.element.emit('keydown',{code:'KeyW'});dom.find('[data-kart-retry]').emit('click');assert.equal(r.raceState,'countdown');assert.equal(r.throttle,0);assert.equal(dom.doc.activeElement,h.element);});
 test('bumper route uses native buttons and returns to free play without affecting movement ownership',t=>{const dom=bumperDom();t.after(dom.restore);const r=bumper(),h=mountBumperInput({stage:dom.stage,ride:r,walking:{clear(){}},isAllowed:()=>true,showDirections:false});t.after(()=>h.dispose());dom.find('[data-bumper-route]').emit('click');assert.equal(r.practiceState,'playing');assert.equal(dom.doc.activeElement,h.element);dom.find('[data-bumper-free]').emit('click');assert.equal(r.practiceState,'free');h.element.emit('keydown',{code:'KeyW'});assert.equal(r.throttle,1);});
 test('a real new kart boarding defaults to calm assisted practice until the user chooses timing',t=>{const dom=bumperDom();t.after(dom.restore);const r=new KartRaceRide(KART_ACTIVITY,{...KART_ACTIVITY.at,y:.05,yaw:0}),h=mountKartInput({stage:dom.stage,ride:r,walking:{clear(){}},isAllowed:()=>true});t.after(()=>h.dispose());tick(r,10);h.sync();assert.equal(r.raceState,'practice');assert.equal(r.assistance,true);assert.equal(r.raceTime,0);dom.find('[data-kart-challenge]').emit('click');assert.equal(r.raceState,'countdown');assert.equal(r.mode,'challenge');});
+
+test('kart records each challenge sector and compares a fresh lap with the previous complete lap',()=>{
+ const r=kart();
+ finish(r);
+ assert.equal(r.sectorTimes.length,6);
+ assert.ok(Math.abs(r.sectorTimes.reduce((sum,time)=>sum+time,0)-r.lastTime)<1e-8);
+ assert.equal(r.previousSectors,null);
+ const first=[...r.sectorTimes];
+ r.restart('practice');
+ assert.deepEqual(r.sectorTimes,[]);
+ r.restart('challenge');
+ tick(r,3.1);
+ finish(r);
+ assert.deepEqual(r.previousSectors,first);
+ assert.equal(r.sectorTimes.length,first.length);
+});
+
+test('an early carousel exit brakes, returns to the same boarding point and dismounts within nine seconds',()=>{
+ const activity={...CAROUSEL_ACTIVITY,exit:{...CAROUSEL_ACTIVITY.exit}};
+ const ride=new CarouselRide(activity,{...activity.at,y:.05,yaw:0});
+ tick(ride,6.4);
+ assert.equal(ride.phase,'active');
+ const departed=ride.angle;
+ assert.ok(departed>0);
+ assert.equal(ride.requestExit(),true);
+ tick(ride,.18);
+ assert.ok(ride.angle>departed,'the carriage first brakes without jumping back');
+ tick(ride,8.8);
+ assert.equal(ride.done,true);
+ assert.equal(ride.sample().carouselAngle,0);
+ assert.equal(ride.sample().z,activity.exit.z);
+});

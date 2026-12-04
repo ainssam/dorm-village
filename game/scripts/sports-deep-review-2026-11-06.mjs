@@ -60,6 +60,7 @@ await run('throw-five',async()=>{
  const surface=await open('sportsField','sportsField.throw','#throw-launch');await click('#throw-challenge');const attempts=[];
  for(let n=1;n<=5;n++){
   if(n>1)await click('#throw-reset');
+  if(n===2){await click('#throw-compare');assert(await page.locator('#throw-compare').getAttribute('aria-pressed')==='true','previous flight comparison did not open');await page.locator('#throw-pitch').focus();await key('ArrowRight');await key('ArrowRight');await shot('throw-compare');await key('ArrowLeft');await key('ArrowLeft');await click('#throw-compare');}
   await page.locator('#throw-power').focus();await key('Home');for(let k=0;k<50+(n-1)*5;k++)await key('ArrowRight');
   await click('#throw-launch');await wait(()=>window.dormiGame.getState().throwRuntime?.phase==='settled',null,120000);const s=await state('throwRuntime');assert(s.attempts===n,'throw count mismatch');attempts.push({attempt:n,score:s.score,scored:s.scored,reason:s.settleReason,feedback:await page.locator('#throw-feedback').innerText()});
  }
@@ -79,7 +80,7 @@ await run('passing-five',async()=>{
 await run('climbing-replay',async()=>{
  const surface=await open('schoolGym','schoolGym.climbing','#climbing-start');await click('#climbing-start');
  for(let n=1;n<=6;n++){await click('#climbing-choice-0');await wait(n=>window.dormiGame.getState().gymRuntime?.completed>=n,n);}
- const complete=await gym();assert(complete.state==='complete','first climb incomplete');await shot('climbing-complete');
+ const complete=await gym();assert(complete.state==='complete','first climb incomplete');assert((await page.locator('#climbing-route').innerText()).includes('낮은 손잡이'),'finished route is missing');await shot('climbing-complete');
  await click('#climbing-start');await wait(()=>{const s=window.dormiGame.getState().gymRuntime;return s?.state==='stopped'&&s.session.phase==='ready';});const returned=await gym();await shot('climbing-returned');
  await click('#climbing-options summary');await page.locator('#climbing-mode').selectOption('easy');await click('#climbing-options summary');await click('#climbing-start');await wait(()=>window.dormiGame.getState().gymRuntime?.state==='complete');const second=await gym();assert(second.completed===6&&second.mode==='easy','second climb did not complete');await close('#climbing-exit');return{surface,complete,returned,second,coverage:'manual green route complete, supported return without dismount, easy route complete, descend and exit'};
 });

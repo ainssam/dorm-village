@@ -16,7 +16,7 @@ export const EXTRA_SEATS=[
  chair('infirmary.chair','infirmary',{x:1.12,z:-.86},{x:2.65,z:-.86,yaw:0},.58,'상담 책상 의자에 앉기','책상을 바라보고 편하게 앉아요. 책상 앞에서는 보건상식 퀴즈를 할 수 있어요.'),
  { ...chair('music.piano-seat','music',{x:-1.2,z:.7},{x:-2.65,z:-.16226946,yaw:Math.PI},.811,'피아노 의자에 앉기','건반 앞에서 잠깐 쉬어요. 아래 피아노 연주하기를 누르면 이 자리에서 바로 연주해요.'),approaches:[{x:-1.2,z:.7},{x:-1.26,z:-.05}]},
  chair('music.listening-seat','music',{x:1.94,z:1.15},{x:3.35,z:1.25,yaw:0},.55,'감상 의자에 앉기','폭신한 자리에 앉아 쉬어요. 헤드셋 음악은 의자 앞쪽에서 시작해요.'),
- chair('homeStudy.chair','homeStudy',{x:-1.13,z:1.32},{x:-1.15,z:0,yaw:-Math.PI/2},.62,'컴퓨터 책상에 앉기','컴퓨터를 바라보며 쉬어요. 로봇 공방은 책상 앞 가운데에서 열 수 있어요.'),
+ chair('homeStudy.chair','homeStudy',{x:-1.13,z:1.32},{x:-1.15,z:0,yaw:-Math.PI/2},.62,'컴퓨터 책상에 앉기','컴퓨터를 바라보며 쉬어요. 여기서 로봇 공방도 열 수 있어요.'),
  ...BAKERY.floor2Seats.map(c=>{
   // Preserve the original seated-back clearance on the refitted physical chair.
   const anchor={x:c.x,z:c.z-.15,yaw:Math.PI},a=chair(c.id,'bakeryCafe',{...c.exit},anchor,c.floorY+.59,'빈 카페 의자에 앉기','탁자를 바라보며 잠깐 쉬어요. 손님이 쓰는 자리는 비워 두어요.');

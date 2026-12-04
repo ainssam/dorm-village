@@ -90,3 +90,20 @@ test('each stored recipient and feeling resolves to its own reply with no new gi
   assert.equal(new Set(texts).size,9);assert.equal(f.state.mailbox.letters.length,9);assert.ok(f.state.mailbox.letters.every(l=>l.read&&!l.gift));assert.equal(f.state.bakery.pastries,0);assert.ok(validateVillage(f.state));
  }finally{f.dispose();}
 });
+
+test('the studio offers to visit the exact wall only after its photo placement is saved',()=>{
+ const f=photoFixture();try{
+  const visits=[];f.ui.switchTo=fn=>fn();
+  openPhotoTools({...f,photoStore:{get:()=> 'data:image/jpeg;base64,example'},showWall:(...args)=>visits.push(args),createPreview:()=>null});
+  f.fail=true;
+  f.click('[data-wall="home.wall-right"]');
+  assert.equal(f.node('#photo-placement-actions').hidden,true);
+  f.fail=false;
+  f.click('[data-wall="home.wall-right"]');
+  assert.equal(f.node('#photo-placement-actions').hidden,false);
+  f.click('#photo-visit-home');
+  assert.deepEqual(visits,[['home.wall-right','photo_sample1']]);
+  f.click('[data-photo="photo_sample0"]');
+  assert.equal(f.node('#photo-placement-actions').hidden,true);
+ }finally{f.dispose();}
+});

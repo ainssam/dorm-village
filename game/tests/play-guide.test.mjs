@@ -18,3 +18,22 @@ test('optional moods and short starts point to existing reachable rooms',()=>{
  assert.ok(!guidePlaces(places,{mood:'rest'}).includes(ROOMS.homeStudy));
  assert.deepEqual(guidePlaces(places,{mood:'learn',query:'없는장소'}),[]);
 });
+
+test('transport searches prioritize the boarding locations named in the query',()=>{
+ const places=Object.values(ROOMS);
+ assert.deepEqual(guidePlaces(places,{query:'공항'}).map(r=>r.id),['villageAirport','amusementAirport']);
+ for(const mood of ['all','play']){
+  assert.equal(guidePlaces(places,{query:'선착장',mood})[0]?.id,'villageHarbor');
+ }
+});
+
+test('both names for the plaza rope activity lead to the plaza',()=>{
+ for(const query of ['단체 줄넘기','줄넘기']){
+  assert.equal(guidePlaces(Object.values(ROOMS),{query,mood:'play'})[0]?.id,'courtyard');
+ }
+});
+
+test('the short play route introduces the photo studio and keeps the fish scoop discoverable',()=>{
+ assert.equal(GUIDE_STARTS.find(start=>start.mood==='play')?.roomId,'photoStudio');
+ assert.ok(guidePlaces(Object.values(ROOMS),{mood:'play',query:'뜰채'}).some(room=>room.id==='amusementIsland'));
+});
