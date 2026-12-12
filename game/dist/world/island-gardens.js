@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import {clayMaterial} from './toy-kit.js';
 import {tagSeasonalInstance} from './seasonal-appearance.js';
+import {registerPlantBatch} from './garden-breeze.js';
+export {createGardenBreeze} from './garden-breeze.js';
 
 // Keep planting low along walkable edges. Vertical accents stand on existing
 // fixtures, not on the approaches used by rides, the exercise circle or seats.
@@ -18,8 +20,14 @@ function starShape(){
  shape.closePath();
  return new THREE.ShapeGeometry(shape);
 }
-function garden(root,id){
- const batches=new Map();
+function garden(root,id,atlas=false){
+ const batches=new Map(),plants=new Map();
+ // Record only living parts of mixed batches. A whole bloom shares one pivot.
+ function plant(type,count,x,y,z,flex){
+  if(atlas)return;
+  if(!plants.has(type))plants.set(type,[]);
+  plants.get(type).push({first:batches.get(type).length-count,count,x,y,z,flex});
+ }
  const pose=new THREE.Object3D(),color=new THREE.Color();
  function add(type,paint,x,y,z,w,h,d,yaw=0,tilt=0,role=null){
   if(!batches.has(type))batches.set(type,[]);
@@ -39,6 +47,8 @@ function garden(root,id){
    bud(tint,x+.088*s*Math.sin(a),y+.017*s*Math.cos(a),z+.088*s*Math.cos(a),s*.064,s*.061,s*.097,a,0,'flower.decorative');
   }
   bud(i%5===1?'#a96435':'#ffca44',x,y+s*.05,z,.076*s,.057*s,.076*s);
+  const base=y>1?1.47:Math.max(.04,y-.32*s); // hanging pot or low bed
+  plant('bud',6,x,base,z,.2);
  }
  function bed(x,z,size,seed=0){
   const a=seed*2.39996;
@@ -47,6 +57,7 @@ function garden(root,id){
    const px=x+Math.sin(t)*d,pz=z+Math.cos(t)*d*.75;
    const r=size*(.42-.026*i);
    round(greens[(i+seed)%4],px,.045+r*.22,pz,r*1.14,r*.78,r*.85,t,0,'canopy.shrub');
+   plant('round',1,px,.04,pz,.09);
    if(i===0||i===2||i===5)flower(px,pz,Math.min(1.14,size*1.35),seed+i,.06+r*.94);
   }
   for(let i=0;i<6;i++){
@@ -61,6 +72,7 @@ function garden(root,id){
    const r=(.32-j*.052)*h;
    add('bough',greens[(seed+j)%4],x,h*(.39+j*.178),z,r,h*.50,r,j*.36,0,'canopy.evergreen');
   }
+  plant('bough',3,x,h*.20,z,.034);
  }
  // Low tide pools stay below the shore and outside the approach to the pier.
  function tide(x,z,s){
@@ -125,6 +137,7 @@ function garden(root,id){
     mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color.set(paint));
     if(role)tagSeasonalInstance(mesh,i,role,i%3);
    });
+   if(plants.has(type))registerPlantBatch(mesh,plants.get(type),type==='bud');
    group.add(mesh);
   }
   root.add(group);
@@ -134,7 +147,7 @@ function garden(root,id){
 }
 
 export function plantVillage(root,layout,atlas=false){
- const {round,block,bed,disc,star,flower,roundel,pine,tide,finish}=garden(root,'village');
+ const {round,block,bed,disc,star,flower,roundel,pine,tide,finish}=garden(root,'village',atlas);
  const center=layout.clearing.center;
  roundel(...center,2.51,['#be7749','#68ac99','#f7db9d','#ffc144']);
  // A scalloped apron, with markers spaced well outside the central emblem.
@@ -183,7 +196,7 @@ export function plantVillage(root,layout,atlas=false){
  // stays on the fenced-off outer strip, clear of the runway and aircraft.
  for(let i=0;i<14;i++){
   const z=-40.5+i*2.2;
-  pine(37.28+.21*Math.cos(i*5),z,1.5+.86*Math.sin(i*1.37)**2,i%2);
+  pine(37.41+.38*Math.cos(i*5),z,1.53+1.04*Math.sin(i*1.37)**2,i%2);
   if(i%3===0)bed(37.36,z+.9,.82,i);
  }
  for(let i=0;i<8;i++){

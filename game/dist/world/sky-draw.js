@@ -18,7 +18,7 @@ export function drawSky(ctx,{width:w,height:h,mood,safeTop=0}){
 /** Disjoint CSS-pixel regions; camera pan and zoom cannot paint into skyRect. */
 export function overviewScreenLayout({width,height,headerBottom=0,controlsTop=height}){
  const w=Math.max(1,width),h=Math.max(1,height),top=Math.max(0,Math.min(h-130,headerBottom+10)),bottom=Math.max(top+1,Math.min(h,controlsTop-8)),available=bottom-top,compact=available<310;
- const skyHeight=compact?Math.max(1,Math.min(64,Math.max(44,available-128),available*.42)):Math.min(190,available*.42),worldY=top+skyHeight;
+ const skyHeight=compact?Math.max(1,Math.min(64,Math.max(44,available-128),available*.42)):Math.min(190,w>h?Math.max(96,available*.17):available*.42),worldY=top+skyHeight;
  return {skyRect:{x:0,y:top,width:w,height:skyHeight},worldRect:{x:0,y:worldY,width:w,height:Math.max(1,bottom-worldY)},compact,headerBottom:top,controlsTop:bottom};
 }
 export function readOverviewScreenLayout(stage){

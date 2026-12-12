@@ -1,3 +1,4 @@
+import {moaRoutine,resetMoaRoutine} from './daily-life.js';
 import {Group,BufferGeometry,Float32BufferAttribute,Vector3} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 /** All dimensions are local meters, +Y up and +Z forward. */
@@ -61,13 +62,15 @@ export async function createMoaPlaymate({baseURL=new URL('.',import.meta.url),sc
  return prepareMoaPlaymate((await cache.get(url)).scene,{scale});
 }
 export function poseMoaPlaymate(root,options={}){
- if(root.userData.disposed)return root;const {parts,armMeshes}=root.userData;if(!parts)return root;const p=getMoaPose(options);
+ if(root.userData.disposed)return root;const {parts,armMeshes}=root.userData;if(!parts)return root;resetMoaRoutine(root);const p=getMoaPose(options);
  parts.BodyRig.scale.set(1+p.breathe,1+p.breathe*.35,1+p.breathe);parts.BodyRig.position.y=p.breathe*.25;
  for(const side of ['L','R']){
   const g=armMeshes[side].geometry,key=Object.values(p.arms[side]).flat().join(',');root.userData.armStates??={};const previous=root.userData.armStates[side];if(previous?.key!==key||previous?.version!==g.attributes.position.version){const s=sampleMoaArm(p.arms[side]);g.attributes.position.array.set(s.positions);g.attributes.position.needsUpdate=true;g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();root.userData.armStates[side]={key,version:g.attributes.position.version};}
   parts[`Hand.${side}`].position.fromArray(p.arms[side].wrist);parts[`Hand.${side}`].rotation.set(-p.seated*.5,0,0);
   parts[`Foot.${side}`].position.fromArray(p.feet[side].position);parts[`Foot.${side}`].rotation.set(p.feet[side].rotation,0,0);
  }
+ if(options.daily&&!options.walking&&!p.seated&&!options.reducedMotion&&!options.ride)
+  moaRoutine(root,options.player,options.time,options.cooldown);
  root.userData.seated=p.seated;return root;
 }
 export function disposeMoaPlaymate(root){

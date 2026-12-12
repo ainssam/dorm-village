@@ -1,3 +1,4 @@
+import {guideRoutine} from './daily-life.js';
 import {Group} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
@@ -127,6 +128,7 @@ export function poseTransportStaff(root, options = {}) {
     p['Arm.L'].rotation.z -= .30 + (reducedMotion ? 0 : sine(time, 2.2) * .06);
     p.HeadRig.rotation.z += reducedMotion ? .012 : .012 + sine(time, 1.1) * .006;
   }
+  if (options?.player && !reducedMotion) guideRoutine(root, options.player, time);
   let blink = 1;
   if (!reducedMotion) {
     const phase = mode === 'blink' ? cycle(time, 3.9) : cycle(time + .18, 4.8);

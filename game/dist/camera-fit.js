@@ -1,13 +1,31 @@
 import * as THREE from 'three';
 /** Fit finite world geometry inside the actual unobscured CSS-pixel rectangle. */
-export function autoFitOrthographicBounds({camera,worldBounds,viewport,paddingPx={}}){
+export function autoFitOrthographicBounds({camera,worldBounds,viewport,paddingPx={},worldPoints=null}){
  const {width,height}=viewport;if(!(width>0&&height>0)||worldBounds.isEmpty())return null;
  const p={top:0,right:0,bottom:0,left:0,...paddingPx},usableW=Math.max(1,width-p.left-p.right),usableH=Math.max(1,height-p.top-p.bottom);
- camera.updateMatrixWorld(true);const corners=[];for(const x of [worldBounds.min.x,worldBounds.max.x])for(const y of [worldBounds.min.y,worldBounds.max.y])for(const z of [worldBounds.min.z,worldBounds.max.z])corners.push(new THREE.Vector3(x,y,z));
+ camera.updateMatrixWorld(true);const corners=worldPoints??[];if(!worldPoints)for(const x of [worldBounds.min.x,worldBounds.max.x])for(const y of [worldBounds.min.y,worldBounds.max.y])for(const z of [worldBounds.min.z,worldBounds.max.z])corners.push(new THREE.Vector3(x,y,z));
  let eye=new THREE.Box3().setFromPoints(corners.map(v=>v.clone().applyMatrix4(camera.matrixWorldInverse)));
  if(eye.max.z>-.5){camera.position.addScaledVector(camera.getWorldDirection(new THREE.Vector3()),-(eye.max.z+.5));camera.updateMatrixWorld(true);eye.setFromPoints(corners.map(v=>v.clone().applyMatrix4(camera.matrixWorldInverse)));}
  const unitsPerPx=Math.max((eye.max.x-eye.min.x)/usableW,(eye.max.y-eye.min.y)/usableH)*1.06,slackX=(usableW*unitsPerPx-eye.max.x+eye.min.x)/2,slackY=(usableH*unitsPerPx-eye.max.y+eye.min.y)/2;
  Object.assign(camera,{left:eye.min.x-p.left*unitsPerPx-slackX,right:eye.max.x+p.right*unitsPerPx+slackX,bottom:eye.min.y-p.bottom*unitsPerPx-slackY,top:eye.max.y+p.top*unitsPerPx+slackY,near:.1,far:Math.max(100,-eye.min.z+5),zoom:1});camera.updateProjectionMatrix();return {unitsPerPx,paddingPx:p,usableW,usableH};
+}
+// The courtyard is a diagonal, curved coastline. Project the actual shore
+// instead of the empty corners of its large rectangular movement limits.
+export function courtyardOverviewPoints(root){
+ const shore=root.getObjectByName('village.island')?.userData.shorePolygon;
+ if(!shore?.length)return null;
+ const points=[];
+ for(const [x,z] of shore){
+  // Include a fringe for the sand and enough height for the woodland canopy.
+  points.push(new THREE.Vector3(x,-.6,z),new THREE.Vector3(x,4,z));
+ }
+ const remote=root.getObjectByName('island-connections.scenery');
+ for(const island of remote?.children??[]){
+  const box=new THREE.Box3().setFromObject(island);
+  if(box.isEmpty())continue;
+  for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z])points.push(new THREE.Vector3(x,y,z));
+ }
+ return points;
 }
 export function overviewBounds(root){if(root.userData.mainIslandOverviewBounds){const b=root.userData.mainIslandOverviewBounds;return new THREE.Box3(new THREE.Vector3(...b.min),new THREE.Vector3(...b.max));}const box=new THREE.Box3();root.updateWorldMatrix(true,true);root.traverse(o=>{if(!o.isMesh||!o.geometry)return;for(let p=o;p;p=p.parent)if(!p.visible||p.userData.excludeOverview)return;o.geometry.computeBoundingBox();box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));});return box;}
 /** Resize a manually explored frame without re-aiming it at world bounds. */

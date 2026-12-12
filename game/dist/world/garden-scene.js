@@ -9,9 +9,11 @@ export function buildGarden({root,cylinder,ring,label,mat}){
  function sphere(r,color,x,y,z,sx=1,sy=1,sz=1,parent=root){const mesh=new THREE.Mesh(petalGeometry,mat(color));mesh.position.set(x,y,z);mesh.scale.set(r*sx,r*sy,r*sz);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
  function flower(x,z,i,bedId=null){
   const species=['daisy','cosmos','tulip','lavender'][i%4],height=.38+(i%3)*.075;
-  cylinder(.018,.023,height,'#608950',x,height/2+.08,z);
-  for(const side of [-1,1]){const leaf=sphere(.07,'#77a25f',x+side*.042,.20,z,1.1,.28,.55);leaf.rotation.z=side*.4;}
-  const bloom=new THREE.Group();bloom.position.set(x,height+.08,z);root.add(bloom);bloom.userData={garden:!!bedId,bedId,species};if(bedId)bloom.name=`park.garden.bloom.${blooms.length}`;
+  // The stem pivots at soil level. Watering and harvesting still scale only the bloom.
+  const stem=new THREE.Group();stem.position.set(x,.08,z);stem.userData.gardenStem=true;root.add(stem);
+  cylinder(.018,.023,height,'#608950',0,height/2,0,stem);
+  for(const side of [-1,1]){const leaf=sphere(.07,'#77a25f',side*.042,.12,0,1.1,.28,.55,stem);leaf.rotation.z=side*.4;}
+  const bloom=new THREE.Group();bloom.position.set(0,height,0);stem.add(bloom);bloom.userData={garden:!!bedId,bedId,species};if(bedId)bloom.name=`park.garden.bloom.${blooms.length}`;
   if(species==='daisy'||species==='cosmos'){
    const n=species==='daisy'?8:5,color=species==='daisy'?'#fff3d1':i%2?'#e89cb6':'#edba58';
    for(let j=0;j<n;j++){const a=j*Math.PI*2/n,p=sphere(.07,color,Math.cos(a)*.095,0,Math.sin(a)*.095,1,.37,.65,bloom);tagSeasonal(p,'flower.garden');p.rotation.y=-a;}

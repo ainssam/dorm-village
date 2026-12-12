@@ -1,3 +1,4 @@
+import {gardenerRoutine} from './daily-life.js';
 import {Group} from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 export const GARDENER_SPEC=Object.freeze({id:'gardener-hedgehog',height:1.52,radius:.56,version:1});
@@ -24,6 +25,10 @@ export function poseGardener(root,options={}){
  for(const [id,n]of Object.entries(parts)){n.position.copy(restPose[id].position);n.rotation.copy(restPose[id].rotation);}
  parts.Motion.position.y+=p.breath;parts.Head.rotation.x+=p.headPitch;parts.Head.rotation.y+=p.headYaw;
  for(const [side,s]of[['L',-1],['R',1]]){const foot=parts['Foot.'+side],step=p.step*s;foot.rotation.x+=step*.13;foot.position.y+=Math.max(0,step)*.031+Math.abs(step)*.006;parts['Arm.'+side].rotation.x+=p.armSwing*s;}
- parts['Arm.R'].position.y+=p.armLift;parts['Arm.R'].rotation.x+=p.armPitch;parts.WateringCan.rotation.z+=p.canTilt;parts.WaterDrops.visible=p.drops;parts.WaterDrops.position.y-=p.dropPhase*.025;return root;
+ parts['Arm.R'].position.y+=p.armLift;parts['Arm.R'].rotation.x+=p.armPitch;parts.WateringCan.rotation.z+=p.canTilt;parts.WaterDrops.visible=p.drops;parts.WaterDrops.position.y-=p.dropPhase*.025;
+ if(root.userData.stream)root.userData.stream.visible=false;
+ if(options.actor&&options.mode!=='walk'&&!options.reducedMotion)
+  gardenerRoutine(root,options.player,options.actor,options.time);
+ return root;
 }
 export function disposeGardener(root){if(root.userData.disposed)return;root.userData.disposed=true;root.removeFromParent();const gs=new Set(),ms=new Set();root.traverse(n=>{if(n.isMesh){gs.add(n.geometry);for(const m of [].concat(n.material))ms.add(m);}});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());}

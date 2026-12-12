@@ -1,3 +1,4 @@
+import {attachSquareStroll} from './residents/square-stroll.js';
 import {attachMathRedPanda} from './residents/math-redpanda-controller.js';
 import {attachPrincipalResident} from './residents/principal-controller.js';
 import {attachComputerDog} from './residents/computer-dog-controller.js';
@@ -18,6 +19,7 @@ import {ResidentController} from './residents.js';
 import {createResident,poseResident} from './residents/residents.js';
 // The room owns every loaded instance. Disposing the room releases all live GPU resources.
 export async function attachResidents(view,room){
+ if(room.id==='courtyard')return attachSquareStroll(view,room);
  if(room.id==='principalOffice')return attachPrincipalResident(view,room);
  if(room.id==='computerLab')return attachComputerDog(view,room);
  if(room.id==='math')return attachMathRedPanda(view,room);
@@ -43,9 +45,9 @@ export async function attachResidents(view,room){
    r.walkBlend=(r.walkBlend??0)+((r.moving&&!reduced?1:0)-(r.walkBlend??0))*(1-Math.exp(-Math.min(dt,.05)*10));if(r.walkBlend<.001)r.walkBlend=0;
    const walking=r.walkBlend>0,gait=(r.distance??0)/(r.spec.stride??.34)*Math.PI*2/5,time=reduced?0:walking?gait:visualTime,blend=r.walkBlend;
    if(r.id==='baseball-tiger')poseBaseballTiger(model,{walking,time,walkBlend:blend,reducedMotion:reduced});
-   else if(r.id==='gardener-hedgehog')poseGardener(model,{mode:walking?'walk':r.careMode??'idle',time,walkBlend:blend,reducedMotion:reduced});
+   else if(r.id==='gardener-hedgehog')poseGardener(model,{actor:r,player,mode:walking?'walk':r.careMode??'idle',time,walkBlend:blend,reducedMotion:reduced});
    else if(r.id==='athletic-rabbit')poseAthleticRabbit(model,{holding:true,walking,time,walkBlend:blend,reducedMotion:reduced});
-   else if(r.id==='moa-playmate')poseMoaPlaymate(model,{walking,time,walkBlend:blend,reducedMotion:reduced});
+   else if(r.id==='moa-playmate')poseMoaPlaymate(model,{walking,time,walkBlend:blend,reducedMotion:reduced,daily:spaceUse?.phase==='idle'&&!r.courtesy,player,cooldown:spaceUse?.cooldown});
    else if(r.id==='science-fly')poseScienceFly(model,{walking,time,walkBlend:blend});
    else if(r.id==='athletic-turtle'){
     const strength=room.id==='schoolGym',holding=strength&&!walking&&!r.stowProp&&(r.phase==='lifting'||r.phase==='rest');

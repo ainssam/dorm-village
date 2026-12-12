@@ -1,3 +1,4 @@
+import {addArchitecturalDetails} from './architectural-details.js';
 import * as THREE from 'three';
 import {createToyKit} from './toy-kit.js';
 import {villageBuildingConfigs} from './village-layout.js';
@@ -55,7 +56,9 @@ function buildLocalBuilding(kit,{id,x,z,width,depth,height=2.45,wall,roof,door,t
   const canopy=named(box(1.76,.13,.57,roof,x,1.97,front+.20,.055),'postal-canopy','postal-canopy');canopy.rotation.x=.10;
  }else if(id==='photoStudio')named(flat(width-.26,.12,.52,'#eef0dc',x,2.12,front+.17),'studio-canopy','studio-canopy');
  else {const awning=flat(id==='workshop'?2.20:1.68,.11,.52,roof,x,1.95,front+.2);awning.rotation.x=.1;}
- named(box(Math.min(width-.4,2.6),.34,.1,'#fff3d6',x,2.30,front+.08,.05),'sign','building-sign');label(title,x,2.30,front+.138,Math.min(width-.55,2.4));
+ // The cottage plaque sits on the porch peak so the roof cannot hide its lettering.
+ const signY=id==='home'?2.408:2.30,signZ=front+(id==='home'?.503:.08);
+ named(box(Math.min(width-.4,2.6),.34,.1,'#fff3d6',x,signY,signZ,.05),'sign','building-sign');label(title,x,signY,signZ+.058,Math.min(width-.55,2.4));
  const window=(wx,wz,{side=false,rear=false,y=1.31,w=.78,h=.98,part}={})=>{
   const g=new THREE.Group();g.position.set(wx,y,wz);g.rotation.y=side?Math.PI/2:rear?Math.PI:0;root.add(g);
   flat(w,h,.10,'#fff1d6',0,0,0,g);const pane=flat(w-.16,h-.18,.032,'#a8cdd4',0,0,.071,g);pane.userData.nightWindow=true;
@@ -94,6 +97,7 @@ function buildLocalBuilding(kit,{id,x,z,width,depth,height=2.45,wall,roof,door,t
  if(id==='photoStudio'){
   named(box(.73,.44,.09,'#eef1d9',x,base+.22,front+.285,.04),'camera-sign','camera-sign');flat(.22,.07,.08,'#eef1d9',x-.17,base+.48,front+.285);const lens=cylinder(.18,.18,.10,'#58787d',x,base+.22,front+.38);lens.rotation.x=Math.PI/2;sphere(.12,'#adced0',x,base+.22,front+.45,1,1,.25);
  }
+ addArchitecturalDetails(kit,{id,width,depth,height,roof,door,wall});
  return body;
 }
 

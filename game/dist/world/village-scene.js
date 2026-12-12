@@ -1,3 +1,4 @@
+import {addCoastalGroves} from './coastal-groves.js';
 import {plantVillage} from './island-gardens.js';
 import {addMeadow} from './landscape-detail.js';
 import {FOREST_PAVING_OUTLINES} from './forest-paving-outlines.js';
@@ -43,5 +44,6 @@ export function buildVillageScene(kit,{remoteScenery=true}={}){
  }
  plantVillage(root,VILLAGE_LAYOUT,!remoteScenery);
  const forest=buildForestTheater(root);
+ addCoastalGroves(root,VILLAGE_LAYOUT,!remoteScenery);
  root.userData.environment={kind:'village',buildings:villageBuildingConfigs.map(b=>b.id),ground:{width:44,depth:30,shape:'island'},fixtures:fixtures.map(f=>f.id)};return {land,road,forest};
 }

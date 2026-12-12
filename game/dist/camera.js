@@ -1,3 +1,4 @@
+import {MILL} from './world/grove-layout.js';
 import {fitKartCamera,kartSafeArea} from './amusement/kart-camera.js';
 import {airfieldWalkFrame} from './aviation/airfield-walk-camera.js';
 import {harborWalkFrame,harborFrameScale,harborFrameLookAhead,applyHarborWalkFrame} from './transport/harbor-walk-camera.js';
@@ -13,7 +14,7 @@ import {CAMPUS_IDS} from './world/connected-layout.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import * as THREE from 'three';
 import {readOverviewScreenLayout} from './world/sky-draw.js';
-import {autoFitOrthographicBounds,overviewBounds,resizeOrthographicProjection,clampOrthographicPan,scaleOrthographicFrame,centerOrthographicFrame} from './camera-fit.js';
+import {autoFitOrthographicBounds,courtyardOverviewPoints,overviewBounds,resizeOrthographicProjection,clampOrthographicPan,scaleOrthographicFrame,centerOrthographicFrame} from './camera-fit.js';
 export function cameraAnchor(room,position){const target=[...room.camera.target];if(room.id==='amusementIsland'){const region=amusementRegion(position);if(region>1){const t=Math.min(1,region-1);target[0]=9.6+(28-9.6)*t;target[2]=3*t;}else target[0]=9.6*region;}if(room.camera.follow&&position){const b=room.camera.followBounds;target[0]=Math.max(b.minX,Math.min(b.maxX,position.x));target[2]=Math.max(b.minZ,Math.min(b.maxZ,position.z));}return target;}
 const maxZoom=(room,overview=false)=>HOUSE_IDS.includes(room?.id)?4:(CAMPUS_IDS.includes(room?.id)||room?.id==='amusementIsland')?3:overview?1:1.4;
 export function setupCamera(camera,canvas,stage,renderer,{onModeChange=()=>{},onZoomChange=()=>{},onTiltChange=()=>{}}={}){
@@ -21,7 +22,7 @@ export function setupCamera(camera,canvas,stage,renderer,{onModeChange=()=>{},on
  // Bakery transport is explicitly enabled by the host; all other rooms keep
  // their original planar camera path. The signal excludes the rigid hop arc.
  const bakeryHeight=createBakeryHeightFollow();bakeryHeight.leave();
- let amusementFrameRegion=0,amusementFrameX=null,amusementFrameZ=null,amusementFrameY=null,harborFrameWeight=0,harborFrameActive=false,airfieldFrameActive=false;
+ let amusementFrameRegion=0,amusementFrameX=null,amusementFrameZ=null,amusementFrameY=null,harborFrameWeight=0,harborFrameActive=false,airfieldFrameActive=false,millWeight=0,millScale=1,plazaWeight=0;
  let bakeryEnabled=false,bakeryReducedMotion=false,bakeryActivity=null;
  const bakeryActive=()=>bakeryEnabled&&room?.id==='bakeryCafe';
  const transportY=position=>Number.isFinite(position?.y)?position.y:Number.isFinite(lastPosition?.y)?lastPosition.y:.05;
@@ -103,11 +104,49 @@ export function setupCamera(camera,canvas,stage,renderer,{onModeChange=()=>{},on
  function centerFollowFrame(){if(!focusedFollow())return;centerOrthographicFrame(camera,controls.target.clone().add(new THREE.Vector3(0,.17,0)),{width:stage.clientWidth,height:stage.clientHeight},safeArea());}
  const rememberWalk=()=>{savedWalk??={position:camera.position.clone(),target:controls.target.clone(),zoom:camera.zoom,player:{...lastPosition},...(bakeryActive()?{transportY:bakeryHeight.snapshot().followY}:{})};};
  function safeArea(){if(room?.id==='amusementCircuit')return kartSafeArea(stage);if(room?.id==='coasterGarden')return coasterSafeArea(stage);if(room?.id==='bumperCourt')return bumperSafeArea(stage);const r=stage.getBoundingClientRect?.()??{top:0,bottom:stage.clientHeight,height:stage.clientHeight},rects=['.mission-pill','.scene-tools'].map(s=>stage.querySelector?.(s)).filter(el=>el&&el.getClientRects().length).map(el=>el.getBoundingClientRect()),bar=globalThis.document?.querySelector('.topbar')?.getBoundingClientRect(),bottom=stage.querySelector?.('.bottom-controls')?.getBoundingClientRect();if(bar)rects.push(bar);const top=Math.max(24,Math.max(r.top,...rects.map(x=>x.bottom))-r.top+12);if(stage.clientWidth>stage.clientHeight&&stage.clientHeight<520){const pad=stage.querySelector?.('.dpad')?.getBoundingClientRect(),action=stage.querySelector?.('.action-area')?.getBoundingClientRect(),footerNode=globalThis.document?.querySelector?.('footer'),footer=footerNode?.getClientRects?.().length?footerNode.getBoundingClientRect():null;return {left:Math.max(16,(pad?.right??r.left??0)-(r.left??0)+12),right:Math.max(16,(r.right??stage.clientWidth)-(action?.left??r.right??stage.clientWidth)+12),top,bottom:Math.max(30,r.bottom-(footer?.top??r.bottom)+12)};}return {left:16,right:16,top,bottom:Math.max(30,r.bottom-(bottom?.top??r.bottom)+14)};}
- function fit(){if(mode!=='overview'||!worldRoot)return;autoFitOrthographicBounds({camera,worldBounds:panBounds??overviewBounds(worldRoot),viewport:measure(),paddingPx:screenLayout?{left:16,right:16,top:10,bottom:10}:safeArea()});camera.zoom=overviewZoom;camera.updateProjectionMatrix();}
+ function fit(){
+  if(mode!=='overview'||!worldRoot)return;
+  const viewport=measure(),courtyard=room.id==='courtyard';
+  const paddingPx=screenLayout?{left:16,right:16,top:10,bottom:10}:safeArea();
+  // On a tall screen use part of the extra water below the shore to compensate for the sky above it.
+  if(screenLayout&&viewport.height>viewport.width)
+   paddingPx.bottom+=Math.min(screenLayout.skyRect.height*.6,viewport.height-viewport.width);
+  autoFitOrthographicBounds({camera,worldBounds:panBounds??overviewBounds(worldRoot),worldPoints:courtyard?courtyardOverviewPoints(worldRoot):null,viewport,paddingPx});
+  if(courtyard)camera.far=Math.max(camera.far,180);
+  camera.zoom=overviewZoom;camera.updateProjectionMatrix();
+ }
  function harborDefaultAllowed(){return room?.id==='courtyard'&&worldRoot?.userData.mainHarbor&&mode==='walk'&&manualOrientation===null&&manualZoom===null&&!gesture&&!activityViewport&&!transition;}
- function planarWalkFrame(w,h){const a=w/Math.max(1,h),old=a<.8?Math.min(15.5,Math.max(11.5,room.camera.span/a)):Math.max(8.7,room.camera.span/a),v=Math.min(old,Math.max(5.4,h/78*1.05));camera.left=-v*a/2;camera.right=v*a/2;camera.top=v/2;camera.bottom=-v/2;camera.near=.1;camera.far=200;if(harborDefaultAllowed())applyHarborWalkFrame(camera,harborFrameWeight);camera.updateProjectionMatrix();}
- function updateHarborFrame(position,dt,{snap=false}={}){if(!harborDefaultAllowed()||!controls.enabled)return;const harbor=harborWalkFrame(position,harborFrameActive),airfield=worldRoot?.userData.mainAirfield?airfieldWalkFrame(position,airfieldFrameActive):{active:false,weight:0};harborFrameActive=harbor.active;airfieldFrameActive=airfield.active;const next=airfield.weight>harbor.weight?airfield:harbor;const before=harborFrameWeight,alpha=snap?1:1-Math.exp(-5*Math.max(0,Math.min(.05,Number.isFinite(dt)?dt:0)));harborFrameWeight+= (next.weight-harborFrameWeight)*alpha;if(Math.abs(harborFrameWeight-next.weight)<1e-7)harborFrameWeight=next.weight;if(Math.abs(before-harborFrameWeight)>1e-10||snap)planarWalkFrame(stage.clientWidth,stage.clientHeight);}
- function adoptHarborFrame(){if(!harborDefaultAllowed()||harborFrameWeight<=0)return;const scale=harborFrameScale(harborFrameWeight),ahead=harborFrameLookAhead(harborFrameWeight);camera.position.x+=ahead;controls.target.x+=ahead;camera.zoom/=scale;manualZoom=camera.zoom;harborFrameWeight=0;harborFrameActive=false;airfieldFrameActive=false;planarWalkFrame(stage.clientWidth,stage.clientHeight);controls.update();camera.updateMatrixWorld(true);}
+ // Widen just the portrait approach to the plaza. Blend spatially so returning
+ // to a saved walk, snapping from the map and turning the phone agree.
+ function plazaBlend(w,h){
+  if(!harborDefaultAllowed()||!lastPosition||w>=h)return 0;
+  const radius=Math.hypot(lastPosition.x,lastPosition.z-1);
+  return (1-THREE.MathUtils.smoothstep(radius,2.5,7.5))*(1-THREE.MathUtils.smoothstep(w,420,570));
+ }
+ const plazaScale=weight=>1+.36*weight;
+ const plazaOffset=weight=>-.59*weight;
+ // Ease out at the meadow entrance so the turning sails fit above the player.
+ // Manual framing takes ownership of the current projection without a jump.
+ function meadowBlend(){
+  if(!harborDefaultAllowed()||!lastPosition)return 0;
+  return 1-THREE.MathUtils.smoothstep(Math.hypot(lastPosition.x-MILL.x,lastPosition.z-MILL.z),7.5,13.8);
+ }
+ const meadowLift=weight=>2.65*weight;
+ function planarWalkFrame(w,h){
+  plazaWeight=plazaBlend(w,h);
+  millWeight=meadowBlend();
+  const a=w/Math.max(1,h),old=a<.8?Math.min(15.5,Math.max(11.5,room.camera.span/a)):Math.max(8.7,room.camera.span/a);
+  const regular=Math.min(old,Math.max(5.4,h/78*1.05))*plazaScale(plazaWeight);
+  const v=THREE.MathUtils.lerp(regular,16.8,millWeight);
+  millScale=v/regular;
+  camera.left=plazaOffset(plazaWeight)-v*a/2;camera.right=plazaOffset(plazaWeight)+v*a/2;
+  camera.top=meadowLift(millWeight)+v/2;camera.bottom=meadowLift(millWeight)-v/2;
+  camera.near=.1;camera.far=200;if(harborDefaultAllowed())applyHarborWalkFrame(camera,harborFrameWeight);camera.updateProjectionMatrix();}
+ function updateHarborFrame(position,dt,{snap=false}={}){if(!harborDefaultAllowed()||!controls.enabled)return;const harbor=harborWalkFrame(position,harborFrameActive),airfield=worldRoot?.userData.mainAirfield?airfieldWalkFrame(position,airfieldFrameActive):{active:false,weight:0};harborFrameActive=harbor.active;airfieldFrameActive=airfield.active;const next=airfield.weight>harbor.weight?airfield:harbor;const before=harborFrameWeight,alpha=snap?1:1-Math.exp(-5*Math.max(0,Math.min(.05,Number.isFinite(dt)?dt:0)));harborFrameWeight+= (next.weight-harborFrameWeight)*alpha;if(Math.abs(harborFrameWeight-next.weight)<1e-7)harborFrameWeight=next.weight;if(Math.abs(before-harborFrameWeight)>1e-10||snap||millWeight!==meadowBlend()||plazaWeight!==plazaBlend(stage.clientWidth,stage.clientHeight))planarWalkFrame(stage.clientWidth,stage.clientHeight);}
+ function adoptHarborFrame(){if(!harborDefaultAllowed()||(harborFrameWeight<=0&&plazaWeight<=0&&millWeight<=0))return;
+  const scale=harborFrameScale(harborFrameWeight)*plazaScale(plazaWeight)*millScale,ahead=harborFrameLookAhead(harborFrameWeight);
+  const delta=new THREE.Vector3(plazaOffset(plazaWeight),meadowLift(millWeight),0).applyQuaternion(camera.quaternion);
+  delta.x+=ahead;camera.position.add(delta);controls.target.add(delta);camera.zoom/=scale;manualZoom=camera.zoom;harborFrameWeight=0;harborFrameActive=false;airfieldFrameActive=false;planarWalkFrame(stage.clientWidth,stage.clientHeight);controls.update();camera.updateMatrixWorld(true);}
  // External activity views own their projection; a bakery seat only locks the
  // pose, so its shared camera still needs the new viewport aspect.
  // Some wide rooms keep their title and movement controls in opposite corners.
@@ -121,7 +160,13 @@ export function setupCamera(camera,canvas,stage,renderer,{onModeChange=()=>{},on
   const ticket=preserveBakeryPose!==false&&bakeryActive()&&!bakeryActivity&&!transition&&(mode==='walk'||walkExploration())?bakeryHeight.beginResize(camera,controls.target):null;
   try{return resizeFrame();}finally{if(ticket)bakeryHeight.endResize(camera,controls.target,ticket);}
  }
- function setMode(next){if(!alive||!room||bakeryActivity)return;if(next===mode){if(next==='explore')cancelTransition();return;}cancelTransition();exploreFollow=null;if(next==='explore'){rememberWalk();exploreOrigin=mode;mode='explore';if(walkExploration())seedExploreFollow();notify();return;}if(next==='overview'&&worldRoot){rememberWalk();mode='overview';const center=(panBounds??overviewBounds(worldRoot)).getCenter(new THREE.Vector3()),offset=camera.position.clone().sub(controls.target);controls.target.copy(center);camera.position.copy(center).add(offset);camera.zoom=overviewZoom;controls.minZoom=.05;controls.maxZoom=maxZoom(room,true);controls.update();resize(false);}else{const keepZoom=mode==='explore'&&exploreOrigin==='walk'?camera.zoom:null;mode='walk';controls.minZoom=.1;controls.maxZoom=maxZoom(room);if(savedWalk){const after=cameraAnchor(room,lastPosition),dy=bakeryActive()?transportY(lastPosition)-(savedWalk.transportY??.05):0,delta=new THREE.Vector3(after[0]-savedWalk.target.x,dy,after[2]-savedWalk.target.z);camera.position.copy(savedWalk.position).add(delta);controls.target.copy(savedWalk.target).add(delta);camera.zoom=keepZoom??savedWalk.zoom;restoreOrientation();}savedWalk=null;if(bakeryActive())bakeryHeight.rebase(transportY(lastPosition));if(room.id==='amusementIsland'&&manualOrientation===null)amusementFrameRegion=amusementRegion(lastPosition);controls.update();resize(false);}notify();}
+ function setMode(next){if(!alive||!room||bakeryActivity)return;if(next===mode){if(next==='explore')cancelTransition();return;}cancelTransition();exploreFollow=null;if(next==='explore'){rememberWalk();exploreOrigin=mode;mode='explore';if(walkExploration())seedExploreFollow();notify();return;}if(next==='overview'&&worldRoot){rememberWalk();mode='overview';const center=(panBounds??overviewBounds(worldRoot)).getCenter(new THREE.Vector3()),offset=camera.position.clone().sub(controls.target);controls.target.copy(center);
+  if(room.id==='courtyard'){
+   // A full orbit needs the remote islands in front of the near plane, even when viewed from the opposite shore.
+   offset.setLength(Math.max(80,offset.length()));
+   overviewZoom=1;
+  }
+  camera.position.copy(center).add(offset);camera.zoom=overviewZoom;controls.minZoom=.05;controls.maxZoom=room.id==='courtyard'?2.5:maxZoom(room,true);controls.update();resize(false);}else{const keepZoom=mode==='explore'&&exploreOrigin==='walk'?camera.zoom:null;mode='walk';controls.minZoom=.1;controls.maxZoom=maxZoom(room);if(savedWalk){const after=cameraAnchor(room,lastPosition),dy=bakeryActive()?transportY(lastPosition)-(savedWalk.transportY??.05):0,delta=new THREE.Vector3(after[0]-savedWalk.target.x,dy,after[2]-savedWalk.target.z);camera.position.copy(savedWalk.position).add(delta);controls.target.copy(savedWalk.target).add(delta);camera.zoom=keepZoom??savedWalk.zoom;restoreOrientation();}savedWalk=null;if(bakeryActive())bakeryHeight.rebase(transportY(lastPosition));if(room.id==='amusementIsland'&&manualOrientation===null)amusementFrameRegion=amusementRegion(lastPosition);controls.update();resize(false);}notify();}
  function reset(){if(!alive||!room)return;harborFrameWeight=0;harborFrameActive=false;airfieldFrameActive=false;invalidateBakeryActivity();cancelPointers();cancelTransition();exploreFollow=null;interiorFocus=false;manualOrientation=null;manualZoom=null;gesture=null;if(mode!=='walk')setMode('walk');const enabled=controls.enabled;controls.enabled=false;amusementFrameRegion=amusementRegion(lastPosition);const target=frameAnchor(lastPosition);controls.target.fromArray(target);camera.position.fromArray(room.camera.position).add(new THREE.Vector3(target[0]-room.camera.target[0],bakeryActive()?target[1]-room.camera.target[1]:0,target[2]-room.camera.target[2]));if(room.id==='playground')setPlaygroundDefaultPose(camera,controls.target);camera.zoom=1;controls.update();camera.updateProjectionMatrix();controls.enabled=enabled;resize(false);if(bakeryActive())bakeryHeight.afterReset(transportY(lastPosition));else{bakeryHeight.rebase(.05);bakeryHeight.leave();}updateHarborFrame(lastPosition,0,{snap:true});notify();}
  function snapFollow(position){if(!alive||!room||!position)return;const before=cameraAnchor(room,lastPosition??position),after=cameraAnchor(room,position);lastPosition=rememberPosition(position,true);if(mode==='overview'||mode==='explore'&&exploreOrigin==='overview')return;const delta=new THREE.Vector3(after[0]-before[0],0,after[2]-before[2]);camera.position.add(delta);controls.target.add(delta);if(exploreFollow){exploreFollow.anchor.fromArray(after);exploreFollow.goal.add(delta);exploreFollow.lastTarget.copy(controls.target);}controls.update();camera.updateMatrixWorld(true);updateHarborFrame(position,0,{snap:true});}
  function follow(position,dt=1){
