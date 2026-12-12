@@ -116,9 +116,11 @@ test('actual game scopes the ride return marker guard to arrival, room changes, 
  arrive();
  const resetStart=game.indexOf('reset:async()=>{'),resetEnd=game.indexOf('\n',resetStart)-3;
  assert(resetStart>=0&&resetEnd>resetStart,'actual reset callback remains extractable');
- Object.assign(context,{resetting:false,resetGeneration:0,failed:false,flightTools:null,boatTools:null,lookoutTools:null,fishScoop:null,amusementFoodHost:null,square:null,campModes:null,marshmallow:null,plaza:null,libraryQuest:null,cafeTools:null,locomotion:{cancel(){}},updateLock(){},endActivity(){},resetSave:()=>({status:'saved',savedState:{},baseline:{}}),storage:{},baseline:{},progress:{},setSave(){},photoStore:{clear:()=>false},schoolTools:{resetArt:async()=>true},sync(){}});
+ let bookClears=0;
+ Object.assign(context,{treasure:{async clear(){bookClears++;return true;}},resetting:false,resetGeneration:0,failed:false,flightTools:null,boatTools:null,lookoutTools:null,fishScoop:null,amusementFoodHost:null,square:null,campModes:null,marshmallow:null,plaza:null,libraryQuest:null,cafeTools:null,locomotion:{cancel(){}},updateLock(){},endActivity(){},resetSave:()=>({status:'saved',savedState:{},baseline:{}}),storage:{},baseline:{},progress:{},setSave(){},photoStore:{clear:()=>false},schoolTools:{resetArt:async()=>true},sync(){}});
  const reset=game.slice(resetStart+'reset:'.length,resetEnd);
  assert.equal(await vm.runInContext(`(${reset})()`,context),false,'fixture stops after reset persists at a later cleanup failure');
+ assert.equal(bookClears,1,'persisted reset clears the treasure book even when photo cleanup fails');
  assert.equal(select()?.id,portal.id,'a successfully persisted reset explicitly clears the transient arrival guard');
 
  const fail=game.match(/^function fail\(text\).+$/m)?.[0];assert(fail,'actual runtime-disposal path remains extractable');

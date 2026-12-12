@@ -114,6 +114,12 @@ ROOMS.library.map.caption='책을 고르고 빌리며 세 친구와 쉬어 가�
 for(const [id,l]of Object.entries(LESSONS).filter(([id])=>id!=='sports'))ROOMS[l.room].interactables.push({id:`${l.room}.learning`,type:'schoolTool',tool:'learning',lesson:id,at:{...l.at},radius:.85,label:id==='sports'?'거북이와 실제로 공 주고받기':l.title+' · 발견 놀이'});
 ROOMS.science.obstacles.push({x:.4,z:-3.56,hx:.92,hz:.44});
 
+ROOMS.art.interactables.push(
+ {id:'art.dormi-color',type:'treasure',mode:'color',at:{x:-.95,z:.22},radius:.78,label:'도름이 색칠공부'},
+ {id:'art.dormi-trace',type:'treasure',mode:'trace',at:{x:.95,z:.22},radius:.78,label:'도름이 따라 그리기'});
+ROOMS.homePlayroom.interactables.push({id:'homePlayroom.dormi-puzzle',type:'treasure',mode:'puzzle',at:{x:-1.58,z:.8},radius:.91,label:'도름이 퍼즐 맞추기'});
+ROOMS.art.map.caption='왼쪽 책은 색칠공부, 오른쪽은 도름이 따라 그리기 · 이젤에서 자유 그림';
+ROOMS.homePlayroom.map.caption='퍼즐 상자에서 도름이 맞추기 · 블록으로 균형 잡기';
 export const STAR_IDS=Object.values(ROOMS).flatMap(r=>r.collectibles.map(s=>s.id));
 export const ITEM_LABELS={...Object.fromEntries(Object.entries(FISH_PLATTERS).map(([id,r])=>[id,r.label])),'plant':'작은 화분','picture-frame':'도름이 액자','star-lamp':'별등','flower-vase':'들꽃 꽃병','flower-wreath':'꽃 리스','apple-juice':'사과 주스 트레이','apple-jam':'사과잼 병','shell-frame':'조개 액자','leaf-frame':'낙엽 액자',...Object.fromEntries(Object.entries(KEEPSAKES).map(([id,item])=>[id,item.label]))};
 export function safeLocation(location){const roomId=location?.roomId,spawnId=location?.spawnId;return typeof roomId==='string'&&typeof spawnId==='string'&&Object.hasOwn(ROOMS,roomId)&&Object.hasOwn(ROOMS[roomId].spawns,spawnId)?{roomId,spawnId}:{roomId:'classroom',spawnId:'start'};}

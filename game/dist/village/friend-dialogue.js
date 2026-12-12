@@ -6,7 +6,7 @@ const journal=(tab,label)=>`<button type="button" class="friend-link" data-frien
 const closing='<div class="modal-actions"><button type="button" class="primary" data-close>이야기 마치기</button></div>';
 const dismiss='<button type="button" class="modal-x" data-close aria-label="대화 마치기">×</button>';
 
-export function openFriendDialogue({target,open,content,getProgress,canSave,dispatch,day,openJournal}){
+export function openFriendDialogue({giftMemory,target,open,content,getProgress,canSave,dispatch,day,openJournal}){
  const id=target.id==='principalOffice.greeting'?'principal-bear':target.residentId;
  const guide=`<p class="resident-dialogue">${safe(target.text)}</p>`;
  if(typeof id!=='string'||!Object.hasOwn(FRIENDS,id)){
@@ -19,6 +19,11 @@ export function openFriendDialogue({target,open,content,getProgress,canSave,disp
  </header>`;
  if(!open(`${title}<div data-friend-chat></div>${guide}${closing}`,'friend-dialogue'))return false;
  const chat=content.querySelector('[data-friend-chat]');
+ const thanks=giftMemory?.(id);
+ if(thanks){
+  const line=document.createElement('p');line.className='friend-memory';line.textContent='지난 선물 이야기 · '+thanks;
+  chat.after(line);
+ }
  function render({gift=false,notice='',focus=false}={}){
   const now=day(),p=getProgress(),s=p.friends?.[id];
   const {level,stage,talked,shared,points,next}=friendInfo(p.friends,id,now);

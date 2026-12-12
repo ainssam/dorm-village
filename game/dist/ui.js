@@ -142,7 +142,7 @@ export function setupUI(callbacks){
    switchTo:api.switchTo,travelMap:callbacks.travelMap,decorate,viewShelf:callbacks.viewShelf});
  }
  function resident(target){
-  return openFriendDialogue({target,open,content,getProgress:callbacks.getProgress,canSave:()=>callbacks.canSave?.()!==false,
+  return openFriendDialogue({target,open,content,giftMemory:callbacks.giftMemory,getProgress:callbacks.getProgress,canSave:()=>callbacks.canSave?.()!==false,
    dispatch:callbacks.decorate,day:kstDay,openJournal:tab=>api.switchTo(()=>journal(tab))});
  }
  function sky(options={}){
@@ -248,7 +248,7 @@ export function setupUI(callbacks){
   $('#show-guidance').checked=showGuidance;$('#show-guidance').onchange=e=>{showGuidance=!!e.target.checked;writeGuidancePreference(preferenceStorage,showGuidance);document.body?.setAttribute?.('data-guidance',showGuidance?'on':'off');if(!showGuidance)activityHelpHidden=true;syncActivityGuide();callbacks.guidanceChanged?.();};
   $('#settings-guide').onclick=()=>api.switchTo(guide);$('#quality').value=state.settings.quality;$('#quality').onchange=e=>callbacks.quality(e.target.value);$('#return-entry').onclick=()=>{afterClose=callbacks.returnEntry;dialog.close();};$('#request-reset').onclick=()=>{afterClose=confirmReset;dialog.close();};
  }
- function confirmReset(){if(!canOpenModal())return false;open(`<h2 id="modal-title">처음부터 다시 놀까요?</h2><p>모은 별, 별등, 꽃밭, 꽃잎, 사과·조개·물고기 재료와 채집·낚시 기록, 포장한 빵·음료와 먹은 기록, 텃밭·과일나무의 돌봄·수확 상태와 놀이 계절, 친구와 나눈 이야기, 모은 소품, 두 방의 배치와 색, 만든 장식과 작은 하루 기록, 도서관 책갈피, 케이크, 편지와 사진 액자, 그림·수식 칠판 초안이 모두 지워져요. 기본 화분과 액자는 남고 마을 광장에서 다시 시작해요.</p><p id="reset-error" role="alert" hidden></p><div class="modal-actions"><button class="secondary" data-close autofocus>취소</button><button class="danger" id="confirm-reset">저장 지우기</button></div>`);$('#confirm-reset').onclick=async()=>{const generation=modalGeneration,button=$('#confirm-reset');button.disabled=true;const ok=await callbacks.reset();if(!dialog.open||modalGeneration!==generation)return;if(ok)dialog.close();else{$('#reset-error').hidden=false;$('#reset-error').textContent=saveStatus==='reset-incomplete'?'놀이는 초기화했지만 이전 백업이나 사진·그림 파일 정리가 끝나지 않았어요. 다시 눌러 마무리해 주세요.':'초기화하지 못했어요. 저장을 사용할 수 있는지 확인한 뒤 다시 시도해 주세요.';button.disabled=false;}};}
+ function confirmReset(){if(!canOpenModal())return false;open(`<h2 id="modal-title">처음부터 다시 놀까요?</h2><p>모은 별, 별등, 꽃밭, 꽃잎, 사과·조개·물고기 재료와 채집·낚시 기록, 포장한 빵·음료와 먹은 기록, 텃밭·과일나무의 돌봄·수확 상태와 놀이 계절, 친구와 나눈 이야기, 모은 소품, 두 방의 배치와 색, 만든 장식과 작은 하루 기록, 도서관 책갈피, 케이크, 편지와 사진 액자, 그림·수식 칠판 초안과 보물책의 작품·인형·답장이 모두 지워져요. 기본 화분과 액자는 남고 마을 광장에서 다시 시작해요.</p><p id="reset-error" role="alert" hidden></p><div class="modal-actions"><button class="secondary" data-close autofocus>취소</button><button class="danger" id="confirm-reset">저장 지우기</button></div>`);$('#confirm-reset').onclick=async()=>{const generation=modalGeneration,button=$('#confirm-reset');button.disabled=true;const ok=await callbacks.reset();if(!dialog.open||modalGeneration!==generation)return;if(ok)dialog.close();else{$('#reset-error').hidden=false;$('#reset-error').textContent=saveStatus==='reset-incomplete'?'놀이는 초기화했지만 이전 백업이나 사진·그림 파일 정리가 끝나지 않았어요. 다시 눌러 마무리해 주세요.':'초기화하지 못했어요. 저장을 사용할 수 있는지 확인한 뒤 다시 시도해 주세요.';button.disabled=false;}};}
  function decorate(selected){
   if(!canOpenModal())return false;
   return openStudio({open,content,callbacks,api,selected});

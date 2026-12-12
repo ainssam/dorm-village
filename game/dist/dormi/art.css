@@ -1,0 +1,137 @@
+.da-art {
+  container-type:inline-size;
+  color:#563d2e;
+  font-size:15px;
+  line-height:1.45;
+  word-break:keep-all;
+}
+.da-art .da-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr);
+  align-items:center;
+  gap:clamp(14px,2vw,25px);
+}
+.da-art .da-board {
+  cursor:crosshair;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+  background:#fff;
+  position:relative;
+  max-width:min(520px,max(320px,63dvh));
+  width:100%;
+  overflow:hidden;
+  box-sizing:border-box;
+  margin:auto;
+  border:4px solid #fffcf4;
+  border-radius:18px;
+  box-shadow:0 2px 0 2px #e4ca9e,0 5px 11px #86542629;
+}
+.da-art .da-board:focus-visible{outline:3px solid #2f7263;outline-offset:3px}
+.da-art .da-board.da-example{cursor:default}
+.da-art .da-board svg{display:block;width:100%;height:auto;max-width:none;max-height:none}
+.da-art .da-board svg :is(path,ellipse,rect,circle):not([data-paint]){pointer-events:none}
+.da-art .da-controls{display:grid;min-width:0;gap:11px;align-content:start}
+.da-art .da-lesson{font:23px/1.32 var(--dt-round,sans-serif);text-align:center}
+.da-art .da-row,.da-art .da-selector{display:flex;gap:6px;align-items:stretch;min-width:0}
+.da-art .da-selector select{
+  min-width:0;flex:1;margin:0;font:inherit;font-weight:700;font-size:max(16px,1em);
+  background:#fffef9;border:1px solid #dcc69b;border-radius:14px;
+  color:inherit;padding:6px;cursor:pointer;
+}
+.dt-stage .da-art .da-selector button{font:700 28px/1 sans-serif;min-width:40px;padding:3px;flex:0 0 42px}
+.dt-stage .da-art .da-row button{flex:1 0 0;font-size:14px;min-width:0;padding:5px 1px;min-height:42px;white-space:nowrap}
+.dt-stage .da-art .da-stamps button{color:var(--sticker)}
+.da-art .da-inks{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;padding-block:3px}
+.da-art .da-controls [hidden]{display:none}
+.dt-stage .da-art .da-inks button{
+  border:none!important;
+  padding:0!important;
+  margin:0;
+  display:grid;
+  place-items:center;
+  min-height:38px;min-width:0;
+  box-shadow:none!important;
+  border-radius:12px;
+  background:transparent!important;
+}
+.da-art .da-inks button i{
+  width:min(100%,36px);
+  aspect-ratio:1;
+  border-radius:50%;
+  border:2px solid #fffcf1;
+  box-sizing:border-box;
+  box-shadow:0 1px 0 1px #75503730,inset 0 -3px 0 #54352417;
+  background:var(--da-color);
+}
+.da-art .da-inks button[aria-pressed=true] i{outline:2px solid #594332;box-shadow:inset 0 0 0 2px #fff}
+.da-art .da-controls .da-coach,.da-art .da-controls .da-tip,.da-art .da-report{
+  display:block;text-align:center;margin:0;font-size:14px;line-height:1.5;color:#624831;
+}
+.da-art .da-controls .da-tip{font-size:13px;color:#735b48}
+.da-art .da-report:not(:empty){margin-top:10px}
+.da-art .da-tally{display:flex;gap:4px}
+.da-art .da-tally i{
+  display:block;flex:1;background:linear-gradient(to right,#448471 var(--fill),#eddbba var(--fill));
+  border-radius:9px;height:10px;
+}
+.da-trace .da-inks{display:flex;justify-content:center;gap:8px}
+.da-trace .da-inks button{flex:1;max-width:42px}
+@container (max-width:640px){
+  .da-art .da-layout{grid-template-columns:1fr}
+  .da-art .da-controls{width:min(100%,420px);gap:8px;margin:auto}
+  .da-art .da-board{max-width:min(360px,47dvh)}
+}
+@media(max-height:520px) and (min-width:670px){
+  .da-art .da-layout{grid-template-columns:minmax(0,1.5fr) minmax(255px,1fr)}
+  .da-art .da-board{max-width:78dvh;align-self:start}
+}
+@media (pointer:coarse){.da-art .da-controls .da-tip{display:none}}
+@media(prefers-reduced-motion:no-preference){
+  .da-art .da-start{animation:da-nib 1.4s alternate infinite ease-in-out}
+  .da-art .da-alive .da-stroke-2{transform-origin:562px 493px;animation:da-hello .4s 6 alternate ease-in-out}
+  .da-art .da-alive :is(.da-stroke-4,.da-stroke-5){transform-origin:center;transform-box:fill-box;animation:da-blink 1.55s 2 ease-in-out}
+  @keyframes da-hello{to{transform:rotate(-19deg)}}
+  @keyframes da-blink{0%,65%,80%,100%{transform:scaleY(1)}72%{transform:scaleY(.08)}}
+  @keyframes da-nib{to{fill:#f8b349;stroke-width:3}}
+}
+.da-outfit .da-board{touch-action:auto;cursor:default}
+.da-outfit .da-look-label{font:18px/1.3 var(--dt-round,sans-serif);margin:0 0 4px}
+.da-outfit .da-look .da-row{gap:4px}
+.dt-stage .da-outfit .da-look .da-row button{font-size:clamp(13px,4cqi,14px);padding:4px 0;overflow-wrap:anywhere;min-height:40px}
+@media(prefers-reduced-motion:no-preference){
+ .da-outfit .da-board svg{animation:da-pop .25s ease-out}
+ @keyframes da-pop{0%{transform:scale(1.024)}100%{transform:scale(1)}}
+}
+@container (max-width:640px){
+ .da-outfit .da-controls{gap:5px}
+ .da-outfit .da-look-label{font-size:15px;margin-bottom:2px}
+ .da-outfit .da-board{max-width:min(330px,39dvh)}
+}
+.da-stickers .da-board{cursor:pointer}
+.da-stickers [data-which]{cursor:grab}
+.da-stickers .da-board:active{cursor:grabbing}
+.da-stickers :is(.da-poses,.da-props){display:grid;gap:5px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.da-stickers .da-props{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dt-stage .da-stickers :is(.da-poses,.da-props) button{padding:1px;display:grid;place-items:center;min-width:0}
+.dt-stage .da-stickers :is(.da-poses,.da-props) svg{width:min(100%,54px);height:51px;display:block}
+.dt-stage .da-stickers .da-props svg{height:41px}
+.dt-stage .da-mirror select{min-width:0;max-width:68%;width:66%;flex:0 1 66%;font:inherit;font-size:16px;padding:5px;border-radius:14px;background:#fffef9;border:1px solid #dcc69b;color:inherit}
+.dt-stage .da-mirror .da-row :is([data-prev],[data-next]){font:700 25px/1 sans-serif}
+@container(max-width:640px){
+ .da-stickers .da-board{max-width:min(360px,42dvh)}
+ .da-stickers .da-controls{gap:7px}
+ .dt-stage .da-stickers :is(.da-poses,.da-props) svg{height:41px}
+}
+.da-art.da-color .da-board canvas{position:static;display:block;max-width:none;max-height:none;width:100%;height:auto;margin:0;border:0;pointer-events:none;background:transparent}
+.da-art.da-color .da-board canvas.da-overlays{position:absolute;inset:0}
+.da-color .da-board[aria-busy=true]{cursor:progress}
+.da-color .da-board[aria-busy=true]::after{content:"도안 여는 중…";position:absolute;inset:0;display:grid;place-items:center;color:#7d5a38;background:#fff9ed;font-size:16px}
+.da-color .da-stamps button span{font-size:23px;line-height:1;text-shadow:0 1px 2px #735c4e99}
+.dt-stage .da-color .da-row button[data-example]{white-space:normal}
+.da-art .da-board img.da-pose-reference{display:block;transform:scaleX(-1);position:absolute;pointer-events:none;top:1.4%;left:1.4%;width:24%;height:auto;border-radius:50%;background:#fcefcf;box-shadow:inset 0 0 0 3px #fff9ec}
+.da-art .da-board.da-alive img.da-pose-reference{display:none}
+.da-stickers .da-poses{grid-template-columns:repeat(4,minmax(0,1fr))}
+.da-stickers .da-poses svg,.da-stickers .da-poses image{pointer-events:none}
+.da-outfit .da-board canvas{display:block;position:static;margin:0;max-height:none;max-width:none;width:100%;height:auto;border-radius:0;background:transparent}

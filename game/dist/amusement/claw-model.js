@@ -24,11 +24,16 @@ export function createClawModel(input){
   next();
  }
  function move(phase,target,duration=.8){return{phase,kind:'move',target,duration};}
- function grab(){
-  if(disposed||paused||phase!=='aim')return false;dx=dz=0;
+ // The aim indicator and the physical descent share the same grip and rail test.
+ function target(){
   const minimumY=Math.max(c.minimumHeadY,...(c.lowerStops??[]).filter(b=>head.x>=b.minX&&head.x<=b.maxX&&head.z>=b.minZ&&head.z<=b.maxZ).map(b=>b.minHeadY));
   const available=c.prizes.map(p=>({id:p.id,d:Math.hypot(head.x-(prize(p.id).position.x+p.grip.x-c.gripOffset.x),head.z-(prize(p.id).position.z+p.grip.z-c.gripOffset.z)),radius:p.radius})).filter(p=>p.d<=p.radius&&gripHead(p.id).y>=minimumY).sort((a,b)=>a.d-b.d||a.id.localeCompare(b.id));
-  caught=available[0]?.id??null;result=caught?'caught':'miss';
+  return {id:available[0]?.id??null,minimumY};
+ }
+ function grab(){
+  if(disposed||paused||phase!=='aim')return false;dx=dz=0;
+  const {id,minimumY}=target();
+  caught=id;result=caught?'caught':'miss';
   queue=[move('lower',caught?gripHead(caught):{x:head.x,y:minimumY,z:head.z},1),{phase:'close',kind:'jaw',open:0,duration:.4,attach:caught},move('lift',{x:head.x,y:c.home.y,z:head.z},.8),{phase:'carry',kind:'tray',duration:1.2},{phase:'release',kind:'jaw',open:1,duration:.35,release:true},...(caught?[{phase:'drop',kind:'drop',duration:.6}]:[])];next();return true;
  }
  function repeat(){
@@ -46,5 +51,5 @@ export function createClawModel(input){
    syncHeld();if(time>=job.duration-1e-10){if(job.target)Object.assign(head,job.target);if(job.kind==='jaw')head.open=job.open;if(job.kind==='drop')prize(caught).position=copy(tray(caught));syncHeld();finishJob();}
   }
  }
- return{grab,repeat,update,setInput(x=0,z=0){if(disposed||paused||phase!=='aim')return;dx=Number.isFinite(x)?clamp(x,-1,1):0;dz=Number.isFinite(z)?clamp(z,-1,1):0;},pause(){if(disposed)return;paused=true;dx=dz=0;},resume(){if(!disposed)paused=false;},dispose(){disposed=true;paused=true;dx=dz=0;},snapshot(){return{phase,paused,head:{...head},held,caught,result,prizes:prizes.map(p=>({id:p.id,position:copy(p.position)}))};}};
+ return{aimedAt:()=>!disposed&&!paused&&phase==='aim'?target().id:null,grab,repeat,update,setInput(x=0,z=0){if(disposed||paused||phase!=='aim')return;dx=Number.isFinite(x)?clamp(x,-1,1):0;dz=Number.isFinite(z)?clamp(z,-1,1):0;},pause(){if(disposed)return;paused=true;dx=dz=0;},resume(){if(!disposed)paused=false;},dispose(){disposed=true;paused=true;dx=dz=0;},snapshot(){return{phase,paused,head:{...head},held,caught,result,prizes:prizes.map(p=>({id:p.id,position:copy(p.position)}))};}};
 }

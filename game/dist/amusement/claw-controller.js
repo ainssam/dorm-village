@@ -1,8 +1,26 @@
 // Temporary input/camera owner; the room keeps the actual cabinet and prize state.
 import{stickVector}from'../input.js';
-export const CLAW_BODY=`<header class="claw-heading"><strong>작은 인형뽑기</strong><button data-claw-exit aria-label="인형뽑기 나가기">나가기 ×</button></header><div class="claw-court" data-claw-court tabindex="0" role="img" aria-label="도름이 앞의 실제 집게와 세 인형"></div><section class="claw-panel" aria-label="집게 조작"><p data-claw-status role="status" aria-live="polite"></p><div class="claw-controls"><div class="dpad stick-controls claw-stick-controls"><button class="movement-stick" data-claw-stick type="button" aria-label="집게 이동 스틱. 밀어서 움직여요" aria-describedby="claw-stick-help"><span class="stick-track" aria-hidden="true"></span><span class="stick-knob claw-stick-knob" data-claw-stick-knob aria-hidden="true">✦</span></button><span id="claw-stick-help">스틱을 밀어 집게를 움직여요</span></div><div class="claw-directions"><button type="button" data-claw-up aria-label="집게를 안쪽으로">↑</button><button type="button" data-claw-left aria-label="집게를 왼쪽으로">←</button><button type="button" data-claw-right aria-label="집게를 오른쪽으로">→</button><button type="button" data-claw-down aria-label="집게를 앞쪽으로">↓</button></div><div class="claw-actions"><button type="button" data-claw-grab>집게 내리기</button><button type="button" data-claw-repeat hidden>한 번 더</button><button type="button" data-claw-pause>잠깐 쉬기</button></div></div><small>스틱 또는 방향키로 움직여요 · Space 잡기 · Esc 나가기</small></section>`;
+export const CLAW_BODY=`<header class="claw-heading"><strong><img data-claw-plush alt="" hidden>작은 인형뽑기</strong><button data-claw-exit aria-label="인형뽑기 나가기">나가기 ×</button></header><div class="claw-court" data-claw-court tabindex="0" role="img" aria-label="도름이 앞의 실제 집게와 세 인형"></div><section class="claw-panel" aria-label="집게 조작"><p data-claw-status role="status" aria-live="polite"></p><div class="claw-controls"><div class="dpad stick-controls claw-stick-controls"><button class="movement-stick" data-claw-stick type="button" aria-label="집게 이동 스틱. 밀어서 움직여요" aria-describedby="claw-stick-help"><span class="stick-track" aria-hidden="true"></span><span class="stick-knob claw-stick-knob" data-claw-stick-knob aria-hidden="true">✦</span></button><span id="claw-stick-help">스틱을 밀어 집게를 움직여요</span><img data-claw-earned-touch alt="" hidden></div><div class="claw-directions"><button type="button" data-claw-up aria-label="집게를 안쪽으로">↑</button><button type="button" data-claw-left aria-label="집게를 왼쪽으로">←</button><button type="button" data-claw-right aria-label="집게를 오른쪽으로">→</button><button type="button" data-claw-down aria-label="집게를 앞쪽으로">↓</button><img data-claw-earned-keys alt="" hidden></div><div class="claw-actions"><button type="button" data-claw-grab>집게 내리기</button><button type="button" data-claw-repeat hidden>한 번 더</button><button type="button" data-claw-pause>잠깐 쉬기</button></div></div><small>스틱 또는 방향키로 움직여요 · Space 잡기 · Esc 나가기</small></section>`;
 const directions={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]},codes={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};
-export function createClawController({stage,getView,getRoom,getActors,isAllowed=()=>true,onActive=()=>{},clearInput=()=>{},ui={toast(){}},createCamera,doc=globalThis.document,win=globalThis.window}){
+// The cabinet survives exit and re-entry. Keep its single receipt together
+// with it, so pausing or re-opening a delivered prize cannot award it twice.
+const receipts=new WeakMap();
+const prizeNames={'round-bear':'곰돌이','long-ear-bunny':'토끼','pocket-star':'별'};
+function delivery(machine,a,getPlush,onPlush){
+ let round=receipts.get(machine);
+ if(!round||(a.phase==='aim'&&round.done)){
+  round={bonus:getPlush(),done:false,saved:false};
+  receipts.set(machine,round);
+ }
+ if(a.phase==='result'&&!round.done){
+  round.done=true;
+  if(a.result==='caught'&&round.bonus){
+   try{round.saved=onPlush(round.bonus)===true;}catch{round.saved=false;}
+  }
+ }
+ return round;
+}
+export function createClawController({stage,getPlush=()=>null,onPlush=()=>false,getView,getRoom,getActors,isAllowed=()=>true,onActive=()=>{},clearInput=()=>{},ui={toast(){}},createCamera,doc=globalThis.document,win=globalThis.window}){
  let live=null,disposed=false;
  const current=s=>!!s&&live===s&&getView()===s.source&&getRoom()==='amusementIsland';
  const listen=(s,node,type,fn,options)=>{node?.addEventListener(type,fn,options);s.listeners.push([node,type,fn,options]);};
@@ -10,7 +28,29 @@ export function createClawController({stage,getView,getRoom,getActors,isAllowed=
  function clear(s){s.keys.clear();s.pointers.clear();resetStick(s);s.machine.model.setInput(0,0);clearInput();}
  function close(s=live){if(!s||live!==s)return;live=null;clear(s);s.machine.model.pause();for(const[n,t,f,o]of s.listeners)n?.removeEventListener(t,f,o);try{s.view.dispose?.();}finally{s.root.remove();stage.classList.remove('claw-open');doc.body?.classList.remove('claw-open');onActive(false);if(!doc.hidden)doc.querySelector?.('#scene')?.focus?.({preventScroll:true});}}
  function render(s){if(!current(s))return;const a=s.machine.model.snapshot(),$=q=>s.root.querySelector(q),aim=a.phase==='aim'&&!a.paused;
-  const text=a.paused?'잠깐 멈췄어요. 계속하기로 이어 갈 수 있어요':a.phase==='aim'?'인형 위에 집게를 맞춘 뒤 내려 보세요':a.phase==='result'?(a.result==='caught'?'인형이 앞쪽 받침에 도착했어요!':'조금 빗나갔어요. 다시 맞춰 볼까요?'):a.phase.startsWith('return')?'같은 인형을 원래 자리에 돌려놓고 있어요':({lower:'집게가 천천히 내려가요',close:'집게를 오므려요',lift:'인형을 들어 올려요',carry:'앞쪽 받침으로 옮겨요',release:'집게를 열어요',drop:'인형이 받침에 내려와요'}[a.phase]??'집게가 움직이고 있어요');
+  const {bonus,saved}=delivery(s.machine,a,getPlush,onPlush);
+  if(s.bonus!==bonus){
+   const badge=$('[data-claw-plush]');
+   badge.hidden=!bonus;
+   if(bonus){badge.src=bonus.image;badge.alt=bonus.title;}
+   s.bonus=bonus;
+  }
+  // Celebrate in the space already reserved by the disabled controls.
+  // Replacing the panel itself would shift the camera and cover the prize.
+  const won=saved&&a.phase==='result';
+  if(s.won!==won){
+   s.won=won;s.root.dataset.earned=won?'yes':'no';
+   for(const input of ['touch','keys']){
+    const icon=$('[data-claw-earned-'+input+']');
+    if(won)icon.src=bonus.image;
+    icon.hidden=!won;
+   }
+  }
+  const target=aim?prizeNames[s.machine.model.aimedAt?.()]:null;
+  s.root.dataset.aimed=target?'yes':'no';
+  const hint=target?target+' 위예요! 지금 집게를 내려요':bonus?'아무 인형이나 잡으면 '+bonus.title+' 선물!':'인형 위에 집게를 맞춘 뒤 내려 보세요';
+  const caught=!bonus?'인형이 앞쪽 받침에 도착했어요!':saved?bonus.title+' 인형을 보물책에 담았어요!':'인형을 잡았지만 보물책에 저장하지 못했어요';
+  const text=a.paused?'잠깐 멈췄어요. 계속하기로 이어 갈 수 있어요':a.phase==='aim'?hint:a.phase==='result'?(a.result==='caught'?caught:'조금 빗나갔어요. 다시 맞춰 볼까요?'):a.phase.startsWith('return')?'같은 인형을 원래 자리에 돌려놓고 있어요':({lower:'집게가 천천히 내려가요',close:'집게를 오므려요',lift:'인형을 들어 올려요',carry:'앞쪽 받침으로 옮겨요',release:'집게를 열어요',drop:'인형이 받침에 내려와요'}[a.phase]??'집게가 움직이고 있어요');
   if(text!==s.status){$('[data-claw-status]').textContent=text;s.status=text;}
   for(const direction of Object.keys(directions))$('[data-claw-'+direction+']').disabled=!aim;$('[data-claw-stick]').disabled=!aim;
   $('[data-claw-grab]').disabled=!aim;$('[data-claw-grab]').hidden=a.phase==='result';$('[data-claw-repeat]').hidden=a.phase!=='result';$('[data-claw-repeat]').disabled=a.paused;

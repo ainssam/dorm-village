@@ -51,6 +51,7 @@ const HOME_FABRICS={
  apricot:{curtain:'#ef9d63',fold:'#ffcb87',binding:'#c27749',rug:'#f5be80',blanket:'#e6975c',quilt:'#ba7455'},
  night:{curtain:'#8a7bbc',fold:'#bdacdc',binding:'#615786',rug:'#baafdf',blanket:'#8074ae',quilt:'#b987b2'}
 };
+import {placeBook} from '../dormi/display.js';
 export function buildRoom(def,progress,{shell=true,portals=true}={}){
  if(def.id==='villageAirport'||def.id==='amusementAirport')return buildAirportView(def);
  if(def.id==='villageHarbor')return buildVillageHarbor(def);
@@ -61,6 +62,8 @@ export function buildRoom(def,progress,{shell=true,portals=true}={}){
  if(def.id==='amusementIsland'){const base=buildAmusementView(def),airport=connectAmusementAirport(base.root,ROOMS.amusementAirport);let disposed=false;return{...base,worldId:def.id,endpointContext(id){return id==='amusementAirport'?airport.context:null;},prepareEndpoint(id){if(id==='amusementAirport')airport.prepare();},collisionWorld(){return ROOMS.amusementIsland;},interactionWorld(){return ROOMS.amusementIsland;},updateVisibility(camera,position,options){base.updateVisibility?.(camera,position,options);airport.updateVisibility(camera,position);},dispose(){if(disposed)return;disposed=true;airport.dispose();base.dispose();}};}
  if(def.id==='bakeryCafe')return buildBakeryView(def,progress);
  const root=new THREE.Group(),occluders=[],materials={},stars=[];root.name=def.id;
+ if(def.id==='art'){placeBook(root,'color');placeBook(root,'trace');}
+ if(def.id==='homePlayroom')placeBook(root,'puzzle');
  let chalkMark=null,flowerBlooms=[],gardenMarkers=[],discovered=[],garden=progress.garden??initialGarden();
  let mainHarbor=null,harborStaff=null,mainAirport=null,airportStaff=null,forestTheater=null;
  let transportRegion='harbor';
