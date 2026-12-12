@@ -2,11 +2,12 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#234d48"><meta name="description" content="도름이와 걷고, 만들고, 쉬어 가는 작은 세계. 학교와 마을, 구름섬에서 나만의 하루를 보내요.">
+<meta name="theme-color" content="#234d48"><meta name="description" content="도름마을은 도름이를 직접 움직여 학교와 마을, 놀이섬을 자유롭게 탐험하고 주민들과 친구가 되는 3D 생활 게임입니다.">
 <title>도름마을 · Dorm Village</title>
-<meta name="application-version" content="2026.12.12.8">
+<meta name="application-version" content="2026.12.12.9">
 <meta name="author" content="서아인">
-<meta property="og:title" content="도름마을 · Dorm Village"><meta property="og:description" content="도름이와 걷고, 만들고, 쉬어 가는 작은 세계. 학교와 마을, 구름섬에서 나만의 하루를 보내요."><meta property="og:type" content="website">
+<link rel="license" href="licenses/dorm-village.txt">
+<meta property="og:title" content="도름마을 · Dorm Village"><meta property="og:description" content="도름마을은 도름이를 직접 움직여 학교와 마을, 놀이섬을 자유롭게 탐험하고 주민들과 친구가 되는 3D 생활 게임입니다."><meta property="og:type" content="website">
 <meta property="og:url" content="https://dorm-village.vercel.app/">
 <meta property="og:site_name" content="도름마을">
 <meta property="og:locale" content="ko_KR">
@@ -14,7 +15,7 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="파스텔 마을에서 손을 흔드는 도름이와 도름마을 제목 — 홍보 일러스트">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="도름마을 · 잠깐 놀고, 만들고, 쉬어 가요">
-<meta name="twitter:description" content="가입 없이 도름이와 산책하고, 만들고, 가볍게 놀아요. 휴대폰·태블릿·컴퓨터에서 만나는 작은 마을.">
+<meta name="twitter:description" content="도름마을은 도름이를 직접 움직여 학교와 마을, 놀이섬을 자유롭게 탐험하고 주민들과 친구가 되는 3D 생활 게임입니다.">
 <meta name="twitter:image" content="https://dorm-village.vercel.app/brand/dorm-village-kakao-1200x630.png">
 <link rel="canonical" href="https://dorm-village.vercel.app/">
 <link rel="manifest" href="manifest.webmanifest">
@@ -85,7 +86,7 @@
 <div class="scene-tools"><button id="village-map" title="마을 지도 · M" aria-label="마을 지도 열기" aria-haspopup="dialog" aria-controls="modal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18-6 3V6l6-3 6 3 6-3v15l-6 3-6-3Zm0 0V3m6 18V6"/></svg><span class="map-tool-label">지도</span></button><button id="bgm-toggle" type="button" aria-pressed="false" aria-label="배경음 켜기">소리</button><button id="hud-menu" type="button" aria-expanded="false" aria-controls="hud-panel" title="놀이·가방·기록·설정">메뉴</button></div>
 <section id="hud-panel" class="hud-panel" aria-label="마을 놀이 도구" hidden>
 <div class="hud-heading"><strong>마을 놀이 도구</strong><button id="hud-close" type="button" aria-label="놀이 도구 닫기">닫기</button></div>
-<div class="village-byline"><a href="credits.html" target="_blank" rel="noopener" aria-label="제작자 서아인 · 제작 출처 보기 (새 창)">제작자 서아인</a> · <a href="mailto:ainssam@ai.cne.go.kr">ainssam@ai.cne.go.kr</a></div>
+<div class="village-byline"><a href="credits.html" target="_blank" rel="noopener" aria-label="원작자 서아인 · 제작 출처와 라이선스 보기 (새 창)">원작자 서아인</a> · <a href="mailto:ainssam@ai.cne.go.kr">ainssam@ai.cne.go.kr</a></div>
 <button type="button" id="village-journal" aria-haspopup="dialog"><strong>산책 수첩</strong><span>오늘의 산책 · 친구들 · 소품장</span></button>
 <button id="dormi-book" type="button" aria-haspopup="dialog"><img src="brand/icon-192.png" alt=""><span><strong>도름이 보물책</strong><small>24가지 놀이 · 116종 모으기</small></span></button>
 <button id="play-guide" type="button" class="play-guide" aria-haspopup="dialog">놀이 안내 · 장소 찾기</button>

@@ -3,7 +3,7 @@
   "name": "도름마을 · Dorm Village",
   "short_name": "도름마을",
   "lang": "ko",
-  "description": "도름이와 걷고, 만들고, 쉬어 가는 작은 세계",
+  "description": "도름마을은 도름이를 직접 움직여 학교와 마을, 놀이섬을 자유롭게 탐험하고 주민들과 친구가 되는 3D 생활 게임입니다.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
