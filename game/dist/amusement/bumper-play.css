@@ -14,28 +14,42 @@
 @media(max-width:540px){#stage .vehicle-play-panel{width:min(286px,calc(100vw - 28px));padding:10px;font-size:13px;max-height:calc(100dvh - 320px)}}
 @media(max-height:520px) and (min-width:541px){#stage .vehicle-play-panel{left:0;bottom:calc(100% + 6px);width:240px;max-height:calc(100dvh - 255px);padding:8px;font-size:12px}#stage .vehicle-play-panel>strong{font-size:13px}#stage .vehicle-play-panel button{min-height:40px;font-size:13px}}
 
-/* Keep the track clear once the kart's options are closed. The pause and
+/* Keep the track and court clear once the options are closed. The pause and
    dismount buttons own their original positions. */
 @media (max-width:540px), (max-height:520px) and (min-width:541px) {
- #stage .kart-play-panel:not(:has(.vehicle-play-choices[open], [data-kart-retry]:not([hidden]))) {
+ #stage .vehicle-play-panel:not(:has(.vehicle-play-choices[open], [data-kart-retry]:not([hidden]))) {
   grid-template-columns:minmax(0,1fr) auto;
   align-items:center;
   gap:4px 8px;
   padding:4px 8px;
  }
- #stage .kart-play-panel:not(:has(.vehicle-play-choices[open], [data-kart-retry]:not([hidden])))>strong {
+ #stage .vehicle-play-panel:not(:has(.vehicle-play-choices[open], [data-kart-retry]:not([hidden])))>strong {
   display:none;
  }
- #stage .kart-play-panel .vehicle-play-choices:not([open]) {
+ #stage .vehicle-play-panel .vehicle-play-choices:not([open]) {
   border:0;
   padding:0;
  }
- #stage .kart-play-panel .vehicle-play-choices:not([open]) summary {
+ #stage .vehicle-play-panel .vehicle-play-choices:not([open]) summary {
   min-height:44px;
   line-height:44px;
   white-space:nowrap;
  }
- #stage .kart-play-panel>.vehicle-play-result, #stage .kart-play-panel>[data-kart-retry] {
+ #stage .vehicle-play-panel>.vehicle-play-result, #stage .vehicle-play-panel>.vehicle-retry {
   grid-column:1/-1;
+ }
+}
+
+/* Short portrait phones need the driving cue beside Pause, below the court.
+   Keep announcements available to screen readers while the menu is folded. */
+@media (max-width:540px) and (max-height:740px) and (orientation:portrait) {
+ #stage[data-vehicle-stick-active=true] .bumper-controls:not(:has(details[open])) .bumper-pause {
+  position:absolute;bottom:0;left:calc(100vw - 118px);width:90px;font-size:15px;
+ }
+ #stage .bumper-controls .vehicle-play-panel:not(:has(details[open])) {
+  bottom:0;width:calc(100vw - 126px);grid-template-columns:1fr;gap:0;padding:4px 7px;
+ }
+ #stage .bumper-controls .vehicle-play-panel:not(:has(details[open])) .vehicle-play-result {
+  position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);
  }
 }

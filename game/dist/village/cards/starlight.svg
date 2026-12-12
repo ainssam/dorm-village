@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456 154">
+ <rect width="456" height="154" fill="#253b61"/>
+ <path fill="#455987" d="M0 104Q48 67 140 96T260 107T456 79V154H0"/>
+ <path fill="#937da6" d="M0 123Q120 72 234 122T456 107V154H0"/>
+ <path fill="#d4aac0" d="M0 138Q121 104 214 145Q339 86 456 132V154H0"/>
+ <g fill="#ffdf8b"><path id="star" d="M226 14l10 23 26 2-20 17 6 26-22-14-22 14 5-26-20-17 26-2Z"/>
+ <use href="#star" transform="translate(55 40) scale(.32)"/><use href="#star" transform="translate(282 15) scale(.25)"/>
+ <circle cx="30" cy="58" r="2"/><circle cx="90" cy="18" r="4"/><circle cx="39" cy="29" r="2"/><circle cx="396" cy="42" r="3"/><circle cx="300" cy="81" r="3"/><circle cx="165" cy="17" r="2"/><circle cx="317" cy="41" r="2"/><circle cx="347" cy="64" r="2"/><circle cx="82" cy="67" r="3"/></g>
+</svg>

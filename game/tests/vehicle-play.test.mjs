@@ -53,3 +53,58 @@ test('an early carousel exit brakes, returns to the same boarding point and dism
  assert.equal(ride.sample().carouselAngle,0);
  assert.equal(ride.sample().z,activity.exit.z);
 });
+
+test('bumper directional cues are sufficient for both routes and a second lap, using the native retry button',t=>{
+ const dom=bumperDom();
+ t.after(dom.restore);
+ const r=bumper(),h=mountBumperInput({stage:dom.stage,ride:r,walking:{clear(){}},showDirections:false});
+ t.after(()=>h.dispose());
+ dom.find('[data-bumper-route]').emit('click');
+ const first=r.practiceTarget;
+ for(let lap=0;lap<3;lap++){
+  if(lap===1)assert.notDeepEqual(r.practiceTarget,first);
+  if(lap===2)assert.deepEqual(r.practiceTarget,first);
+  let held=null;
+  for(let n=0;n<500&&r.practiceState==='playing';n++){
+   h.sync(.1);
+   const cue=dom.find('.vehicle-play-status').textContent;
+   const code=cue.includes('↑')?'ArrowUp':cue.includes('→')?'ArrowRight':cue.includes('←')?'ArrowLeft':null;
+   assert.ok(code,cue);
+   if(code!==held){
+    if(held)h.element.emit('keyup',{code:held});
+    h.element.emit('keydown',{code});
+    held=code;
+   }
+   r.update(.1);
+  }
+  if(held)h.element.emit('keyup',{code:held});
+  h.sync();
+  assert.equal(r.practiceState,'complete');
+  assert.equal(r.sample().routeIndex,lap%2);
+  const next=dom.find('[data-bumper-again]');
+  assert.equal(next.hidden,false);
+  assert.ok(next.textContent.includes(r.nextRoute.name));
+  next.emit('click');
+  assert.equal(r.practiceIndex,0);
+  assert.equal(r.throttle,0);
+ }
+ r.requestExit();
+ assert.equal(r.startPractice(true),false);
+});
+
+test('bumper markers match the active course and disappear on return to free driving',async t=>{
+ const {buildBumperView}=await import('../dist/amusement/bumper-view.js');
+ const {BUMPER_ROOM,BUMPER_ROUTES}=await import('../dist/amusement/bumper-layout.js');
+ const view=buildBumperView(BUMPER_ROOM);
+ t.after(()=>view.dispose());
+ for(const [routeIndex,route] of BUMPER_ROUTES.entries()){
+  view.setBumperFrame({practiceState:'playing',practiceIndex:0,routeIndex});
+  for(const [index,p] of route.points.entries()){
+   const marker=view.root.getObjectByName('bumper.practice.'+(index+1));
+   assert.equal(marker.visible,true);
+   assert.deepEqual(marker.position.toArray(),[p.x,0,p.z]);
+  }
+ }
+ view.setBumperFrame({practiceState:'free'});
+ assert.equal(view.root.getObjectByName('bumper.practice.1').visible,false);
+});

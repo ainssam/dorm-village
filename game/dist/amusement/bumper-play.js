@@ -16,7 +16,26 @@ export function mountBumperPracticeControls({doc,element,ride,allowed,clear,resu
  const listeners=[],listen=(node,type,fn)=>{node.addEventListener(type,fn);listeners.push([node,type,fn]);};let notice='',closed=false;
  panel.choices.open=ride.phase==='entering';
  const act=fn=>{if(!allowed()||ride.exitRequested)return;clear();fn();resume();panel.choices.open=false;onChange();paint();};
- listen(route,'click',()=>act(()=>ride.startPractice()));listen(again,'click',()=>act(()=>ride.startPractice()));listen(free,'click',()=>act(()=>ride.stopPractice()));listen(panel.choices,'toggle',()=>onChange());
- function paint(){const playing=ride.practiceState==='playing',complete=ride.practiceState==='complete';panel.status.textContent=ride.exitRequested?'출발 자리로 돌아가는 중':ride.phase==='entering'?'앉은 뒤 안쪽으로 돌아서 출발해요':complete?'세 곳 모두 도착했어요':playing?`${ride.practiceIndex}/3곳 · 빛나는 ${ride.practiceIndex+1}번으로`:'자유 운전 · 시간 제한 없어요';const message=ride.notice??'';if(message!==notice){notice=message;panel.result.textContent=message;panel.result.hidden=!message;}route.textContent=complete?'길표시 한 번 더':'길표시 세 곳 찾기';route.disabled=free.disabled=again.disabled=ride.exitRequested;again.hidden=!complete;route.setAttribute('aria-pressed',String(playing));free.setAttribute('aria-pressed',String(ride.practiceState==='free'));if(!closed&&Math.abs(ride.speed)>.1){panel.choices.open=false;closed=true;onChange();}}
+ listen(route,'click',()=>act(()=>ride.startPractice()));listen(again,'click',()=>act(()=>ride.startPractice(true)));listen(free,'click',()=>act(()=>ride.stopPractice()));listen(panel.choices,'toggle',()=>onChange());
+ function paint(){
+  const playing=ride.practiceState==='playing',complete=ride.practiceState==='complete';
+  const status=ride.exitRequested?'출발 자리로 돌아가는 중':
+   ride.phase==='entering'?'앉은 뒤 안쪽으로 돌아서 출발해요':
+   complete?'세 곳 모두 도착했어요':
+   playing?ride.route.name+' '+(ride.practiceIndex+1)+'번 · '+ride.practiceCue:'자유 운전 · 시간 제한 없어요';
+  if(panel.status.textContent!==status)panel.status.textContent=status;
+  const message=ride.exitRequested?'':ride.notice??'';
+  if(message!==notice){notice=message;panel.result.textContent=message;panel.result.hidden=!message;}
+  const label=complete?'같은 길 한 번 더':playing?'처음부터 찾기':'길표시 세 곳 찾기';
+  if(route.textContent!==label)route.textContent=label;
+  route.disabled=free.disabled=again.disabled=ride.exitRequested;
+  again.hidden=!complete||ride.exitRequested;
+  if(complete){
+   const next=ride.nextRoute.name+'도 달리기';
+   if(again.textContent!==next)again.textContent=next;
+  }
+  route.setAttribute('aria-pressed',String(playing));free.setAttribute('aria-pressed',String(ride.practiceState==='free'));
+  if(!closed&&Math.abs(ride.speed)>.1){panel.choices.open=false;closed=true;onChange();}
+ }
  paint();return{paint,dispose(){for(const[n,t,f]of listeners)n.removeEventListener(t,f);panel.panel.remove();}};
 }

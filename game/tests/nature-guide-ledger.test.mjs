@@ -1,9 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {initialProgress,reduceProgress,validateProgress} from '../dist/state/progress.js';
-import {natureEntries,natureGuideHTML} from '../dist/fishing/nature-guide.js';
+import {natureEntries,natureGuideHTML,catchGuideHint} from '../dist/fishing/nature-guide.js';
 import {remainingFish} from '../dist/state/fishing.js';
 import {FISH} from '../dist/fishing/model.js';
+
+test('catch hints prefer local discoveries, then a different habitat, then cooking',()=>{
+ let progress=initialProgress();
+ function catchAt(fishId,spotId){
+  progress=reduceProgress(progress,{type:'CATCH_FISH',fishId,habitat:FISH[fishId].habitat,spotId,expectedTotal:progress.fishing.total});
+  return catchGuideHint(progress.fishing,fishId,spotId);
+ }
+ assert.match(catchAt('petal-minnow','pond'),/연못 북쪽/);
+ assert.match(catchAt('petal-minnow','pondNorth'),/여기서 다른 친구/);
+ assert.match(catchAt('moon-carp','pondNorth'),/2\/4.*동남쪽 바닷가/);
+ assert.match(catchAt('star-bream','seaNorth'),/3\/4.*동남쪽 바닷가/);
+ assert.match(catchAt('ribbon-mackerel','sea'),/4\/4.*구이 접시/);
+ progress=reduceProgress(progress,{type:'COOK_FISH',fishId:'ribbon-mackerel',expectedConsumed:0});
+ assert.match(catchAt('ribbon-mackerel','sea'),/4\/4.*캠핑장/);
+});
 
 for(const [fishId,fish]of Object.entries(FISH))test(`${fishId}: a keepsake and a camp meal remain distinct in the guide`,()=>{
  let progress=initialProgress();

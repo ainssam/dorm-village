@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 456 154">
+ <rect width="456" height="154" fill="#c1e4eb"/>
+ <circle cx="373" cy="49" r="31" fill="#ffedb5"/>
+ <path fill="#98c5a3" d="M0 79Q77 23 148 71Q192 44 273 78Q359 33 456 78V154H0"/>
+ <path fill="#76bab7" d="M0 88Q102 77 238 90T456 85V154H0"/>
+ <g fill="#fffcf1"><path id="cloud" d="M163 43q2-17 21-16a29 29 0 0 1 54 5q25-7 29 13q1 11-13 11h-75q-19 0-16-13"/><use href="#cloud" transform="translate(0 149) scale(1 -.73)" opacity=".78"/></g>
+ <path stroke="#ddf5e6" stroke-width="3" stroke-linecap="round" d="M117 100h82m28 17h84m-127 8h44m110-19h53M43 135h78"/>
+ <path fill="#569980" d="M0 96q74-2 148 58H0M456 116q-80-3-124 38h124"/>
+ <path d="M47 99V2h74v120M62 9h42l15 76" fill="none" stroke="#966242" stroke-width="8" stroke-linejoin="round"/>
+ <path d="M58 9l13 67h39L96 9" stroke="#5a5644" fill="none" stroke-width="3"/>
+ <path stroke="#e79c52" stroke-width="9" stroke-linecap="round" d="M65 77h51"/>
+ <g fill="#fce291"><circle cx="15" cy="124" r="5"/><circle cx="39" cy="136" r="4"/><circle cx="415" cy="140" r="5"/></g>
+</svg>

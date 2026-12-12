@@ -1,3 +1,4 @@
+import {memoryNotice} from './village/memory-cards.js';
 import {mountKartInput} from './amusement/kart-input.js';
 import {createClawController} from './amusement/claw-controller.js';
 import {createClawCamera} from './amusement/claw-camera.js';
@@ -172,7 +173,9 @@ let preparation=null,preparationLoading=false,fishCooking=null,fishCookingLoadin
 async function openMarshmallow(){if(lookoutTools?.active||square?.active||marshmallowLoading||!ready||failed||transitionLock||modalLock||fishCooking?.active||fishing?.active||plaza?.busy||document.hidden||room.id!=='courtyard')return;const wanted=zoneView();marshmallowLoading=true;try{const module=await import('./marshmallow/controller.js');if(!plaza?.snapshot()?.burning)await plaza?.toggleFire();if(lookoutTools?.active||room.id!=='courtyard'||zoneView()!==wanted||transitionLock||modalLock||document.hidden)return;endActivity();input?.clear();stopLocomotion();plaza?.close();marshmallow??=module.createMarshmallowController({stage,ui,getRoom:()=>room.id,getView:()=>zoneView(),getActors:()=>({player,model,poser}),reduced,isAllowed:()=>!lookoutTools?.active&&ready&&!failed&&!transitionLock&&!modalLock&&!fishCooking?.active&&!fishing?.active&&!plaza?.busy&&!photoActive&&!ui.mapActive&&!ui.skyActive,onActive:value=>{if(value)campModes?.cancel({suppressReentry:true});input?.clear();cam?.setActivityViewport(value);updateLock();lastAction=null;}});marshmallow.open();}catch{ui.toast('꼬치를 준비하지 못했어요. 다시 눌러 주세요');}finally{marshmallowLoading=false;}}
 async function openFishCooking(mode='home'){if(fishCookingLoading||locked()||room.id!==(mode==='camp'?'courtyard':'homeKitchen'))return;const wanted=room.id;fishCookingLoading=true;try{const module=await import('./fishing/cooking-controller.js');if(room.id!==wanted||locked())return;plaza?.close();fishCooking??=module.createFishCookingController({ui,getProgress:()=>progress,transact,canSave:()=>!baseline.blocked&&!baseline.needsUpgrade&&writer.writable,getRoom:()=>room.id,getView:()=>zoneView(),getActors:()=>({scene,player,model,poser}),stage,reduced,onActive:value=>{if(value)campModes?.cancel({suppressReentry:true});cam?.setActivityViewport(value);lastAction=null;}});fishCooking.open(mode);}catch{ui.toast('요리 자리를 준비하지 못했어요. 다시 열어 주세요');}finally{fishCookingLoading=false;}}
 async function openPreparation(recipeId){if(preparationLoading||locked()||GATHERING_RECIPES[recipeId]?.roomId!==room.id)return;const wanted=zoneView();preparationLoading=true;try{const module=await import('./gathering/preparation-controller.js');if(zoneView()!==wanted||GATHERING_RECIPES[recipeId]?.roomId!==room.id||locked())return;preparation??=module.createPreparationController({ui,getProgress:()=>progress,transact,canSave:()=>!baseline.blocked&&writer.writable,getView:()=>zoneView(),getActors:()=>({scene,player,model,poser}),stage,reduced});preparation.open(recipeId);}catch{ui.toast('작업대를 준비하지 못했어요. 다시 열어 주세요');}finally{preparationLoading=false;}}
-function dispatch(action){if(baseline.blocked||!writer.writable)return false;const old=progress;if(action.type==='DISCOVER')action={...action,gatheringEpoch:progress.gathering.epoch+1};if(!transact(action))return false;if(old.garden?.phase!==progress.garden?.phase){if(progress.garden.phase==='growing')ui.toast('물을 줬어요! 서로 다른 놀이 두 가지를 즐기면 꽃이 피어요',5000);if(progress.garden.phase==='ready')ui.toast('꽃이 활짝 피었어요! 공원 꽃밭에서 수확해요',5000);}if(!old.ownedItemIds.includes('star-lamp')&&progress.ownedItemIds.includes('star-lamp'))ui.toast('별등을 받았어요! 집에 놓으러 가 볼까요?',5000);if(!old.completedActivityIds.length&&progress.completedActivityIds.length)ui.toast('우리 집에 별빛이 켜졌어요 ✦',4500);return true;}
+function dispatch(action){if(baseline.blocked||!writer.writable)return false;const old=progress;if(action.type==='DISCOVER')action={...action,gatheringEpoch:progress.gathering.epoch+1};if(!transact(action))return false;const note=action.type==='DISCOVER'&&old.discoveryIds?.length!==progress.discoveryIds?.length?memoryNotice(old.discoveryIds??[],progress.discoveryIds):'';
+ if(note&&old.garden?.phase===progress.garden?.phase)ui.toast(note,4200);
+ if(old.garden?.phase!==progress.garden?.phase){if(progress.garden.phase==='growing')ui.toast('물을 줬어요! 메뉴 → 기록에서 꽃을 키울 놀이를 골라요',5000);if(progress.garden.phase==='ready')ui.toast(note?'꽃이 피고 그림엽서도 왔어요 · 메뉴 → 기록':'꽃이 활짝 피었어요! 메뉴 → 기록에서 수확하러 가요',5000);}if(!old.ownedItemIds.includes('star-lamp')&&progress.ownedItemIds.includes('star-lamp'))ui.toast('별등을 받았어요! 집에 놓으러 가 볼까요?',5000);if(!old.completedActivityIds.length&&progress.completedActivityIds.length)ui.toast('우리 집에 별빛이 켜졌어요 ✦',4500);return true;}
 function transact(action){if(baseline.blocked||baseline.needsUpgrade||!writer.writable)return false;const next=reduceProgress(progress,action,action.type==='PRODUCE_WATER'?{calendarSeason:calendarSeason()}:action.type==='HARVEST_MATERIAL'&&action.id==='park.leaves.west'?{worldSeason:calendarSeason()}:undefined);if(next===progress)return false;const result=commitSave(storage,next,baseline);if(result.status!=='saved'){if(result.status==='conflict')baseline={...baseline,blocked:true};else if(result.baseline)baseline=result.baseline;setSave(result.status);return false;}progress=result.savedState;baseline=result.baseline;setSave('saved');sync();return true;}
 function savePhoto(config,data){if(baseline.blocked)return {ok:false,message:'기존 저장을 보호 중이에요. 저장 안내를 확인해 주세요'};if(progress.village.photos.length>=MAX_PHOTOS)return {ok:false,message:'사진첩이 가득 찼어요. 사진 파일을 보관한 뒤 사진첩에서 한 장 빼 주세요'};const id='photo_'+crypto.randomUUID().replaceAll('-',''),photo={id,...config,createdAt:new Date().toISOString()};if(!cleanPhoto(photo))return {ok:false,message:'사진 설정을 다시 골라 주세요'};const saved=photoStore.put(id,data,retainedPhotoIds(storage,progress));if(saved.status!=='saved')return {ok:false,message:'사진을 저장할 공간이 없거나 저장을 사용할 수 없어요. 액자는 만들지 않았어요'};if(!transact({type:'ADD_PHOTO',photo})){photoStore.rollback(saved);return {ok:false,message:'액자 정보를 저장하지 못했어요. 저장 안내를 확인한 뒤 다시 시도해 주세요'};}return {ok:true,id};}
 const photoViewClose=$('#photo-view-close');
@@ -186,10 +189,25 @@ $('#move-stick')?.addEventListener('pointerdown',closePhotoArrival,true);
 document.addEventListener('keydown',event=>{
  if(!photoViewClose.hidden&&['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','Escape','KeyE'].includes(event.code)&&(event.target===photoViewClose||!event.target?.closest?.('button,input,select,textarea')))closePhotoArrival();
 },true);
-async function travelMap(id,{arrival}={}){
+// Guided visits use the same interaction point and collision rules as walking.
+// Keep the ordinary map spawn in the save. Never auto-start an activity.
+function approachGuideStop(activityId){
+ if(!activityId||locked()||activity.active||libraryQuest?.active||campModes?.active)return;
+ const world=interactionWorld(),ground=collision();
+ const target=world.interactables.find(t=>t.id===activityId);
+ if(!target||!room.interactables.some(t=>t.id===activityId))return;
+ const {x,z}=target.at;
+ if(!canMove(ground,x,z)||findInteraction(world,target.at,view?.interactionWorld?[]:view?.residents?.interactions(),ground)?.id!==activityId)return;
+ input.clear();locomotion.cancel();doreumiMotions?.cancel();cam.clearPhotoArrival?.();
+ player.position.set(x,.05,z);player.rotation.set(0,worldYaw(room.id,Math.PI),0);
+ cam.snapFollow(player.position);lastAction=null;
+}
+async function travelMap(id,{arrival,activityId}={}){
  const destination=mapDestination(id);
  if(!destination)return false;
- const arrived=isMapDestinationCurrent(id,room,player.position)||await travel(destination)==='entered';
+ const here=isMapDestinationCurrent(id,room,player.position);
+ const arrived=(here&&!(activityId&&(activity.active||libraryQuest?.active||campModes?.active)))||await travel(destination)==='entered';
+ if(arrived&&room.id===id&&activityId)approachGuideStop(activityId);
  if(arrived&&room.id===id&&arrival)ui.toast(arrival,6500);
  return arrived&&room.id===id;
 }

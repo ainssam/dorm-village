@@ -61,6 +61,7 @@ body:has(dialog[open]) .camera-mouse-help,body.plaza-show .camera-mouse-help,bod
 /* Keep the instrument route visible when compact seating help is folded. */
 #piano-seat-play,#robot-seat-open,#photo-view-close{min-height:48px;padding:8px 14px;font:inherit;font-size:20px;line-height:1.35;background:#f5dda0;color:#35534a;border:1px solid #b79d5c;border-radius:12px;pointer-events:auto}
 #piano-seat-play[hidden],#robot-seat-open[hidden],#photo-view-close[hidden]{display:none}
+#stage:has(#message.show) .mission-pill,
 #stage:has(#photo-view-close:not([hidden])) .mission-pill{visibility:hidden}
 @media(max-width:640px),(max-height:520px){#stage[data-activity-active=true] .action-area:has(:is(#piano-seat-play,#robot-seat-open):not([hidden])){flex-wrap:wrap;width:min(330px,100%);justify-content:flex-end}#stage[data-activity-active=true] :is(#piano-seat-play,#robot-seat-open){flex:0 0 100%}}
 

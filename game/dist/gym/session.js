@@ -41,4 +41,17 @@ export function createGymSession({view,player,model,poser,rigFactory=createTread
  try{view.gymSession=token;model.position.set(0,0,0);model.quaternion.identity();for(const[n]of saved.children)if(n!==model)n.visible=false;rig=rigFactory({model,poser});applyBoard(0,1);startLeg('boarding');}catch(e){dispose();throw e;}
  return{tick,requestExit,dispose,get phase(){return phase;},get ready(){return phase==='ready';},get done(){return phase==='done';},get root(){return machine;},snapshot:()=>({phase,position:{...position},exitRequested,actorUUID:model.uuid,scale:model.scale.toArray()})};
 }
-export function fitGymCamera(camera,machine,viewport){machine.updateWorldMatrix(true,false);camera.position.copy(machine.localToWorld(new THREE.Vector3(7,4,3.6)));camera.up.set(0,1,0);camera.lookAt(machine.localToWorld(new THREE.Vector3(0,.8,-.45)));camera.updateMatrixWorld(true);const bounds=new THREE.Box3(new THREE.Vector3(-1.6,.0,-4.2),new THREE.Vector3(1.6,2.15,1.85)).applyMatrix4(machine.matrixWorld);autoFitOrthographicBounds({camera,worldBounds:bounds,viewport,paddingPx:{left:12,right:12,top:12,bottom:12}});camera.updateMatrixWorld(true);return bounds;}
+export function fitGymCamera(camera,machine,viewport,{closeUp=false}={}){
+ machine.updateWorldMatrix(true,false);
+ camera.position.copy(machine.localToWorld(new THREE.Vector3(7,4,3.6)));
+ camera.up.set(0,1,0);
+ camera.lookAt(machine.localToWorld(new THREE.Vector3(0,.8,-.45)));
+ camera.updateMatrixWorld(true);
+ const bounds=closeUp?
+  new THREE.Box3(new THREE.Vector3(-1.05,0,-1.75),new THREE.Vector3(1.05,2.15,1.75)):
+  new THREE.Box3(new THREE.Vector3(-1.6,0,-4.2),new THREE.Vector3(1.6,2.15,1.85));
+ bounds.applyMatrix4(machine.matrixWorld);
+ autoFitOrthographicBounds({camera,worldBounds:bounds,viewport,paddingPx:{left:12,right:12,top:12,bottom:12}});
+ camera.updateMatrixWorld(true);
+ return bounds;
+}

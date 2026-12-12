@@ -174,3 +174,35 @@ dialog{overscroll-behavior:contain;scrollbar-width:thin}dialog button{word-break
  .village-map .map-list-mode .map-place { min-height: 48px; min-width: 0; }
  .village-map .map-list-mode .map-north { display: none; }
 }
+
+/* A quiet opening and a keepsake, both reachable on a small screen. */
+.village-welcome .welcome-doreumi{float:left;margin:0 16px 8px 0}
+.village-welcome #modal-title{margin:4px 0 16px;line-height:1.25}
+.village-welcome #modal-title:focus{outline:none}
+.village-welcome .welcome-lead{clear:both;color:#274f47;font-weight:600;margin-bottom:0}
+.village-welcome .welcome-lead+.caption{margin-top:4px}
+.village-welcome .welcome-controls{margin:12px 0}
+.village-welcome .welcome-controls strong{margin-right:6px}
+.village-welcome .welcome-routes{margin:18px 0}
+.village-welcome .welcome-routes button:focus-visible{outline-offset:-3px}
+.memory-album{margin-block:18px 20px;padding:16px;border-radius:16px;background:#e4f0e6;color:#244e45}
+.memory-album>h3{font-size:18px;margin:0}
+.memory-album>p{font-size:15px;line-height:1.55;margin:10px 0}
+.memory-trail{display:grid;gap:8px}
+.memory-trail button,.memory-trail span{padding:11px 14px;text-align:left;font-size:15px;line-height:1.5}
+.memory-trail button{background:#fffaf0;border:1px solid #aec6b7;box-shadow:0 2px 0 #bbd0c1;border-radius:12px;color:#214e42;min-height:46px}
+.memory-trail button:hover{background:#fff1cd}
+.memory-trail span{color:#496454;padding-block:2px}
+.memory-card{margin:14px 0 8px;padding:8px;border-radius:5px;background:#fffcf3;box-shadow:0 3px 8px #42583720}
+.memory-card img{width:100%;height:auto;display:block}
+.memory-card figcaption{padding:12px 6px 4px}
+.memory-card h3{font-size:17px;margin:0}
+.memory-card p{font-size:15px;line-height:1.65;margin:6px 0}
+.memory-card span{display:block;color:#775940;font-size:14px;text-align:right}
+.memory-album summary{line-height:1.6;padding-block:12px;cursor:pointer;font-size:15px}
+@media(max-width:620px){
+ .village-welcome .welcome-routes button{padding:10px 4px;min-height:66px}
+ .village-welcome .welcome-routes strong{font-size:16px;margin-bottom:3px}
+ .village-welcome .welcome-doreumi{width:58px;height:58px;border-radius:16px}
+ .memory-album{padding:12px}
+}

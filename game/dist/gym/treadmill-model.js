@@ -10,6 +10,10 @@ const ACCELERATION = .9;
 const BRAKING = 1.2;
 const EFFORT_CHANGE = .42;
 const START_TICKS = 90;
+// An optional walk paced by the same visible, pausable clock as the belt.
+const TRAIL = [.60, .95, .50];
+const MATCH_TOLERANCE = .05;
+const validMode = mode => ['easy', 'standard', 'trail'].includes(mode);
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const moveToward = (current, target, delta) => current < target
@@ -19,20 +23,23 @@ const isRunning = state => state === 'start' || state === 'active';
 
 /**
  * Easy mode automatically matches the selected target. Standard mode uses
- * held slower/faster input or an effortSpeed slider, with no timing challenge.
+ * held slower/faster input or an effortSpeed slider. Trail mode changes the
+ * target in three parts, without ending the walk when the pace differs.
  * ready() resets stopped sessions; start() is also an explicit fresh start.
  * Pausing freezes state and discards held input and partial frame time.
  */
 export function createTreadmillModel(options = {}) {
   options = options && typeof options === 'object' ? options : {};
-  let mode = options.mode === 'standard' ? 'standard' : 'easy';
-  let targetSpeed = Number.isFinite(options.targetSpeed)
+  let mode = validMode(options.mode) ? options.mode : 'easy';
+  let chosenSpeed = Number.isFinite(options.targetSpeed)
     ? clamp(options.targetSpeed, MIN_TARGET_SPEED, MAX_TARGET_SPEED) : .72;
   const durationTicks = Math.round(clamp(Number.isFinite(options.duration) ? options.duration : 30, 1, 30) * 120);
   const duration = durationTicks * STEP;
   let state = 'idle';
   let paused = false;
   let ticks = 0;
+  let matchedTicks = 0;
+  let targetSpeed = currentTarget();
   let accumulator = 0;
   let beltSpeed = 0;
   let beltDistance = 0;
@@ -44,6 +51,18 @@ export function createTreadmillModel(options = {}) {
   let slower = false;
   let faster = false;
   let stopReason = null;
+
+  function trailIndex() {
+    return Math.min(TRAIL.length - 1, Math.floor(ticks * TRAIL.length / durationTicks));
+  }
+
+  function currentTarget() {
+    return mode === 'trail' ? TRAIL[trailIndex()] : chosenSpeed;
+  }
+
+  function isMatched() {
+    return Math.abs(effortSpeed - targetSpeed) <= MATCH_TOLERANCE + 1e-9;
+  }
 
   function initialEffort() {
     return mode === 'easy' ? targetSpeed : targetSpeed * .7;
@@ -57,6 +76,8 @@ export function createTreadmillModel(options = {}) {
     const elapsed = ticks * STEP;
     return {
       state, paused, mode, elapsed, remaining: (durationTicks - ticks) * STEP,
+      trailIndex: mode === 'trail' ? trailIndex() : null,
+      matched: isMatched(), matchedSeconds: matchedTicks * STEP,
       duration, targetSpeed, effortSpeed, paceMatch: paceMatch(), stability,
       paceScore: ticks ? clamp(paceTotal / ticks * 100, 0, 100) : 0,
       stabilityScore: ticks ? clamp(stabilityTotal / ticks * 100, 0, 100) : 0,
@@ -77,6 +98,8 @@ export function createTreadmillModel(options = {}) {
     state = nextState;
     paused = false;
     ticks = 0;
+    matchedTicks = 0;
+    targetSpeed = currentTarget();
     accumulator = 0;
     beltSpeed = 0;
     if (!preserveDistance) beltDistance = 0;
@@ -105,6 +128,7 @@ export function createTreadmillModel(options = {}) {
       if (mode === 'easy') effortSpeed = targetSpeed;
       else effortSpeed = clamp(effortSpeed + (Number(faster) - Number(slower)) * EFFORT_CHANGE * STEP, 0, MAX_EFFORT_SPEED);
       stability = moveToward(stability, paceMatch(), .6 * STEP);
+      if (isMatched()) matchedTicks++;
       paceTotal += paceMatch();
       stabilityTotal += stability;
     }
@@ -117,6 +141,7 @@ export function createTreadmillModel(options = {}) {
 
     if (running) {
       ticks++;
+      targetSpeed = currentTarget();
       if (ticks >= durationTicks) beginStop('duration');
       else if (state === 'start' && ticks >= START_TICKS) state = 'active';
     } else if (beltSpeed === 0) state = 'stopped';
@@ -137,8 +162,8 @@ export function createTreadmillModel(options = {}) {
   function continueSet(settings = {}) {
     settings = settings && typeof settings === 'object' ? settings : {};
     if (paused || !['idle', 'ready', 'stopped'].includes(state)) return snapshot();
-    if (settings.mode === 'easy' || settings.mode === 'standard') mode = settings.mode;
-    if (Number.isFinite(settings.targetSpeed)) targetSpeed = clamp(settings.targetSpeed, MIN_TARGET_SPEED, MAX_TARGET_SPEED);
+    if (validMode(settings.mode)) mode = settings.mode;
+    if (Number.isFinite(settings.targetSpeed)) chosenSpeed = clamp(settings.targetSpeed, MIN_TARGET_SPEED, MAX_TARGET_SPEED);
     reset('start', true);
     return snapshot();
   }
@@ -156,7 +181,7 @@ export function createTreadmillModel(options = {}) {
   }
 
   function setInput(input = {}) {
-    if (paused || !isRunning(state) || mode !== 'standard' || !input || typeof input !== 'object') return snapshot();
+    if (paused || !isRunning(state) || mode === 'easy' || !input || typeof input !== 'object') return snapshot();
     if (typeof input.slower === 'boolean') slower = input.slower;
     if (typeof input.faster === 'boolean') faster = input.faster;
     if (Number.isFinite(input.effortSpeed)) effortSpeed = clamp(input.effortSpeed, 0, MAX_EFFORT_SPEED);
@@ -165,7 +190,8 @@ export function createTreadmillModel(options = {}) {
 
   function setTargetSpeed(speed) {
     if (!paused && state !== 'stopping' && state !== 'stopped' && Number.isFinite(speed)) {
-      targetSpeed = clamp(speed, MIN_TARGET_SPEED, MAX_TARGET_SPEED);
+      chosenSpeed = clamp(speed, MIN_TARGET_SPEED, MAX_TARGET_SPEED);
+      targetSpeed = currentTarget();
       if (mode === 'easy') effortSpeed = targetSpeed;
       else if (!isRunning(state)) effortSpeed = initialEffort();
     }
@@ -173,10 +199,9 @@ export function createTreadmillModel(options = {}) {
   }
 
   function setMode(nextMode) {
-    if (!paused && (state === 'idle' || state === 'ready') && (nextMode === 'easy' || nextMode === 'standard')) {
+    if (!paused && (state === 'idle' || state === 'ready' || state === 'stopped') && validMode(nextMode) && mode !== nextMode) {
       mode = nextMode;
-      effortSpeed = initialEffort();
-      clearHeld();
+      reset(state === 'stopped' ? 'ready' : state, true);
     }
     return snapshot();
   }

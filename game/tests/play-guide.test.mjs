@@ -37,3 +37,10 @@ test('the short play route introduces the photo studio and keeps the fish scoop 
  assert.equal(GUIDE_STARTS.find(start=>start.mood==='play')?.roomId,'photoStudio');
  assert.ok(guidePlaces(Object.values(ROOMS),{mood:'play',query:'뜰채'}).some(room=>room.id==='amusementIsland'));
 });
+
+test('village gates use the destination names and natural directions',()=>{
+ const label=gate=>ROOMS.courtyard.portals.find(t=>t.id==='courtyard.'+gate).label;
+ assert.equal(label('park'),'바람 공원으로 가기');
+ assert.equal(label('playground'),'구름 놀이터로 가기');
+ assert.equal(label('workshop'),ROOMS.workshop.label+' 들어가기');
+});

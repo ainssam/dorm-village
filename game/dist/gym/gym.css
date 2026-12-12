@@ -23,3 +23,11 @@ dialog.gym-workshop{width:min(1120px,calc(100vw - 16px));height:calc(100dvh - 16
  #stair-result-controls.gym-result-ready > label:first-of-type{white-space:nowrap}
  #stair-result-controls.gym-result-ready #stair-mode{min-width:0;max-width:calc(100% - 86px)}
 }
+
+#gym-panel [hidden]{display:none!important}
+#gym-mode-row select{flex:1;min-width:0;min-height:44px}
+#gym-speed{display:inline-block;min-width:4ch;font-variant-numeric:tabular-nums}
+#gym-hint{border-radius:10px;background:#fce6bf;color:#614514;padding:7px 10px;font-weight:700;line-height:1.35}
+#gym-hint[data-matched="true"]{background:#d7ead4;color:#254f43}
+#gym-practice-controls label{min-height:44px}
+#gym-panel #gym-start:not(:disabled){background:#d5ebd4;border-color:#6b937b;color:#234d43;font-weight:700}
