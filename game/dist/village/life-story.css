@@ -1,0 +1,206 @@
+/* Life in the village. Preserve the game's live scene, progress meters and
+   touch areas. Pattern and colour stay on stationery, labels and controls. */
+:root{
+ --life-piping:0 0 0 2px #fffdf2,0 4px 0 #dcb680,0 8px 18px #57381620;
+ --life-mint:#dff1cb;
+ --life-biscuit:#ffedc3;
+ --life-sky:#dcf1ef;
+ --life-peach:#ffe1d0;
+}
+#modal:is(.nature-guide,.materials-bag,.gathered-recipes,.cooking-workshop) h3,
+#modal :is(.cook-notebook,.square-choices,.daily-discovery) h3,
+#modal :is(.material-counts strong,.post-signature,#post-to,#craft-placement h3),
+#modal:has(.photo-album,.postcard-sheet,.bakery-steps,.village-recipe-cards) h3,
+.fishing-heading strong,.marsh-heading strong,.plaza-heading strong,
+.produce-controls [data-produce-title],.cafe-food-heading strong,
+.cafe-layer :is(h2,h3,.cafe-wallet strong,.cafe-order-title strong){
+ font-family:var(--story-face);font-weight:400;letter-spacing:0;color:var(--wood);
+}
+/* Pressed states have both a contrasting sewn edge and a deeper fill. */
+#modal :is(.gathered-link,.nature-guide-link,.daily-discovery-nav button,.daily-discovery-play button,
+ .gathered-recipes .craft-recipes button,.village-recipe-cards button,.bakery-steps button,
+ [data-recipient],[data-template],[data-reply],[data-shop-slot],[data-wall],[data-wall-remove],
+ #photo-shoot,.photo-album button,.square-choices button,.square-actions button,
+ .cooking-panel button,#cook-ingredients button,#fish-cook-panel button,#preparation-panel button),
+:is(.marsh-overlay,.fishing-overlay,.plaza-panel,.produce-controls,.cafe-food-ui,.cafe-layer) button,
+.cafe-layer :is(.cafe-welcome,.cafe-summary,.cafe-job,.cafe-tabs,.cafe-order-end)>button{
+ color:var(--life-ink,#664426);background:var(--life-fill,var(--life-biscuit));border-color:#fff9ea;
+ border-radius:19px 16px 20px 16px;
+ box-shadow:0 2px 0 var(--life-edge,#e7be7b),inset 0 0 0 1px #fff7;
+}
+#modal :is(.gathered-link,.nature-guide-link,.square-choices :is(#square-calm,#square-rope-calm),
+ .daily-discovery-play button,[data-wall],#cook-ingredients button,.daily-discovery-nav button),
+.fishing-overlay [data-fishing-guide],.marsh-overlay [data-marsh-rotate],.plaza-panel [data-plaza-sit],
+.cafe-food-ui :is([data-food=invite],[data-food=share]),.cafe-layer .cafe-order-end button{
+ --life-fill:var(--life-mint);--life-ink:#355d3f;--life-edge:#abd19b;
+}
+#modal :is(#photo-shoot,#fish-cook-panel .primary,#preparation-panel .primary,.cooking-panel .primary,
+ #square-start,#square-tap,#square-next,#square-gather),
+.produce-controls [data-produce-start],.marsh-overlay [data-marsh-main],.fishing-actions .fishing-main,
+.plaza-panel [data-plaza-fire],.cafe-layer :is(.cafe-welcome,.cafe-summary,.cafe-job)>button:first-of-type,
+.cafe-food-ui :is([data-food=choose],[data-food=collect],[data-food=open]){
+ --life-fill:#ffda6a;--life-edge:#dd9f43;--life-ink:#603b22;
+}
+#modal :is(.square-choices #square-rope-timed,[data-wall-remove],[data-topping=berry]),
+.plaza-panel [data-plaza-show],.cafe-food-ui :is([data-food=cancel],[data-food=share-stop]){
+ --life-fill:var(--life-peach);--life-edge:#eab09f;--life-ink:#803e2d;
+}
+#modal :is(.square-actions #square-leave,.square-actions #square-pause,.square-choices #square-timed),
+:is(.fishing-heading,.plaza-heading,.marsh-heading,.cafe-food-heading,.plaza-audio) button,
+.fishing-actions [data-fishing-pause],.produce-controls [data-produce-close]{
+ --life-fill:var(--life-sky);--life-ink:#325561;--life-edge:#a8cecf;
+}
+#modal :is([data-recipient],[data-template],[data-recipe],[data-shop-slot],[data-photo],[data-wall],
+ #fish-cook-panel button,#preparation-panel button,.cooking-panel button)[aria-pressed=true],
+.cafe-layer .cafe-tabs button[aria-pressed=true],.marsh-overlay [data-marsh-rotate][aria-pressed=true],
+.fishing-actions .fishing-main[aria-pressed=true]{
+ --life-fill:#bfeace;--life-edge:#5a9b78;--life-ink:#21523f;border-color:#5a9b78;
+}
+#modal :is([data-template],[data-recipe],[data-photo])[aria-pressed=true]{
+ --life-fill:#ffe298;--life-edge:#ce8845;--life-ink:#694123;border-color:#ce8845;
+}
+#modal :is(.photo-options,.cooking-panel) select,.cafe-food-ui select,.produce-controls select{
+ color:var(--wood);background:#fffdf4;border-color:#d9b884;border-radius:15px;
+}
+#modal :is(.gift-choice,.photo-group-choices) input,.marsh-distance input,.plaza-audio input{accent-color:var(--moss)}
+
+/* Draw a pool behind each fish in the field guide. The silhouette filter belongs on
+   the fish image only, so each undiscovered species keeps its quiet pool. */
+#modal .nature-fish-grid{gap:16px 11px}
+#modal .nature-fish{
+ --pool:#d2efec;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-width:0;overflow-wrap:anywhere;text-wrap:pretty;
+ padding:clamp(8px,1.6vw,14px);border:2px solid #f2d9ac;border-radius:20px 23px 18px 22px;
+ background:#fffef5;box-shadow:0 3px 0 #e5c69591;
+}
+#modal .nature-fish:nth-child(n+3){--pool:#d5eaf9}
+#modal .nature-fish.unknown{border-style:dashed}
+#modal .nature-fish::before{
+ content:"";grid-area:1/1;display:block;width:100%;aspect-ratio:4/3;max-height:180px;border-radius:15px;
+ background:radial-gradient(circle at 13% 34%,#fff9 0 3%,transparent 3.8%),
+  radial-gradient(circle at 20% 18%,#fff9 0 2%,transparent 2.9%),
+  radial-gradient(ellipse at 92% 112%,#fff8 0 28%,transparent 29%),
+  radial-gradient(ellipse at 12% 109%,#fff6 0 27%,transparent 28%),var(--pool);
+}
+#modal .nature-fish img{grid-area:1/1;display:block}
+#modal .nature-fish.unknown img{filter:brightness(0);opacity:.32}
+#modal .nature-fish h3{line-height:1.36;font-size:clamp(17px,3vw,21px)}
+#modal .nature-fish p,#modal .nature-fish dl div{font-size:15px;line-height:1.5}
+#modal .nature-fish :is(.nature-first,.nature-place){font-size:14px;color:#366357}
+#modal .nature-fish dl{border-block:2px dashed var(--stitched);padding-block:7px}
+#modal .nature-fish dd{flex-shrink:0;color:var(--moss)}
+#modal .cafe-food-bag,#modal .village-note,#modal .daily-discovery-card,#modal .cook-notebook{
+ background:#fff1d3;color:#68442f;border:2px dashed #e8c695;border-radius:18px;
+}
+#modal .cafe-food-bag{padding:12px 16px}
+#modal .cafe-food-bag h3{margin:0}
+#modal .cafe-food-bag p{margin:6px 0}
+#modal .material-counts p{
+ border-radius:17px;border-color:#fffef6;background:var(--life-mint);color:#34573d;
+ box-shadow:0 2px #b9d39e;font-size:15px;line-height:1.35;margin:0;padding:10px 4px;
+}
+#modal .material-counts p:nth-child(3n+2){background:var(--life-peach);color:#803f2f;box-shadow:0 2px #edb496}
+#modal .material-counts p:nth-child(3n+3){background:var(--life-sky);color:#325561;box-shadow:0 2px #aecfd3}
+#modal .material-counts strong{color:inherit;font-size:22px}
+#modal .gathering-list li{font-size:16px;line-height:1.5;gap:10px;border-bottom:2px dashed var(--stitched)}
+#modal .gathering-list small{color:#755b41;font-size:14px}
+#modal .gathering-list strong{font-size:15px;color:var(--moss)}
+#modal .daily-discovery-card{background:#fffefa;box-shadow:0 3px #edc99c}
+#modal .daily-discovery-question{background:var(--life-mint)}
+#modal .daily-discovery-play{background:var(--life-peach)}
+#modal .daily-discovery .daily-discovery-topic{background:#ffdc87;color:var(--wood)}
+#modal .daily-discovery{color:#573f31}
+#modal .daily-discovery-nav{flex-wrap:wrap}
+/* Air mail edging, a gingham photo mat and the bakery's numbered steps. */
+#modal .postcard-sheet{
+ border:5px solid transparent;background:linear-gradient(#fffdf2,#fffdf2) padding-box,
+ repeating-linear-gradient(135deg,#e88b76 0 10px,#fff6db 10px 16px,#79b9bb 16px 26px,#fff6db 26px 32px) border-box;
+ box-shadow:0 3px #dfc7a4;line-height:1.6;
+}
+#modal .postcard-sheet #post-to{border-bottom:2px dashed var(--stitched);padding-bottom:7px}
+#modal :is(#post-to,.post-signature){font-size:20px}
+#modal .gift-choice{color:#70472f;font-size:16px}
+#modal .photo-preview{background:var(--check),#e7c895;border-color:#fffef7;box-shadow:0 3px #e6c596,0 0 0 2px #f0d8b1}
+#modal .photo-group-choices{background:#fff3d8;border:2px dashed #e5b479;border-radius:17px;color:#604324}
+#modal .photo-group-choices legend{font-weight:700;color:var(--wood)}
+#modal #photo-status{background:var(--life-mint);color:#325638;border-radius:15px}
+#modal .photo-remove-confirm{background:var(--life-peach);border-color:#e8ae97;color:#783e30}
+#modal .bakery-steps span{background:#fffdf1;color:#76502e}
+#modal .bakery-steps>div{background:var(--check),var(--life-biscuit);border-color:#f1c995;border-radius:18px}
+#modal #craft-placement{border-top:2px dashed var(--stitched)}
+#modal .village-recipe-cards .recipe-model{color:#b66047}
+#modal .cook-stir-pad{border-color:#89b9af}
+#modal #cook-result{background:var(--life-mint);color:#315431;border-radius:18px}
+
+/* These activities render through a transparent court. Leave the scene and
+   its pointer handling intact, like a paper caption on a live diorama. */
+#modal:is(.square-workshop,.fish-cooking-workshop,.preparation-workshop){
+ background:transparent;box-shadow:none;border:0;
+}
+#modal:is(.square-workshop,.fish-cooking-workshop,.preparation-workshop)::backdrop{
+ background:#4e483015;backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+#modal:is(.square-workshop,.fish-cooking-workshop,.preparation-workshop) #modal-title{
+ background:var(--almond);color:var(--wood);border-color:#fffef4;border-radius:18px;
+}
+#modal:is(.square-workshop,.fish-cooking-workshop,.preparation-workshop) .modal-x{
+ background:var(--life-sky);border-color:#a9d3d0;color:#36575c;
+ border-radius:20px;box-shadow:0 2px #a4c9ca;
+}
+#modal :is(#preparation-panel,#fish-cook-panel){background:var(--paper);border-radius:20px;color:var(--wood)}
+#modal :is(#fish-cook-panel,#preparation-panel) .caption,#modal .square-panel #square-hint{
+ color:#6b5338;
+}
+#modal .square-panel,.fishing-panel,.plaza-panel,.produce-controls,.cafe-food-panel{
+ background:var(--paper);color:#59412d;border-color:#fff5da;
+ border-radius:22px 19px 24px 20px;box-shadow:var(--life-piping);
+}
+.fishing-heading strong,.marsh-heading{background:var(--life-biscuit);border-color:#fffef3;color:var(--wood)}
+.fishing-heading strong{border-radius:20px 18px 17px 14px;box-shadow:0 3px #dfbc7a}
+.marsh-panel{background:var(--paper);border-color:#edcd9e;border-radius:22px 22px 0 0}
+.fishing-heading,.marsh-heading,.plaza-panel,.produce-controls,.cafe-food-ui{color:var(--wood)}
+.fishing-help,.marsh-help,.plaza-panel .plaza-status,.produce-controls .produce-note{color:#74573a}
+.plaza-panel .plaza-audio{border-top:2px dashed var(--stitched)}
+.plaza-panel[data-mode="seat"],.plaza-panel[data-mode="show"]{background:var(--almond);border-radius:20px}
+.produce-controls .produce-use summary,.cafe-food-tea summary{color:var(--moss)}
+.produce-controls .produce-use p,.cafe-food-discovery{color:#355b46}
+.cafe-food-discovery{background:var(--life-mint);border-radius:13px}
+.cafe-layer .cafe-header{background:var(--check),#ffe7bd;border-color:#e6be83}
+.cafe-layer .cafe-workspace{background:var(--paper);border-color:#e0b87d}
+.cafe-layer .cafe-order{background-color:#fff9e8;border-color:#f1ca98;border-radius:14px 15px 20px 18px}
+.cafe-layer .cafe-order.ready{border-color:#72ae83;background-color:#effada}
+.cafe-layer .cafe-order.empty{border-style:dashed;background-color:#f8e7c9e0}
+.cafe-layer .cafe-tabs button{border-radius:18px 15px 15px 17px}
+#modal :is(.gathered-link,.nature-guide-link,.square-choices button,.daily-discovery button,
+ .village-recipe-cards button,.bakery-steps button,.photo-album button,
+ #preparation-panel button,#fish-cook-panel button,.cooking-panel button,[data-template],[data-recipient]):focus-visible,
+:is(.fishing-overlay,.marsh-overlay,.plaza-panel,.produce-controls,.cafe-layer,.cafe-food-ui) :is(button,summary,select):focus-visible{
+ outline:3px solid #116959;outline-offset:-3px;
+}
+@media(hover:hover){
+ #modal :is(.gathered-link,.nature-guide-link,.square-choices button,.daily-discovery button,
+  .village-recipe-cards button,.bakery-steps button,.photo-album button,
+  #preparation-panel button,#fish-cook-panel button,.cooking-panel button,[data-template],[data-recipient]):hover:not(:disabled),
+ :is(.fishing-overlay,.marsh-overlay,.plaza-panel,.produce-controls,.cafe-layer,.cafe-food-ui) button:hover:not(:disabled){
+  filter:saturate(1.2) brightness(.97);
+ }
+}
+/* The square and kitchen name their exits instead of using a cross. Reserve
+   room for both the heading and the text button on narrow screens. */
+#modal:is(.square-chooser,.cooking-workshop,.gathered-recipes){
+ border-color:#fffdf3;border-radius:28px;color:var(--wood);
+ background:var(--paper);box-shadow:var(--life-piping);
+}
+#modal:is(.square-chooser,.cooking-workshop) #modal-title{color:var(--wood);min-height:44px;line-height:1.42}
+#modal:is(.square-chooser,.cooking-workshop) #modal-content>.modal-x{
+ width:auto;height:auto;margin:0 0 6px 7px;border-radius:20px;padding:9px 12px;
+ font:650 14px/1.4 Pretendard,sans-serif;background:var(--life-sky);color:#315965;box-shadow:0 2px #a8cecf;
+}
+#modal.square-chooser .square-choices,#modal.cooking-workshop .cooking-panel{clear:both}
+#modal.square-chooser .square-choices h3{margin:8px 0 1px}
+#modal:is(.fish-cooking-workshop,.preparation-workshop) .modal-x{font:650 16px/1.45 Pretendard,sans-serif}
+@media(max-width:365px){
+ #modal:is(.square-chooser,.cooking-workshop) #modal-title{font-size:20px}
+ #modal:is(.square-chooser,.cooking-workshop) #modal-content>.modal-x{font-size:13px;padding-inline:8px}
+ #modal .nature-fish-grid{gap:12px 8px}
+ #modal .nature-fish p,#modal .nature-fish dl div{font-size:14px}
+}

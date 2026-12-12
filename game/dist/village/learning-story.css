@@ -1,0 +1,138 @@
+/* Books, lessons and worktables. Keep the instrument stage, maps, canvases,
+   color swatches, formula editor and text used to teach letterforms intact. */
+#modal:is(.school-workshop,.art-workshop,.library-books,.library-loan,.library-quest-dialog,
+ .elevator-selector,.robot-workshop,.balance-workshop){
+ --ink:#584332;--muted:#735943;--line:#dec69c;--leaf:#29634c;
+ color:var(--ink);background:var(--paper);border-color:#fffdf3;
+ scrollbar-color:#d4ad77 transparent;
+}
+#modal:is(.school-workshop,.art-workshop,.library-books,.library-loan,.library-quest-dialog,
+ .elevator-selector,.robot-workshop,.balance-workshop,.music-workshop) :is(h3,h4),
+#modal :is(.book-choices strong,.quest-missions strong,.quest-books strong,.robot-editor-heading strong,.robot-heading strong,.balance-heading strong),
+.library-quest>strong{
+ font-family:var(--story-face);font-weight:400;letter-spacing:0;color:var(--wood);
+}
+#modal :is(.book-choices strong,.quest-missions strong,.quest-books strong){font-size:18px}
+#modal :is(.quest-books,.quest-missions,.school-tool-row,.learning-trays,.learning-evidence,
+ .music-choices,.listening-tracks,.subject-choices,.exploration-topics,.exploration-actions,.match-modes,
+ .art-tools,.art-actions,.math-controls,.math-toolbar,.math-tabs,.math-keypad,.math-template-grid,.math-quick,
+ .math-actions,.math-confirm,.pendulum-history,.pendulum-actions,
+ .galton-controls,.elevator-choices,.piano-top,.piano-foot,.listening-controls,.string-toolbar,
+ .robot-run,.robot-view-controls,.robot-edit-actions,.robot-stages,.robot-node-moves,.robot-palette,
+ .balance-missions,.balance-edits,.balance-pieces,.balance-test-bar,.english-learning,.korean-learning)
+ button:not(.primary,.korean-story,.modal-x,.map-spot),#modal button.math-keyboard-toggle,#modal .galton-workspace #galton-reset,.library-quest .quest-toolbar button{
+ background:#fffdf5;color:#65452c;border-color:#e5cb9e;
+ border-radius:16px 14px 17px 15px;box-shadow:0 2px #e8c996;
+}
+#modal :is(.school-tool-row,.english-audio-actions,.english-actions,.korean-actions,.learning-trays,
+ .pendulum-actions,.art-tools,.math-quick,.galton-controls,.piano-top,.piano-foot,.listening-controls,
+ .string-toolbar,.robot-palette,.balance-edits) button:not(.primary,.korean-story,.modal-x),.library-quest .quest-toolbar button{
+ background:#e1efca;color:#38583c;border-color:#caddae;box-shadow:0 2px #aec789;
+}
+#modal :is(.english-tabs,.korean-tabs,.math-tabs,.match-modes,.robot-stages,.balance-missions,.exploration-topics)
+ button:not(.primary,.modal-x){
+ background:#f8eacb;color:#754c30;border-color:#ecd2a3;box-shadow:0 2px #dfbd8b;
+}
+#modal :is(.english-tabs,.korean-tabs,.exploration-topics){
+ border-color:var(--stitched);border-bottom-style:dashed;
+}
+#modal :is(.english-tabs,.korean-tabs,.match-modes,.exploration-topics) button{font-family:var(--story-face);font-weight:400;letter-spacing:0}
+#modal :is(.english-tabs,.korean-tabs,.math-tabs,.match-modes,.robot-stages,.balance-missions,.exploration-topics)
+ button:is([aria-pressed=true],[aria-selected=true],[aria-current=step]):not(:disabled),
+#modal :is(.robot-stages,.balance-missions) button[aria-current=step]{
+ color:#204e3a;background:#b2e3bf;border-color:#72b993;box-shadow:0 2px #65a682;
+}
+#modal :is(.school-tool-row,.learning-trays,.learning-evidence,.music-choices,.listening-tracks,.subject-choices,.art-tools,
+ .math-toolbar,.math-actions,.math-template-grid,.pendulum-history,.piano-top,.piano-foot,.string-toolbar,
+ .balance-pieces,.english-assembled,.english-tiles,.english-choices,.korean-choices,.korean-tiles,.korean-words)
+ button[aria-pressed=true],#modal :is(.english-learning,.korean-learning) button:is([aria-selected=true],[aria-pressed=true]):not(.english-tabs *,.korean-tabs *),
+#modal .english-assembled button:not(:disabled),#modal .elevator-choices button[aria-current=true],
+#modal .art-actions #art-save,#modal .pendulum-actions #pendulum-start,#modal .match-actions #match-restart{
+ background:#ffdc80;color:#5e391c;border-color:#e2a33d;box-shadow:0 2px #dd9c3b;
+}
+#modal :is(.school-workshop,.music-panel,.robot-panel,.balance-panel,.library-quest-dialog) input[type=range],
+#modal :is(.pendulum-lab,.math-adjust,.art-adjust,.galton-workspace,.school-slider) input{accent-color:#39785b}
+#modal :is(.school-slider,.math-workshop,.pendulum-speed,.galton-workspace,.robot-panel,.balance-panel) select,
+#modal :is(.learning-select,.map-study-tools,.piano-top) select{background:#fffdf4;border-color:#dfc28e;color:#61442d;border-radius:14px}
+#modal :is(.english-dialogue-line,.english-feedback,.korean-feedback,.english-transcript,.korean-composition-preview,
+ .learning-feedback,.exploration-feedback,.pendulum-status,.galton-observation,.story-complete,.match-note){
+ background:#ffedc4;border-left-color:#db9440;border-radius:8px 18px 18px 8px;color:#63442d;
+}
+#modal :is(.english-dialogue-line,.korean-composition-preview,.story-complete,.pendulum-status,.galton-observation),
+#modal :is(.english-feedback,.korean-feedback)[data-outcome=correct]{
+ background:#e3f0cc;color:#34583f;border-left-color:#78a46a;
+}
+#modal :is(.learning-paper,.english-assembled,.math-confirm,.music-symbol){
+ background:#fff4d9;border-color:#dfbb7c;border-radius:18px;
+}
+#modal :is(.learning-canvas,.art-paper,.math-board-wrap){
+ border-color:#c58f61;border-radius:16px;box-shadow:0 3px #a4724c;
+}
+#modal :is(.galton-workspace,.math-workspace,.pendulum-workshop,.matching-game){color:#584332}
+#modal .galton-workspace #galton-bins thead{background:#f9e3b5}
+#modal .english-learning .english-progress,#modal .korean-learning .korean-progress,
+#modal :is(.english-note,.korean-note,.galton-workspace figcaption,.match-footnote,.library-local-note){color:#785636}
+#modal .english-dialogue-choices .english-choice-meaning{color:#625340}
+#modal .match-grid{background:#f1e3c5;border-color:#e7cda2;border-radius:20px}
+#modal .match-back{
+ background:radial-gradient(#ffffff38 1px,transparent 1.5px) 0 0 / 10px 10px,#54876b;
+ border-color:#e2f1be;box-shadow:0 3px #598362;
+}
+#modal .match-front{color:#63432c}
+#modal .match-card[data-found=true] .match-front{color:#28563d;background:#deefbd}
+#modal .match-note a{color:#29634c}
+/* Borrowing desks, book spines and the elevator directory. */
+#modal .book-choices button{
+ border-color:#edd3aa;border-left-color:var(--book-color);background:#fffef6;color:#684630;
+ border-radius:5px 16px 16px 5px;box-shadow:0 3px #e5c79f;
+}
+#modal .book-choices button[aria-pressed=true]{background:#fff0c7;outline-color:#c38838;box-shadow:0 2px #dda651}
+#modal .book-choices span{color:#775635}
+#modal .book-page,#modal .quest-page{
+ background:linear-gradient(#fffdf3e0,#fffdf3e0),var(--paper);
+ border-block:2px dashed var(--stitched);padding:12px 10px;
+}
+#modal :is(.book-page,.quest-page) h3{margin-top:0}
+#modal :is(.quest-missions,.quest-books,.elevator-choices) button:nth-child(3n+1):not([aria-current=true],[aria-pressed=true]){
+ background:#e0efcd;border-color:#bcd594;box-shadow:0 2px #aac887;
+}
+#modal :is(.quest-missions,.quest-books,.elevator-choices) button:nth-child(3n+2):not([aria-current=true],[aria-pressed=true]){
+ background:#ffe4d1;border-color:#efc1a2;box-shadow:0 2px #eebd9d;
+}
+#modal :is(.quest-missions,.quest-books) button[aria-pressed=true]{background:#ffdf88;border-color:#cd943b}
+.library-quest,.elevator-status{background:#fff9e8f7;color:#60432f;border-color:#fffcf2;box-shadow:0 3px #d9b77f;border-radius:19px}
+/* Keep the performance viewport transparent. Warm only the control surfaces. */
+#modal.music-workshop #modal-title,#modal:is(.balance-workshop,.robot-workshop) #modal-title{
+ background:var(--check),#f8db9d;color:var(--wood);border-bottom-color:#deaf66;
+}
+#modal.music-workshop #modal-title{border-radius:0 0 18px 0}
+#modal.music-workshop .music-panel{background:var(--paper);color:#584332;border-radius:20px 20px 0 0}
+#modal .string-note:not([aria-pressed=true]){background:#fffdf4;color:#61442d;border-radius:14px}
+#modal .string-bow{background:linear-gradient(#fff6d9,#ffde92);color:#694729;border-color:#d2a054;border-radius:18px}
+#modal .robot-panel :is(.robot-viewport,.robot-sequence),#modal #balance-canvas{border-color:#d6bb88;border-radius:16px}
+#modal .robot-palette button[data-command=repeat]{background:#f8dfa5;border-color:#e8c378;color:#764820;box-shadow:0 2px #dca961}
+#modal .robot-palette button[data-command=if]{background:#d9eef4;border-color:#bcdce3;color:#305358;box-shadow:0 2px #a8cace}
+#modal :is(.robot-status,#balance-status):not([data-phase=failed],[data-phase=error],[data-phase=complete]){
+ background:#deedcc;color:#34583f;border-radius:15px;
+}
+#modal .robot-complete{background:#ffecbb;color:#70441f;border-radius:18px}
+#modal:is(.robot-workshop,.balance-workshop) :is(.robot-legend,.robot-save-status,#balance-save,.balance-caption,.robot-efficiency){
+ color:#725538;
+}
+/* The performer is the actual 3D scene behind the transparent opening. */
+#modal.music-workshop::backdrop{background:#fbeccf16;backdrop-filter:none;-webkit-backdrop-filter:none}
+#modal .listening-tracks button strong,#modal .elevator-choices button strong{font-family:var(--story-face);font-weight:400;letter-spacing:0}
+#modal .listening-tracks button span{color:#765433}
+#modal.math-workshop #modal-content>.modal-x{
+ margin:0 0 0 5px;background:#fff9e7!important;border-color:#e7b979;color:#73442c;border-radius:18px;
+}
+#modal :is(.english-learning,.korean-learning,.galton-workspace,.robot-panel,.balance-panel) button.primary{
+ color:#633d24;background:#ffda6a;border-color:#fff7ce;box-shadow:0 2px #e0a13e;border-radius:20px;
+}
+#modal .english-learning .english-dialogue-line[lang=en],#modal .english-learning h3[lang=en],
+#modal .korean-learning :is(.korean-prompt,.korean-syllable,.korean-definition){font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;font-weight:650}
+@media(max-width:390px){
+ #modal .art-tools button{font-size:16px;padding-inline:3px}
+ #modal .math-tabs button{font-size:15px;padding-inline:3px}
+ #modal.math-workshop #modal-title{margin-right:56px;font-size:21px}
+}

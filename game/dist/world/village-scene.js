@@ -1,3 +1,4 @@
+import {plantVillage} from './island-gardens.js';
 import {addMeadow} from './landscape-detail.js';
 import {FOREST_PAVING_OUTLINES} from './forest-paving-outlines.js';
 import {forestCoastOutline} from './forest-coast-layout.js';
@@ -40,6 +41,7 @@ export function buildVillageScene(kit,{remoteScenery=true}={}){
   if(f.geometryKey==='bench'){for(let i=0;i<3;i++)box(1.96,.11,.2,'#d6a472',0,.61,-.16+i*.22,.035);box(2,.43,.11,'#dfb485',0,.96,-.36,.05);for(const x of [-.77,.77]){box(.14,.59,.66,'#6e887b',x,.3,0,.025);box(.1,.87,.1,'#6e887b',x,.58,-.35,.025);}}
   if(f.geometryKey==='planter'){box(1.6,.18,.62,'#e5c49a',0,.1,0,.075);const soil=new THREE.Mesh(new THREE.BoxGeometry(1.47,.05,.49),mat('#8eaf75'));soil.position.set(0,.22,0);soil.castShadow=soil.receiveShadow=true;g.add(soil);for(let i=0;i<3;i++){cylinder(.025,.028,.23,'#678d61',(i-1)*.4,.34,0);tagSeasonal(sphere(.115,['#f3d99b','#e7a395','#f4ebc7'][i],(i-1)*.4,.48,0,1,.6,1),'flower.decorative');}}
  }
+ plantVillage(root,VILLAGE_LAYOUT,!remoteScenery);
  const forest=buildForestTheater(root);
  root.userData.environment={kind:'village',buildings:villageBuildingConfigs.map(b=>b.id),ground:{width:44,depth:30,shape:'island'},fixtures:fixtures.map(f=>f.id)};return {land,road,forest};
 }

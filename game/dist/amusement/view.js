@@ -1,3 +1,4 @@
+import {plantFair} from '../world/island-gardens.js';
 import {buildCarouselBridge} from './carousel-bridge.js';
 import {buildCarouselHorse} from './carousel-horse.js';
 import {VILLAGE_BUILDINGS,buildVillageBuilding} from '../world/landmarks.js';
@@ -108,6 +109,7 @@ export function buildAmusementView(def){const root=new THREE.Group();root.name=d
  root.traverse(o=>{if(o.isMesh&&o.geometry?.type==='SphereGeometry'&&o.parent?.name==='amusement.shrub'){const old=o.geometry,p=old.parameters;o.geometry=new THREE.SphereGeometry(p.radius,10,6);old.dispose();}});
  // A simple tactile return mat is inside the walkable shore, away from the castle.
  box(1.8,.045,.45,P.rose,0,.065,7.7,.18);signLabel('마을로',0,.22,8.0,1.3,'#6b7770',P.cream,root);
+ plantFair(root);
  buildFoodCarts(root);const clawMachine=createClawMachine(THREE,def);root.add(clawMachine.root);const vikingVillageVista=buildVikingVillageVista(kit,root);
  // Walking keeps a faint architectural silhouette. Once seated, foreground
  // layers fade fully clear so several translucent walls cannot veil the rider.

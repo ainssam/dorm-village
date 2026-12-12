@@ -1,3 +1,4 @@
+import {plantPlaySpace} from './island-gardens.js';
 import {buildKartView} from '../amusement/kart-view.js';
 import {createMainAirportView} from '../aviation/main-airport-view.js';
 import {createAirportStaff} from '../aviation/airport-staff.js';
@@ -152,6 +153,7 @@ export function buildRoom(def,progress,{shell=true,portals=true}={}){
  }
  function courtyard(){forestTheater=buildVillageScene({root,box,sphere,cylinder,mat,label,feature}).forest;buildIslandLookoutSeat(root);mainHarbor=createMainHarborView(root,ROOMS.villageHarbor);mainAirport=createMainAirportView(root,ROOMS.villageAirport);airportStaff=createAirportStaff({root});const airPad=cylinder(.78,.78,.025,'#d6d9ce',19.4,.0375,-11.6);airPad.name='airfield.guide-standing-pad';buildHarborLighthouse(root);harborStaff=createHarborStaff({root});const pad=cylinder(.78,.78,.025,'#d6d9ce',24.2,.0375,12.45);pad.name='harbor.guide-standing-pad';}
  function playground(){
+  plantPlaySpace(root,false);
   buildOutdoorTerrain(root,OUTDOOR_SHORES.playground,{name:'playground.island',seasonalRole:'terrain.play-sand',earth:'#b79c70',surface:'#eedfc4'});
   const slide=feature(new THREE.Group(),'playground.slide','slide',{footprint:{...SLIDE.footprint}});root.add(slide);
   for(const dx of [-.83,.83])for(const dz of [-.59,.59])box(.13,SLIDE.platformY,.13,'#ae835e',SLIDE.x+dx,SLIDE.platformY/2,SLIDE.platformZ+dz,.025,slide);
@@ -198,6 +200,7 @@ export function buildRoom(def,progress,{shell=true,portals=true}={}){
   root.userData.environment={kind:'playground',fixtures:['slide','swing','seesaw']};
  }
  function park(){
+  plantPlaySpace(root,true);
   buildOutdoorTerrain(root,OUTDOOR_SHORES.park,{name:'park.island',seasonalRole:'terrain.grass'});
   buildParkPaths(root,mat);
   const pond=feature(new THREE.Group(),'park.pond','pond',{footprint:{x:-1.8,z:-1.25,hx:1.35,hz:1.05}});root.add(pond);

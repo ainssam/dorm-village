@@ -1,3 +1,4 @@
+import {plantObservatory} from '../world/island-gardens.js';
 import {addMeadow} from '../world/landscape-detail.js';
 import {addObservatoryDock} from '../transport/dock-view.js';
 import * as THREE from 'three';
@@ -36,6 +37,7 @@ function bench(kit,parent){const g=new THREE.Group();g.name='observatory.bench';
 }
 export function buildObservatoryView(def){const root=new THREE.Group();root.name=def.id;const kit=createToyKit(root);buildOutdoorTerrain(root,OBSERVATORY_SHORE,{name:'observatory.island',seasonalRole:'terrain.grass',surface:P.grass,earth:'#afa994',bottom:-.4});dome(kit,root);telescope(kit,root);bench(kit,root);const dock=addObservatoryDock(root);
  addMeadow(root,{name:'observatory.coastal-garden',shore:OBSERVATORY_SHORE,patches:[[-5.5,-4.5],[-6.5,-.5],[-5,5],[5.6,-4.2],[6.5,-.5],[4,6.7],[-2.6,7.7]].map(([x,z])=>({x,z,r:1.15,count:65}))});
+ plantObservatory(root);
  // Inlaid compass and concentric brass rings lead to the eyepiece.
  for(const r of[1.25,1.4]){const m=new THREE.Mesh(new THREE.RingGeometry(r,r+.025,80),kit.mat(P.brass));m.rotation.x=-Math.PI/2;m.position.set(0,.049,4.6);root.add(m);}
  for(let i=0;i<8;i++){const a=i*Math.PI/4,m=kit.box(.045,.012,i%2?.28:.46,P.brass,Math.sin(a)*1.12,.052,4.6+Math.cos(a)*1.12,.01);m.rotation.y=a;}

@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 256" width="320" height="256" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <linearGradient id="mint" x2=".3" y2="1"><stop stop-color="#96dec1"/><stop offset="1" stop-color="#409d7d"/></linearGradient>
+  <linearGradient id="coral" x2=".28" y2="1"><stop stop-color="#ffb08a"/><stop offset="1" stop-color="#ef6a55"/></linearGradient>
+  <linearGradient id="cream" x2=".3" y2="1"><stop stop-color="#fffbe3"/><stop offset="1" stop-color="#ffdb94"/></linearGradient>
+  <linearGradient id="leaf" x2=".34" y2="1"><stop stop-color="#c5e774"/><stop offset="1" stop-color="#72ad54"/></linearGradient>
+  <linearGradient id="gold" x2=".3" y2="1"><stop stop-color="#ffe779"/><stop offset="1" stop-color="#f5a533"/></linearGradient>
+  <linearGradient id="sky" x2=".3" y2="1"><stop stop-color="#a2e6f3"/><stop offset="1" stop-color="#579cc5"/></linearGradient>
+  <linearGradient id="berry" x2=".3" y2="1"><stop stop-color="#ffbfcc"/><stop offset="1" stop-color="#ea7797"/></linearGradient>
+  <linearGradient id="bread" x2=".3" y2="1"><stop stop-color="#ffde8e"/><stop offset="1" stop-color="#ca7336"/></linearGradient>
+  <linearGradient id="white" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ede1cb"/></linearGradient>
+  <ellipse id="ground" cx="32" cy="55" rx="24" ry="4" fill="#976234" opacity=".18"/>
+  <path id="star" d="M-3-8Q0-16 3-8L4-5 9-4Q15-3 9 2L7 4 7 9Q8 14 2 11L0 10-4 12Q-9 14-8 7L-7 4-10 1Q-15-4-8-4L-4-5Z" fill="url(#gold)" stroke="#df8933" stroke-width="1"/>
+  <g id="flower"><path d="M0-5C1-15 12-11 6-3C16-6 15 6 6 4C13 13 0 17 0 7C-1 17-13 12-6 4C-16 6-15-6-6-3C-12-11 0-16 0-5Z" fill="currentColor"/><circle r="4.6" fill="url(#gold)"/></g>
+  <path id="heart" d="M0 7C-21-6-4-14 0-7C4-14 21-6 0 7Z" fill="url(#coral)"/>
+  <g id="window"><rect x="-4" y="-5" width="8" height="10" rx="2" fill="url(#sky)" stroke="#b87943" stroke-width="2"/><path d="M-1-2V0" stroke="#fffbea" stroke-width="2"/></g>
+  <g id="tree"><path d="M-2-15L-3 0H3L2-15" fill="#9c643e"/><path fill="url(#mint)" d="M-1-38Q-5-38-10-25Q-11-21-7-22Q-17-8-9-11Q-20 0 0-4Q20 0 9-11Q17-8 7-22Q11-21 10-25Q4-38-1-38"/><path d="M0-38Q-5-38-10-25Q-11-20 0-23Q11-20 10-25Q5-38 0-38" fill="url(#leaf)"/></g>
+  <path id="twinkle" d="M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8" fill="#ffbb34"/>
+  <g id="cloud"><path d="M-15 8Q-24 7-22-1Q-20-8-13-7C-11-23 9-23 11-10Q19-10 19-3C27-2 24 9 17 8Z" fill="#90a9c8"/><path d="M-15 5Q-24 5-22-2Q-20-9-13-8C-11-23 8-23 10-11Q19-12 19-4C27-2 23 6 15 5Z" fill="url(#white)"/></g>
+ </defs>
+ <!-- School, house, bread, letter and flower pot. -->
+ <g>
+  <use href="#ground"/><rect x="7" y="26" width="50" height="29" rx="5" fill="url(#cream)"/>
+  <rect x="4" y="21" width="56" height="10" rx="4" fill="url(#mint)"/>
+  <path d="M21 54V19L32 9 43 19V54" fill="#ffefbc"/>
+  <path d="M18 21L32 9 46 21" fill="none" stroke="#418d69" stroke-width="7"/>
+  <path d="M18 19L32 7 46 19" stroke="#89d7ad" stroke-width="5" fill="none"/>
+  <circle cx="32" cy="25" r="8" fill="#fffbed" stroke="#b87a46" stroke-width="2"/>
+  <path d="M32 20V25L36 27" stroke="#80542e" stroke-width="2.5" fill="none"/>
+  <use href="#window" x="14" y="41"/><use href="#window" x="50" y="41"/>
+  <path d="M25 54V43A7 7 0 0 1 39 43V54" fill="#ab673d"/><path d="M24 54H40" stroke="#d3954c" stroke-width="4"/>
+ </g>
+ <g transform="translate(64)">
+  <use href="#ground"/><rect x="42" y="10" width="9" height="19" rx="2" fill="#bf734a"/>
+  <path d="M11 31L32 13 53 31V51Q53 55 48 55H16Q11 55 11 51Z" fill="url(#cream)"/>
+  <path d="M9 33L32 13 55 33" stroke="#be5541" stroke-width="10" fill="none"/>
+  <path d="M9 30L32 10 55 30" stroke="#fa8366" stroke-width="9" fill="none"/>
+  <path d="M15 24L30 11" stroke="#ffb491" stroke-width="3"/>
+  <path d="M18 55V43A7 7 0 0 1 32 43V55" fill="#ac633b"/><circle cx="28" cy="47" r="1.7" fill="#ffdb76"/>
+  <use href="#window" x="42" y="42"/><use href="#heart" transform="translate(32 28) scale(.56)"/>
+  <circle cx="51" cy="51" r="6" fill="url(#leaf)"/>
+ </g>
+ <g transform="translate(128)">
+  <use href="#ground"/><path fill="#b96835" d="M5 35Q2 24 13 20Q16 8 31 11Q42 6 49 17Q62 20 59 35L54 47Q51 55 36 54H16Q9 53 9 45Z"/>
+  <path fill="url(#bread)" d="M5 31Q4 20 13 18Q17 7 31 10Q44 5 49 17Q62 20 59 32Q56 39 50 39Q40 48 30 42Q23 47 13 41Q6 40 5 31"/>
+  <path d="M15 20Q23 22 22 33M33 13Q42 18 42 30" stroke="#fff0b9" stroke-width="5" fill="none"/>
+  <path d="M10 28Q10 24 13 23M49 23L52 26" stroke="#ffdf96" stroke-width="3"/>
+  <use href="#heart" transform="translate(47 45) rotate(12) scale(.94)" stroke="#fff3cb" stroke-width="2"/>
+ </g>
+ <g transform="translate(192)">
+  <use href="#ground"/><g transform="rotate(-8 32 32)">
+   <rect x="6" y="15" width="52" height="37" rx="6" fill="#cc7245"/>
+   <rect x="6" y="12" width="52" height="37" rx="6" fill="url(#cream)"/>
+   <path d="M9 45L27 29H38L55 45M7 18L29 35Q32 38 35 35L57 18" fill="none" stroke="#da945e" stroke-width="3"/>
+   <path d="M7 16Q7 12 12 12H52Q57 12 57 16L34 32H30Z" fill="#fffae4"/>
+   <use href="#heart" transform="translate(32 34) scale(1.06)"/>
+  </g><use href="#twinkle" x="52" y="11"/>
+ </g>
+ <g transform="translate(256)">
+  <use href="#ground"/><path d="M32 37V15" stroke="#558956" stroke-width="5"/>
+  <path d="M31 38Q7 44 5 23Q26 22 31 38M34 39Q59 42 59 21Q39 20 34 39" fill="url(#leaf)"/>
+  <use href="#flower" transform="translate(31 19) rotate(15) scale(1.38)" color="#f77a64"/>
+  <path d="M15 38L19 53Q32 60 45 53L49 38" fill="#cb7443"/>
+  <rect x="11" y="34" width="42" height="10" rx="4" fill="url(#bread)"/>
+  <path d="M23 48H39" stroke="#ffce83" stroke-width="3"/>
+ </g>
+ <!-- Camera, slide, park, star plaza, sailboat. -->
+ <g transform="translate(0 64)">
+  <use href="#ground"/>
+  <rect x="10" y="10" width="13" height="12" rx="3" fill="#a55537"/>
+  <rect x="35" y="9" width="15" height="13" rx="3" fill="#78604f"/>
+  <rect x="5" y="17" width="54" height="36" rx="8" fill="#96594b"/>
+  <rect x="5" y="15" width="54" height="35" rx="8" fill="url(#coral)"/>
+  <rect x="5" y="22" width="54" height="10" fill="url(#cream)"/>
+  <circle cx="32" cy="34" r="17" fill="#fff3d5"/>
+  <circle cx="32" cy="34" r="13" fill="#39536b"/><circle cx="32" cy="34" r="9" fill="url(#sky)"/>
+  <circle cx="28" cy="29" r="4" fill="#fffef5"/><circle cx="51" cy="22" r="3" fill="#ffefa2"/>
+ </g>
+ <g transform="translate(64 64)">
+  <use href="#ground"/><path d="M11 21V53M29 21V52M11 33H29M11 43H29" stroke-width="5" stroke="#985b36" fill="none"/>
+  <rect x="8" y="19" width="24" height="8" rx="2" fill="url(#gold)"/>
+  <path d="M5 18Q3 15 17 5Q20 3 23 5Q39 16 35 18Z" fill="url(#mint)"/>
+  <path d="M27 22Q35 22 42 39Q46 47 56 47L57 54Q41 58 35 42Q26 29 22 29Z" fill="#c45841"/>
+  <path d="M25 24Q32 24 39 38T56 48" stroke="#fb8460" stroke-width="8" fill="none"/>
+  <path d="M38 36Q45 49 55 47" stroke="#ffbd89" stroke-width="3" fill="none"/>
+ </g>
+ <g transform="translate(128 64)">
+  <use href="#ground"/><ellipse cx="32" cy="51" rx="28" ry="7" fill="url(#leaf)"/>
+  <use href="#tree" transform="translate(48 49) scale(1.06)"/>
+  <path d="M20 53L22 27" stroke="#a3693e" stroke-width="7"/>
+  <path d="M22 44L31 31" stroke="#a3693e" stroke-width="4"/>
+  <path d="M6 21Q3 12 14 11Q21 0 31 10Q42 10 38 22Q46 36 29 37Q18 41 14 37Q-2 36 6 21" fill="url(#leaf)"/>
+  <circle cx="13" cy="22" r="3.8" fill="#f27459"/><circle cx="28" cy="27" r="3.6" fill="#f27459"/>
+  <use href="#flower" transform="translate(35 50) scale(.56)" color="#fffef0"/>
+ </g>
+ <g transform="translate(192 64)">
+  <use href="#ground"/><ellipse cx="32" cy="49" rx="26" ry="9" fill="#488c9c"/>
+  <ellipse cx="32" cy="46" rx="26" ry="8" fill="url(#sky)"/>
+  <path d="M25 47L30 32H34L39 47" fill="#fff5d0"/>
+  <use href="#star" transform="translate(32 22) scale(1.55)"/>
+  <path d="M27 15L30 14" stroke="#fff8c7" stroke-width="4"/>
+  <use href="#twinkle" x="9" y="26"/><use href="#twinkle" x="53" y="14"/>
+  <path d="M12 45H20M40 48H49" stroke="#fffde1" stroke-width="3"/>
+ </g>
+ <g transform="translate(256 64)">
+  <use href="#ground"/><path d="M32 9V42" stroke="#965d3b" stroke-width="4"/>
+  <path d="M28 14L7 37H28Z" fill="url(#gold)"/>
+  <path d="M36 15Q52 20 55 37H36Z" fill="url(#coral)"/>
+  <path d="M34 5L48 9 34 14Z" fill="#ea6054"/>
+  <path d="M6 40H58L47 53H16Z" fill="#a55f43"/><path d="M7 41H57" stroke="#f4b462" stroke-width="4"/>
+  <path d="M5 54Q12 49 19 54T32 54T46 54T59 54" stroke="#5cb7cd" stroke-width="5" fill="none"/>
+ </g>
+ <!-- Plane, castle, observatory, guide map, dancing Doreumi. -->
+ <g transform="translate(0 128)">
+  <use href="#ground"/><g transform="translate(34 31) rotate(-26) scale(.9) translate(-32 -32)">
+   <path d="M22 30L17 7Q19 4 26 7L42 30" fill="url(#sky)"/>
+   <path d="M7 34L3 16H11L20 29" fill="url(#coral)"/>
+   <path d="M8 28L43 23Q56 22 60 33Q61 40 45 40H12Q4 39 8 28" fill="#5d98ba"/>
+   <path d="M8 26L43 23Q56 21 60 32Q60 37 45 37H12Q4 37 8 26" fill="url(#white)"/>
+   <path d="M49 25Q54 25 57 29H48Z" fill="#3e89a3"/>
+   <circle cx="24" cy="30" r="2.5" fill="#5087a4"/><circle cx="32" cy="29" r="2.5" fill="#5087a4"/><circle cx="40" cy="28" r="2.5" fill="#5087a4"/>
+   <path d="M25 35H44L24 57H16Z" fill="url(#sky)" stroke="#5489a6" stroke-width="1.4"/>
+  </g>
+ </g>
+
+ <g transform="translate(64 128)">
+  <use href="#ground"/>
+  <rect x="7" y="29" width="50" height="26" rx="3" fill="url(#berry)"/>
+  <rect x="20" y="17" width="24" height="38" rx="2" fill="url(#cream)"/>
+  <path d="M17 21L32 3 47 21Z" fill="url(#berry)"/>
+  <use href="#star" transform="translate(32 27) scale(.56)"/>
+  <path d="M4 30L13 14 22 30ZM42 30L51 14 60 30Z" fill="#d9788e"/>
+  <path d="M10 36H16V44H10ZM48 36H54V44H48Z" fill="#fff4d8"/>
+  <path d="M25 55V44A7 7 0 0 1 39 44V55" fill="#a85762"/>
+  <circle cx="13" cy="14" r="3.8" fill="#ffd75c"/><circle cx="51" cy="14" r="3.8" fill="#ffd75c"/>
+ </g>
+ <g transform="translate(128 128)">
+  <use href="#ground"/><rect x="10" y="32" width="44" height="23" rx="5" fill="url(#cream)"/>
+  <path d="M8 34A24 24 0 1 1 56 34Z" fill="url(#sky)"/>
+  <path d="M19 31Q22 11 35 11" stroke="#e7fbf9" stroke-width="4" fill="none"/>
+  <rect x="6" y="30" width="52" height="7" rx="3.5" fill="#3d7d9c"/>
+  <path d="M26 55V47A6 6 0 0 1 38 47V55" fill="#96593e"/>
+  <g transform="translate(34 26) rotate(-42)">
+   <rect x="-3" y="-6" width="26" height="12" rx="4" fill="#595e95"/>
+   <rect x="16" y="-9" width="7" height="18" rx="3" fill="#fec64a"/>
+  </g>
+  <use href="#twinkle" x="12" y="11"/>
+ </g>
+ <g transform="translate(192 128)">
+  <use href="#ground"/>
+  <path d="M6 15L22 8 42 15 58 8V49L42 56 22 49 6 56Z" stroke="#ce9c61" stroke-width="3" fill="url(#cream)"/>
+  <path d="M22 9L42 16V55L22 48Z" fill="#bedf90"/>
+  <path d="M8 29Q18 22 24 32T44 40T56 45" fill="none" stroke="#6fbbd1" stroke-width="5"/>
+  <path d="M11 43Q20 32 27 40T44 31" fill="none" stroke="#936431" stroke-width="3" stroke-dasharray="2 6"/>
+  <path d="M42 36Q20 17 31 9C42-1 59 8 54 21Q51 28 42 36Z" fill="url(#coral)"/>
+  <circle cx="42" cy="16" r="6" fill="#fff7e8"/>
+ </g>
+ <g transform="translate(256 128)">
+  <use href="#ground"/>
+  <g transform="rotate(-9 31 32)" stroke="#cdb592" stroke-width="1.5" fill="url(#white)">
+   <ellipse cx="24" cy="52" rx="8" ry="5"/><ellipse cx="45" cy="47" rx="8" ry="5" transform="rotate(-24 45 47)"/>
+   <path d="M18 32Q20 23 31 26Q44 26 45 39Q48 52 31 53Q11 52 18 32"/>
+   <ellipse cx="12" cy="40" rx="5" ry="8" transform="rotate(56 12 40)"/>
+   <ellipse cx="49" cy="30" rx="5" ry="9" transform="rotate(45 49 30)"/>
+   <path d="M28 17C12 11 30-3 37 9Q39 15 30 13" stroke="#2a3554" stroke-width="4" fill="none"/>
+   <rect x="13" y="14" width="36" height="25" rx="14" fill="url(#white)"/>
+   <path d="M31 48Q22 44 30 40Q38 39 35 45Q32 48 31 44" stroke="#293451" stroke-width="2.5" fill="none"/>
+  </g>
+  <circle cx="24" cy="27" r="1.9" fill="#503926"/><circle cx="36" cy="25" r="1.9" fill="#503926"/>
+  <path d="M28 29Q31 32 33 28" stroke="#6d4737" stroke-width="1.7" fill="none"/>
+  <path d="M18 31L21 30M40 27L43 26" stroke="#efac9d" stroke-width="3"/>
+  <path d="M10 22V11L16 14M52 14V6L58 9" stroke="#ef7258" stroke-width="3.5" fill="none"/>
+  <ellipse cx="7" cy="22" rx="4.5" ry="3.7" fill="#ef7258"/><ellipse cx="49" cy="14" rx="4.5" ry="3.7" fill="#ef7258"/>
+ </g>
+ <!-- Field guide, materials basket, journal, night sky, weather. -->
+ <g transform="translate(0 192)">
+  <use href="#ground"/>
+  <path d="M5 17Q22 11 32 19Q43 11 59 17V55Q46 50 32 56Q17 50 5 55Z" fill="#39846c"/>
+  <path d="M8 13Q20 7 32 15Q44 6 56 13V49Q46 45 32 51Q19 46 8 49Z" fill="url(#cream)" stroke="#bd905a" stroke-width="1.6"/>
+  <path d="M32 16V49" stroke="#d5aa69" stroke-width="3"/>
+  <path d="M18 35Q9 26 23 15Q33 30 18 35M38 41Q37 23 52 22Q54 36 38 41" fill="url(#leaf)"/>
+  <path d="M18 41L21 25M37 43L47 31" stroke="#589456" stroke-width="2"/>
+  <use href="#flower" transform="translate(47 16) scale(.85)" color="#f6826c"/>
+ </g>
+ <g transform="translate(64 192)">
+  <use href="#ground"/>
+  <path d="M14 36C14-1 51-1 51 36" fill="none" stroke="#ab673d" stroke-width="6"/>
+  <path d="M29 28Q11 6 4 15Q3 33 29 32M37 30Q40 7 59 11Q62 29 37 30" fill="url(#leaf)"/>
+  <circle cx="20" cy="29" r="10" fill="url(#coral)"/><circle cx="34" cy="30" r="10" fill="url(#gold)"/>
+  <use href="#flower" transform="translate(45 24) scale(.96)" color="#fff7d6"/>
+  <path d="M7 32H57L52 52Q31 61 12 52Z" fill="url(#bread)"/>
+  <path d="M15 45H50M21 39L23 51M32 39V53M43 39L41 51" stroke="#b57239" stroke-width="2.6"/>
+  <rect x="4" y="30" width="56" height="9" rx="4.5" fill="#efa14e"/>
+ </g>
+ <g transform="translate(128 192)">
+  <use href="#ground"/>
+  <g transform="rotate(-8 32 32)">
+   <rect x="11" y="8" width="44" height="50" rx="7" fill="#3a8768"/>
+   <rect x="16" y="12" width="37" height="43" rx="4" fill="#fff0c2"/>
+   <rect x="11" y="5" width="44" height="46" rx="6" fill="url(#mint)"/>
+   <path d="M19 8V50" stroke="#3e9671" stroke-width="5"/>
+   <rect x="26" y="13" width="23" height="20" rx="4" fill="#fff9e4"/>
+   <use href="#flower" transform="translate(37 23) scale(.72)" color="#fa8d6a"/>
+   <path d="M34 39H44V58L39 54 34 58Z" fill="#ffb541"/>
+  </g>
+ </g>
+ <g transform="translate(192 192)">
+  <use href="#ground"/>
+  <circle cx="32" cy="31" r="26" fill="#65558a"/>
+  <circle cx="32" cy="29" r="25" fill="#8274b0"/>
+  <path d="M32 9Q18 28 41 39L49 39Q35 56 18 43Q2 24 22 13Z" fill="url(#gold)"/>
+  <use href="#star" transform="translate(43 22) scale(.78)"/>
+  <use href="#twinkle" transform="translate(53 43) scale(.74)"/>
+  <use href="#twinkle" transform="translate(34 28) scale(.53)"/>
+ </g>
+ <g transform="translate(256 192)">
+  <use href="#ground"/>
+  <path d="M26 4V9M26 44V49M4 26H9M43 26H48M10 10L14 14M38 38L42 42M10 42L14 38M38 14L42 10" stroke="#ef9f36" stroke-width="4.5"/>
+  <circle cx="26" cy="26" r="15" fill="url(#gold)" stroke="#f5992f" stroke-width="2"/>
+  <path d="M17 24Q18 18 23 17" stroke="#fff4aa" stroke-width="4" fill="none"/>
+  <use href="#cloud" transform="translate(38 45) scale(1.03)"/>
+  <path d="M27 58L30 54M40 58L43 54" stroke="#5ca0d7" stroke-width="3"/>
+ </g>
+</svg>

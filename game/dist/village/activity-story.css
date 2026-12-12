@@ -1,0 +1,153 @@
+/* A stitched strip of fabric, a paper scorecard, and buttons with a raised lip.
+   Only touch the surfaces, as the 3D cameras measure the live control bounds. */
+:is(.gym-workshop,.race-workshop,.baseball-workshop,.passing-workshop,.throw-workshop,.boat-choice,.flight-choice,
+    .claw-overlay,.fish-scoop-overlay,.amusement-food-overlay,.kart-controls,.bumper-controls,.coaster-controls,
+    .flight-controls,.boat-controls,.island-lookout-controls){
+ --play-ink:#62452f;
+ --play-cloth:#ccecc1;
+ --play-shadow:0 2px 0 #c38b516e,0 6px 14px #7958391a;
+ --play-stitch:repeating-linear-gradient(90deg,#ad71335e 0 5px,transparent 5px 11px) left bottom/100% 2px no-repeat;
+ --play-banner:var(--play-stitch),linear-gradient(100deg,#fff9ec 22%,transparent 85%),var(--check),var(--play-cloth);
+ --play-control:#fffcf0;
+ --play-edge:#e6c596;
+ --play-line:#f1d8ac;
+
+}
+:is(.claw-overlay,.amusement-food-overlay,.baseball-workshop,.boxing-workshop){--play-cloth:#ffb9a6}
+:is(.fish-scoop-overlay,.race-workshop,.curling-workshop,.boat-choice,.flight-choice,.flight-controls,.boat-controls,.island-lookout-controls){--play-cloth:#a4dcdf}
+:is(.kart-controls,.bumper-controls,.throw-workshop){--play-cloth:#ffda75}
+:is(.passing-workshop,.climbing-workshop){--play-cloth:#d9cbf5}
+
+/* Glass courts. A full-screen dialog sits between the viewer and the player,
+   so neither the backdrop nor the center of the dialog can be frosted. */
+#modal:is(.gym-workshop,.race-workshop,.baseball-workshop,.passing-workshop,.throw-workshop){
+ background:transparent;box-shadow:none;border-radius:22px;color:var(--play-ink);
+}
+#modal:is(.gym-workshop,.race-workshop,.baseball-workshop,.passing-workshop,.throw-workshop)::backdrop{
+ background:#eadbac12;-webkit-backdrop-filter:none;backdrop-filter:none;
+}
+#modal:is(.gym-workshop,.race-workshop,.baseball-workshop,.passing-workshop,.throw-workshop) #modal-title{
+ color:var(--wood);background:var(--play-banner);font:400 clamp(20px,2.2vw,25px)/1.35 var(--story-face);
+ text-shadow:0 2px #fffef6;letter-spacing:0;
+}
+#modal:is(.gym-workshop,.race-workshop,.baseball-workshop,.passing-workshop,.throw-workshop) #modal-title::before{
+ content:"";display:inline-block;vertical-align:-.09em;width:1em;height:1em;margin-right:.33em;transform:rotate(-12deg);
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7 17L3 29L10 27L14 32L18 18L21 31L25 26L31 28L24 14' fill='%23ee8566'/%3E%3Ccircle cx='16' cy='13' r='12' fill='%23ffdc68' stroke='%23eaa941' stroke-width='1.8'/%3E%3Cpath d='M16 4L19 10L26 11L21 16L22 22L16 19L10 22L11 16L6 11L13 10Z' fill='%23fffdf0'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+#modal:is(.race-workshop,.baseball-workshop) #modal-title{padding-right:4px}
+#modal:is(.gym-workshop,.race-workshop,.baseball-workshop,.passing-workshop,.throw-workshop) .modal-x{
+ background:#ffe0c5;border-radius:18px;color:#75452e;font-family:var(--story-face);font-weight:400;
+ border-color:#edbd94;box-shadow:inset 0 -3px #edb98f,inset 0 0 0 2px #fff7e3;
+}
+#modal:is(.race-workshop,.baseball-workshop) .modal-x{border-radius:0 20px 0 15px}
+#modal :is(.gym-panel,.race-panel,.baseball-panel,.passing-panel,.throw-panel){
+ background:var(--paper);color:var(--play-ink);border-radius:22px 22px 17px 17px;
+ box-shadow:inset 0 0 0 2px #fffdf6,0 -2px 0 #c8955a4a;
+ scrollbar-width:thin;scrollbar-color:#d7ad78 #fff9e8;
+}
+#modal :is(.gym-panel,.race-panel,.baseball-panel,.passing-panel,.throw-panel) :is(p,label,output,summary){
+ color:var(--play-ink);font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;
+}
+#modal :is(.gym-panel,.race-panel,.baseball-panel,.passing-panel,.throw-panel) p{font-weight:550}
+#modal :is(.gym-panel,.race-panel,.baseball-panel,.passing-panel,.throw-panel) summary{color:#32684c;font-weight:700}
+#modal :is(.gym-panel,.race-panel,.baseball-panel,.passing-panel,.throw-panel) :is(input,progress){accent-color:#3f8a6b}
+#modal :is(#baseball-rabbit,#race-rabbit){accent-color:#dd8852}
+#modal :is(.gym-panel,.race-panel,.baseball-panel,.passing-panel,.throw-panel) :is([id$="-score"],[role=status]):not(:empty){
+ color:var(--play-ink);font-weight:650;letter-spacing:-.015em;
+}
+#modal :is(.gym-panel,.race-panel,.baseball-panel,.passing-panel,.throw-panel) [id$="-score"]:not(:empty){
+ background:#ffecbc;border-radius:12px;padding:5px 9px;
+}
+#modal :is(.throw-score,.passing-score,.race-count,.baseball-count,#baseball-call){
+ font-family:var(--story-face);font-weight:400;color:var(--wood);background:#fff9e9fa;
+ border-radius:16px;box-shadow:var(--play-shadow);
+}
+#modal .throw-actions{background:var(--almond)}
+#modal .gym-panel .boxing-cue{background:#ffebc5;border-color:#c29f69}
+#modal .boxing-cue span{background:#8ad6af}
+#modal #gym-hint{background:#ffe4aa;color:#70451d;border-radius:14px}
+#modal #gym-hint[data-matched=true]{background:#cef1ce;color:#23533e}
+@media(max-width:539px){
+ #modal .gym-result-ready{background:var(--almond);box-shadow:0 4px var(--almond)}
+}
+@media(max-width:370px),(max-height:480px){
+ #modal:is(.gym-workshop,.race-workshop,.baseball-workshop,.passing-workshop,.throw-workshop) #modal-title{font-size:18px;line-height:1.27}
+ #modal:is(.gym-workshop,.race-workshop,.baseball-workshop,.passing-workshop,.throw-workshop) #modal-title::before{display:none}
+}
+
+/* Carnival stands and the travel strips share the same paper as the notebook. */
+#modal:is(.boat-choice,.flight-choice),
+#stage :is(.vehicle-play-panel,.flight-controls,.boat-controls,.island-lookout-controls),
+:is(.claw-heading,.claw-panel,.fish-scoop-heading,.fish-scoop-panel,.amusement-food-panel){
+ color:var(--play-ink);background:var(--paper);border-color:#fffef4;border-radius:21px;box-shadow:var(--play-shadow);
+ scrollbar-color:#d7ad78 #fff9e8;scrollbar-width:thin;
+}
+#modal:is(.boat-choice,.flight-choice) #modal-title{color:var(--wood)}
+#modal:is(.boat-choice,.flight-choice) .modal-x{color:#734629;border-radius:20px;background:#ffe1c3;box-shadow:inset 0 -2px #eebd90}
+:is(.claw-overlay,.fish-scoop-overlay,.amusement-food-overlay,.vehicle-play-panel,.flight-controls,.boat-controls,.island-lookout-controls) :is(p,small,label,.vehicle-play-help,.fish-scoop-collection){
+ color:var(--play-ink);font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;
+}
+#stage .vehicle-play-panel .vehicle-play-choices{border-top-color:#e5bd86;border-top-style:dashed}
+#stage .vehicle-play-choices summary{color:#326849}
+#stage .vehicle-play-panel .vehicle-play-result,.fish-scoop-panel .fish-scoop-result{color:#345732;background:#dff0c7;border-radius:14px}
+#stage .vehicle-play-panel>strong,.claw-heading strong,.fish-scoop-heading strong,#amusement-food-title{
+ color:var(--wood);font-family:var(--story-face);font-weight:400;letter-spacing:0;
+}
+.claw-heading strong,#amusement-food-title{font-size:20px}
+.claw-overlay .claw-heading,.fish-scoop-overlay .fish-scoop-heading{background:var(--play-banner)}
+.amusement-food-panel header{background:var(--play-banner);border-radius:14px 14px 0 0;padding-left:10px}
+.fish-scoop-heading span{color:#65422e;font-weight:650}
+#stage :is(.flight-status,.boat-status){color:var(--wood);font-weight:650}
+#stage :is(.flight-controls,.boat-controls,.island-lookout-controls){background:linear-gradient(160deg,#e7f6e7,transparent 45%),var(--paper)}
+:is(.gym-panel,.amusement-food-panel) select{color:var(--wood);background:#fffef9;border:1px solid #dbb077;border-radius:13px;padding-inline:7px;font-family:Pretendard,sans-serif}
+
+/* Keep playfields, analog sticks and the HUD untouched. The inset shadows
+   keep a button's original hit box and stay within scrolling panels. */
+#modal :is(.gym-panel,.baseball-panel,.race-panel,.throw-panel,.passing-panel,.boat-mode-choices,.flight-mode-choices) button,
+#stage :is(.vehicle-play-panel,.bumper-controls,.coaster-controls,.boat-controls,.flight-controls,.island-lookout-controls) button,
+#stage[data-kart-active=true] .kart-controls .bumper-pause,
+:is(.fish-scoop-panel,.fish-scoop-heading,.amusement-food-panel,.claw-heading,.claw-panel) button:not(.movement-stick){
+ background:var(--play-control);color:var(--play-ink);border-color:var(--play-line);
+ box-shadow:var(--play-button,inset 0 -2px var(--play-edge),inset 0 2px #fffc,0 1px 0 #a06c3933);font-family:var(--story-face);font-weight:400;letter-spacing:0;
+ border-radius:17px;word-break:keep-all;overflow-wrap:anywhere;
+}
+:is(.gym-panel,.baseball-panel,.race-panel,.throw-panel,.passing-panel,.vehicle-play-panel,.fish-scoop-panel,.boat-buttons,.flight-buttons,.island-lookout-buttons) button[aria-pressed=true],
+:is(.gym-panel,.baseball-panel,.race-panel,.throw-panel,.passing-panel,.vehicle-play-panel,.claw-panel,.fish-scoop-panel,.amusement-food-panel) :is([id$="-hold"]:not([aria-pressed]),[id$="-retry"],[id$="-restart"],.vehicle-retry,[data-bumper-again],[data-fish-scoop-retry],[data-claw-repeat]),
+#stage :is([data-lookout-continue],[data-boat-map],[data-flight-map]),#modal :is(.boat-mode-choices,.flight-mode-choices) button+button{
+ --play-control:#c6edc6;--play-line:#77b486;--play-edge:#91c18b;--play-ink:#285638;
+}
+#modal :is(.gym-panel,.race-panel,.baseball-panel,.passing-panel,.throw-panel) :is([id$="-start"],#race-stride,#baseball-swing,#passing-launch,#throw-launch,#curling-release),
+#modal :is(.boat-mode-choices,.flight-mode-choices) button:first-child,
+#stage [data-flight-start],
+:is(.claw-panel,.fish-scoop-panel,.amusement-food-panel) :is([data-claw-grab],[data-fish-scoop-start],[data-fish-scoop-catch],[data-food-order],[data-food-eat]),
+#stage :is(.bumper-controls,.coaster-controls) button.is-pressed{
+ --play-control:#ffdb72;--play-edge:#e8aa43;--play-line:#eab04e;--play-ink:#643c19;
+}
+#modal #gym-panel #gym-start:not(:disabled){background:var(--play-control);border-color:var(--play-line);color:var(--play-ink);font-weight:400}
+:is(.gym-panel,.baseball-panel,.race-panel,.passing-panel,.throw-panel) :is([id$="-exit"],[id$="-stop"]),
+:is(.claw-heading,.fish-scoop-heading,.amusement-food-panel,.fish-scoop-panel) :is([data-claw-exit],[data-fish-scoop-close],[data-fish-scoop-exit],[data-food-close],[data-food-cancel]),
+#stage :is([data-lookout-close],[data-flight-action],[data-boat-action]){
+ --play-control:#ffdfcb;--play-edge:#eba580;--play-line:#efb691;--play-ink:#743f2e;
+}
+:is(.gym-workshop,.race-workshop,.baseball-workshop,.passing-workshop,.throw-workshop,.boat-choice,.flight-choice,
+    .claw-overlay,.fish-scoop-overlay,.amusement-food-overlay,.kart-controls,.bumper-controls,.coaster-controls,
+    .flight-controls,.boat-controls,.island-lookout-controls) button:not(:disabled,.movement-stick):active{
+ --play-button:inset 0 3px #76401a21;
+}
+@media(hover:hover){
+ :is(.gym-workshop,.race-workshop,.baseball-workshop,.passing-workshop,.throw-workshop,.boat-choice,.flight-choice,
+     .claw-overlay,.fish-scoop-overlay,.amusement-food-overlay,.kart-controls,.bumper-controls,.coaster-controls,
+     .flight-controls,.boat-controls,.island-lookout-controls) button:not(:disabled,.movement-stick):hover{filter:saturate(1.16) brightness(.98)}
+}
+#modal:is(.boat-choice,.flight-choice) .modal-x{
+ font:400 17px/1.25 var(--story-face);padding:6px 10px;margin:-6px -5px 4px 6px;
+}
+/* Leave the whole borrowed walking stick available on portrait phones. */
+@media (max-width:520px) and (orientation:portrait){
+ .fish-scoop-overlay .fish-scoop-panel{width:calc(100% - 164px)}
+ .fish-scoop-open #stick-help{max-width:132px;white-space:normal}
+}
+@media(max-width:360px) and (orientation:portrait){
+ .fish-scoop-overlay .fish-scoop-panel{padding-inline:7px}
+ .fish-scoop-overlay .fish-scoop-panel button{padding-inline:3px;font-size:13px}
+}

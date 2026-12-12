@@ -1,0 +1,280 @@
+/* Shared stationery for the village map, tool drawer and ordinary dialogs.
+   Camera-driven workshops keep their own transparent surfaces and controls. */
+:root{
+ --honey:#ffda71;--cider:#684326;--honey-edge:#dc9a40;--shell:#fff5da;
+ --mint:#bdeac7;--mint-edge:#80b990;--mint-ink:#275743;
+ --card-shadow:0 3px 0 #eac893,0 7px 15px #5b341112;
+ --paper-shadow:0 0 0 2px #bf8c4e59,0 5px #dcbb85,0 14px 32px #59341832;
+}
+#hud-panel button{--sx:0%;--sy:0%}
+:is([data-map-place],[data-map-link],[data-guide-place],[data-guide-start]){--sx:0%;--sy:0%}
+:is([data-map-place=home],[data-map-link=home],[data-guide-place=home]){--sx:25%}
+:is([data-map-place=bakeryCafe],[data-map-link=bakeryCafe],[data-guide-place=bakeryCafe]){--sx:50%}
+:is([data-map-place=postOffice],[data-map-link=postOffice],[data-guide-place=postOffice]){--sx:75%}
+:is([data-map-place=workshop],[data-map-link=workshop],[data-guide-place=workshop]){--sx:100%}
+:is([data-map-place=photoStudio],[data-map-link=photoStudio],[data-guide-start=photoStudio],[data-guide-place=photoStudio]){--sy:33.33333%}
+:is([data-map-place=playground],[data-map-link=playground],[data-guide-place=playground]){--sx:25%;--sy:33.33333%}
+:is([data-map-place=park],[data-map-link=park],[data-guide-start=park],[data-guide-place=park]){--sx:50%;--sy:33.33333%}
+:is([data-map-place=courtyard],[data-map-link=courtyard],[data-guide-place=courtyard]){--sx:75%;--sy:33.33333%}
+:is([data-map-place=villageHarbor],[data-map-link=villageHarbor],[data-guide-place=villageHarbor]){--sx:100%;--sy:33.33333%}
+:is([data-map-place=villageAirport],[data-map-link=villageAirport],[data-guide-place=villageAirport]){--sy:66.66667%}
+:is([data-map-place=amusementIsland],[data-map-link=amusementIsland],[data-guide-start=amusementIsland],[data-guide-place=amusementIsland]){--sx:25%;--sy:66.66667%}
+:is([data-map-place=observatoryIsland],[data-map-link=observatoryIsland],[data-guide-place=observatoryIsland]){--sx:50%;--sy:66.66667%}
+#hud-panel #play-guide{--sx:75%;--sy:66.66667%}
+#hud-panel #doreumi-menu{--sx:100%;--sy:66.66667%}
+#hud-panel #nature-guide{--sy:100%}
+#hud-panel #materials-bag{--sx:25%;--sy:100%}
+#hud-panel :is(#daybook,#village-journal){--sx:50%;--sy:100%}
+#hud-panel #sky-open{--sx:75%;--sy:100%}
+#hud-panel #weather-open{--sx:100%;--sy:100%}
+#hud-panel :is(#village-journal,#play-guide,#doreumi-menu,.hud-links button:not(#settings))::before,
+#modal .map-illustration :is(.map-list-mode .map-place,.map-mobile-places button)::before,
+#modal #village-directory .school-place::before{
+ content:"";display:block;flex:none;height:var(--stamp,32px);width:var(--stamp,32px);
+ background:url(places.svg) var(--sx) var(--sy)/500% 400% no-repeat;
+ filter:drop-shadow(0 2px 0 #fff5);pointer-events:none;
+}
+/* Title sign and tactile controls keep the existing play field and stick bounds. */
+.topbar .title,#stage .mission-pill,#stage .camera-mouse-help,#save-status,#stage #stick-help{
+ background:#fff9e9f2;border:1px solid #fffaf1;color:#664229;box-shadow:0 2px 0 #c8935040;
+}
+.topbar .title{border-radius:20px 18px 19px 14px;box-shadow:0 3px #c892536e;max-width:100%}
+.topbar #world-clock{color:#487054;font-weight:650;letter-spacing:0}
+.topbar #room-name,#stage .scene-tools button,#stage .scene-tools .map-tool-label,
+#stage #activity-title,#stage #jump,#stage #doreumi-open,#stage #activity-guide,#stage #action-label,
+#stage #doreumi-motion-status,#hud-panel :is(button,.tool-label,.hud-heading strong,.hud-camera-tools summary),
+#modal .map-illustration :is(.map-place-name,.map-mobile-places button),#modal .map-sidebar .map-place-name,
+#modal .motion-card strong,#modal :is(.motion-category h3,.sky-heading h2),#loading #loading-message{
+ font-family:var(--story-face);font-weight:400;letter-spacing:0;font-synthesis:none;
+}
+.topbar #room-name{color:var(--wood);text-shadow:0 2px white;line-height:1.2}
+#stage .scene-tools{gap:7px}
+#stage .scene-tools button,#stage .bottom-controls :is(#jump,#doreumi-open,#activity-guide,#rest-sky-open,#plane-view-open,#harbor-view-open,#island-view-open,#photo-view-close,#robot-seat-open,#piano-seat-play){
+ color:var(--wood);border:2px solid #fffcf1;background:#ffefc6;border-radius:19px 17px 21px 17px;
+ box-shadow:0 3px #dbaf6e,0 4px 7px #73441918;
+}
+#stage .scene-tools #village-map{background:#b4eac9;color:var(--mint-ink);box-shadow:0 3px #78af90}
+#stage .scene-tools #bgm-toggle{background:#ffe1cb;box-shadow:0 3px #d99f7a}
+#stage .scene-tools #bgm-toggle[aria-pressed=true]{background:#b9e6ee;color:#30596c;box-shadow:0 3px #7ab0bc}
+#stage .scene-tools #hud-menu{background:var(--honey)}
+#stage .scene-tools #hud-menu[aria-expanded=true]{background:#c7efd3;color:var(--mint-ink);box-shadow:0 3px var(--mint-edge)}
+#stage .scene-tools button:active,#hud-panel button:active{transform:translateY(1.5px)}
+#stage .mission-pill{border-radius:18px 13px 17px 11px}
+#stage #mission,#stage #nearby-hint{color:#60462e}
+#stage #activity-note{background:#fff9eaf7;border:2px solid #fffcf0;border-radius:20px 22px 20px 15px;box-shadow:var(--card-shadow)}
+#stage #activity-title{color:var(--wood);font-size:18px}
+#stage #activity-text{color:#644732}
+#stage #activity-close{color:var(--cider);background:#ffe8ae;border:0;border-radius:18px;box-shadow:0 2px #eac489}
+#stage #message{background:#fff9e9f7;color:var(--wood);border:2px solid #fffdf6;border-radius:22px 14px 21px 16px;box-shadow:var(--card-shadow)}
+#stage .bottom-controls #action{border-radius:24px 21px 24px 19px;color:var(--cider);border-color:#fff5c5;background:var(--honey);box-shadow:0 3px #d89b40}
+#stage .bottom-controls #action:disabled{background:#eddfc4;color:#715e44;box-shadow:0 2px #b8a681}
+#stage .bottom-controls #jump{background:#c1ebd6;color:#346953;box-shadow:0 2px #72aa8e}
+#stage .bottom-controls #doreumi-open{background:#ffe0d3;box-shadow:0 2px #d79a80}
+#stage #move-stick .stick-track{background:#fffbdf7a;border-color:#fffbea;box-shadow:inset 0 0 0 2px #a1be8c99,0 2px #98804849}
+#stage #move-stick .stick-knob{background:var(--honey);color:#966132;border-color:#fff7d7;box-shadow:0 3px #bf8445}
+#stage #move-stick.is-pressed .stick-knob{background:#b8e9cb;color:#285d48;box-shadow:0 2px #69a889}
+#stage .doreumi-performance{background:var(--almond);border:3px solid #fffdf2;border-radius:22px;box-shadow:var(--paper-shadow);color:var(--wood)}
+#stage .doreumi-performance button{background:var(--mint);color:var(--mint-ink);border:0;border-radius:18px;box-shadow:0 2px var(--mint-edge)}
+#stage #loading,#stage #fallback{background:radial-gradient(circle,#f3d59266 1.5px,transparent 2px) 0 0/27px 27px,#fff6db;color:var(--wood)}
+#stage #loading-message{font-size:26px}
+#stage .loader-star{color:#ffc344;text-shadow:0 3px #dd913d}
+body:has(.cafe-layer:not([hidden])) .topbar{visibility:hidden}
+/* Stamp drawer */
+#stage #hud-panel{
+ color:var(--wood);font-family:Pretendard,sans-serif;
+ width:346px;border:3px solid #fffdf1;border-radius:27px 24px 28px 25px;box-shadow:var(--paper-shadow);
+ padding:13px 15px 18px;background:var(--paper);scrollbar-width:thin;scrollbar-color:#dfc496 transparent;
+}
+#hud-panel .hud-heading{background:#fff9e9;top:-13px;margin:0 0 8px;padding:3px 0 8px;border-bottom:2px dashed var(--stitched);z-index:3}
+#hud-panel .hud-heading strong{font-size:23px;color:var(--wood)}
+#hud-panel button,#modal.village-map .map-view-tools button,#modal .school-directory button,#modal .map-mobile-places button,#modal .map-list-mode .map-place{
+ border:1px solid #f0d7ad;border-radius:16px;background:#fffdf4;color:var(--cider);box-shadow:0 2px #e6c79a;
+}
+#hud-panel #hud-close{font-size:15px;min-height:44px;background:#ffedc3;border:0;box-shadow:0 2px #e6c089;border-radius:20px}
+#hud-panel #village-journal{padding:9px 25px 9px 60px;min-height:63px;justify-content:center;margin:0 0 10px}
+#hud-panel #village-journal strong{font-size:19px}
+#hud-panel #village-journal span{font-size:13px;font-family:Pretendard,sans-serif}
+#hud-panel #village-journal::before{--stamp:43px;position:absolute;top:calc(50% - 22px);left:9px}
+#hud-panel :is(#play-guide,#doreumi-menu){
+ display:flex;align-items:center;gap:10px;padding:5px 13px;min-height:48px;
+ background:#c6ecd4;border:0;border-radius:18px;color:var(--mint-ink);box-shadow:0 3px #8ec6a3;
+ font-size:17px;margin:0 0 10px;text-align:left;line-height:1.25;
+}
+#hud-panel #doreumi-menu{background:#ffe1d6;box-shadow:0 3px #e9af9d;color:#733f30}
+#hud-panel .hud-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+#hud-panel .hud-links button{font-size:16px;gap:7px;justify-content:flex-start;padding:4px 5px 4px 10px;min-width:0}
+#hud-panel .hud-links .tool-label,#hud-panel #sky-open{font-size:16px}
+#hud-panel #settings svg{display:block;padding:4px;width:32px;height:32px;color:#669880}
+#hud-panel .hud-camera-tools{border-block:2px dashed var(--stitched)}
+#hud-panel .hud-camera-tools summary{color:#635036;font-size:17px}
+#hud-panel .hud-camera-tools button{font-size:16px}
+#hud-panel .hud-help,#hud-panel .camera-tilt-label,#hud-panel .score{color:#6f5940}
+#hud-panel .score{background:#fff0be;border-radius:20px}
+#hud-panel .hud-camera-tools input{accent-color:#439373}
+#hud-panel button:focus-visible,#modal.village-map button:focus-visible{outline:3px solid #197361;outline-offset:-3px}
+/* Two ways to browse the same places, with a consistent selected marker. */
+#modal.village-map{padding:18px 22px 20px;scrollbar-color:#dfc496 transparent;overscroll-behavior:contain}
+#modal .map-heading{gap:5px;align-items:center}
+#modal .map-heading #modal-title{font-size:29px;line-height:1.22;margin:3px 0}
+#modal .map-heading .map-eyebrow{color:#89613b}
+#modal .map-heading .modal-x{margin:0}
+#modal .map-location{margin:3px 0 13px;font-size:14px;color:#6e4c31}
+#modal .map-location strong{color:#316951}
+#modal .village-atlas{border-radius:23px 19px 23px 18px;box-shadow:0 3px 0 #e3c496;background:#c0e7e9}
+#modal .village-atlas.map-list-mode{height:auto;min-height:0;background:var(--check),#d9efcd;padding:0}
+#modal .map-list-mode .map-labels{grid-template-columns:repeat(3,minmax(0,1fr));padding:12px;gap:9px;overflow:visible;max-height:none}
+#modal .map-list-mode .map-north{display:none}
+#modal .map-list-mode .map-place,#modal .map-mobile-places button,#modal #village-directory .school-place{
+ display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:8px;
+ padding:6px 8px;min-height:48px;min-width:0;line-height:1.22;
+}
+#modal .map-list-mode .map-place-name,#modal .map-mobile-places button,#modal .map-sidebar .map-place-name{font-size:16px}
+#modal .map-list-mode .map-here{font-family:Pretendard,sans-serif;font-size:12px;color:#345e43;white-space:nowrap}
+#modal .map-ready.map-anchored:not(.map-list-mode) .map-place{border:1px solid #fffaf1;background:#fff9e5f5;color:var(--wood);border-radius:16px;box-shadow:0 2px #b79266}
+#modal .map-ready.map-anchored:not(.map-list-mode) .map-place-name{font-size:15px}
+#modal.village-map .map-illustration :is(.map-place,.map-mobile-places button)[aria-pressed=true],#modal .map-sidebar button[aria-pressed=true]{
+ background:#ffe18a;color:#67401d;border:2px solid #dc914b;box-shadow:0 2px #d49149;
+}
+#modal .map-view-tools{align-items:center;gap:7px;margin-top:10px}
+#modal .map-view-tools button{padding:6px 11px;min-height:44px}
+#modal .map-view-tools .map-list-toggle{font-family:var(--story-face);font-size:16px;line-height:1.2;background:#beebd3;color:#305e46;border:0;box-shadow:0 2px var(--mint-edge);text-decoration:none;padding-inline:15px}
+#modal .map-view-tools #map-help{font-size:14px;line-height:1.45;color:#71553b}
+#modal .map-sidebar{border-color:#e6cfa6;scrollbar-width:thin;scrollbar-color:#dfc193 transparent}
+#modal .school-directory h4{color:#844d2d;background:#ffefc5;padding:5px 11px;border-radius:14px;display:inline-block}
+#modal .school-directory button{font-size:15px;min-height:46px;line-height:1.28;padding:6px}
+#modal .map-destination{background:#fff2d7;border:2px solid #fffdf4;border-radius:21px;box-shadow:0 2px #e8c796;padding:14px}
+#modal .map-selection-label{color:var(--moss);font-weight:650}
+#modal #map-destination-caption{color:#6f4d31;line-height:1.5;font-size:14px}
+#modal.village-map #map-travel:disabled{background:#e7e3cf;box-shadow:0 2px #c6b794;color:#6e604e;opacity:1}
+#modal.village-map :is(.map-list-mode .map-place,.school-room-list button,.map-mobile-places button):hover{border-color:#cb904b}
+#modal.village-map .map-view-tools #map-list-toggle{background:#c2ebd0;color:#275742;border:1px solid #f8fff2;box-shadow:0 2px #8abb91}
+#modal.village-map .school-directory{margin:0 0 10px;padding:0 2px 8px;border:0}
+#modal .school-directory :is(h3,h4,p){margin:5px 0 7px}
+#modal .school-directory h4{font-size:15px;padding:2px 9px;margin:11px 0 6px}
+#modal .school-directory .map-place-name{font-size:15px;word-break:keep-all}
+#modal .map-destination{gap:10px}
+#modal .map-illustration .map-list-mode .map-place[aria-current=location]{border-color:#6ab391}
+#modal .map-illustration :is(.map-list-mode .map-place,.map-mobile-places button){word-break:keep-all;overflow-wrap:anywhere}
+#modal .map-illustration .map-list-mode .map-place-name{white-space:normal}
+#modal .map-mobile-places{gap:7px;margin-bottom:3px}
+@media(min-width:761px) and (min-height:560px){
+ #modal.village-map .map-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(244px,30%);align-items:start;gap:18px}
+ #modal.village-map :is(.map-illustration,.map-sidebar){min-width:0;display:flex;flex-direction:column;min-height:0}
+ #modal.village-map .map-sidebar{max-height:calc(100dvh - 196px);padding-left:13px}
+ #modal.village-map .school-directory:not([hidden]){overflow-y:auto;scrollbar-width:thin}
+ #modal.village-map .map-destination{flex:none}
+ #modal.village-map .map-illustration .map-mobile-places{grid-template-columns:repeat(4,minmax(0,1fr));--stamp:26px}
+ #modal .map-mobile-places button{font-size:15px;gap:4px;padding-inline:5px}
+ #modal .map-illustration .village-atlas:not(.map-list-mode){height:clamp(244px,calc(100dvh - 474px),386px)}
+ #modal .map-view-tools{flex-wrap:wrap}
+}
+@media(max-width:940px){
+ #modal .map-list-mode .map-labels{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #modal.village-map .map-illustration .map-mobile-places{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ #modal.village-map{padding:13px 12px 14px;scroll-padding:68px 0 140px}
+ #modal.village-map .map-layout{display:flex;flex-direction:column;gap:11px;align-items:stretch}
+ #modal.village-map .map-heading{position:sticky;top:-13px;background:var(--almond);z-index:8;border-bottom:2px dashed var(--stitched);padding:5px 0}
+ #modal .map-heading .map-eyebrow{display:none}
+ #modal.village-map .map-heading #modal-title{font-size:24px;line-height:1.2}
+ #modal .map-location{margin:8px 0}
+ #modal.village-map .map-sidebar{display:contents}
+ #modal.village-map .map-destination{flex-direction:row;align-items:center;margin:0 0 4px;padding:11px;gap:8px}
+ #modal .map-destination h3{margin:2px 0;font-size:18px}
+ #modal.village-map #map-travel{min-height:46px;flex:none;max-width:43%;font-size:15px;padding:8px}
+ #modal.village-map #map-destination-caption{margin:0;font-size:13px;line-height:1.4}
+ #modal.village-map .map-view-tools{display:flex;justify-content:space-between;flex-wrap:wrap;margin:5px 0 9px;gap:5px}
+ #modal .map-view-tools #map-help{font-size:13px;min-width:0;flex:1 1 130px}
+ #modal .map-view-tools #map-list-toggle{padding:6px 10px;font-size:15px}
+ #modal .map-list-mode .map-labels{padding:8px;gap:8px}
+ #modal .map-illustration :is(.map-list-mode .map-place,.map-mobile-places button){--stamp:30px;gap:5px;padding:5px 6px;min-width:0}
+ #modal .map-list-mode .map-here{font-size:11px}
+ #modal .map-list-mode .map-place-name,#modal .map-illustration .map-mobile-places button{font-size:15px}
+ #modal.village-map .school-room-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #modal.village-map .school-room-list button{word-break:keep-all;padding:5px}
+ #modal.village-map .map-destination-copy{min-width:0}
+}
+@media(max-width:760px) and (min-height:535px){
+ #modal.village-map .map-destination{position:sticky;bottom:-10px;z-index:5;box-shadow:0 -3px 10px #82501e1c,0 3px #dcb583}
+}
+@media(max-width:360px){
+ #stage #hud-panel{padding:12px}
+ #hud-panel .hud-links button{font-size:15px;padding-left:6px;gap:4px;--stamp:27px}
+ #hud-panel #village-journal span{font-size:12px}
+ #modal .map-list-mode .map-here{display:none}
+ #modal .map-illustration :is(.map-list-mode .map-place,.map-mobile-places button){--stamp:24px;gap:4px;padding-inline:4px}
+ #modal .map-list-mode .map-place-name,#modal .map-illustration .map-mobile-places button{font-size:14px}
+ #modal .map-sidebar .school-directory .map-place-name{font-size:14px}
+ #stage #activity-title{font-size:16px}
+}
+@media(max-height:534px){
+ #modal.village-map .map-heading{position:static}
+ #modal.village-map .map-destination{position:static}
+ #stage #activity-title{font-size:16px}
+}
+/* Everyday settings, motions, information and regular room sheets. Keep
+   the cutouts in full-screen 3D activities independent of the dialog paper. */
+#modal:is(.school-workshop,.library-books,.library-loan,.library-quest-dialog,.doreumi-motion-menu,.elevator-selector,.gathered-recipes,.art-workshop,.square-chooser,.noticeboard){
+ background:var(--paper);color:var(--wood);border-radius:27px 24px 28px 25px;
+ border-color:#fffdf1;box-shadow:var(--paper-shadow);scrollbar-color:#d5aa75 transparent;
+}
+#modal:is(.school-workshop,.library-books,.library-loan,.library-quest-dialog,.doreumi-motion-menu,.elevator-selector,.gathered-recipes,.art-workshop,.square-chooser,.noticeboard,.cooking-workshop,.robot-workshop,.balance-workshop,[class=""]) #modal-title{
+ color:var(--wood);line-height:1.25;
+}
+#modal:is(.school-workshop,.library-books,.library-loan,.library-quest-dialog,.elevator-selector,.gathered-recipes,.art-workshop,.square-chooser,.noticeboard,[class=""]) #modal-content>.modal-x,
+#modal:is(.doreumi-motion-menu,.music-workshop,.robot-workshop,.balance-workshop) #modal-content>.modal-x{
+ color:#73492d;background:#ffedc0;border:1px solid #fff9e9;border-radius:21px;box-shadow:0 2px #e4bf87;
+ min-height:44px;min-width:44px;white-space:nowrap;
+}
+#modal:is(.music-workshop,.robot-workshop,.balance-workshop,.doreumi-motion-menu) #modal-content>.modal-x{font:600 15px Pretendard,sans-serif;width:auto;padding-inline:10px}
+#modal:is([class=""],.school-workshop,.art-workshop,.library-books,.library-loan,.library-quest-dialog,.elevator-selector,.gathered-recipes,.square-chooser,.noticeboard,.doreumi-motion-menu,.robot-workshop,.balance-workshop,.cooking-workshop) .primary:not(:disabled){
+ background:var(--honey);color:var(--cider);border-radius:22px;box-shadow:0 3px var(--honey-edge);border-color:#fff1bf;
+}
+#modal:is([class=""],.school-workshop,.art-workshop,.library-books,.library-loan,.library-quest-dialog,.elevator-selector,.gathered-recipes,.square-chooser,.noticeboard,.doreumi-motion-menu) :is(.secondary,.workshop-return button):not(:disabled),
+#modal :is(.weather-controls button,.sky-actions button,.memory-trail button){
+ background:var(--mint);color:var(--mint-ink);border-color:#e1f7dc;border-radius:20px;box-shadow:0 2px var(--mint-edge);
+}
+#modal .danger{color:#8f3a2a;background:#ffdbce;border-radius:20px;box-shadow:0 2px #cf8b77}
+#modal :is(.weather-controls select,.settings-list select,#guide-search){border:2px solid #e9c88e;background:#fffdf6;border-radius:17px;color:#584332}
+#modal .settings-list{background:var(--shell);border:0;border-radius:20px;padding:5px 13px}
+#modal .settings-list label{border-color:#dfbe94}
+#modal .settings-list input{accent-color:#368467}
+#modal .weather-controls{color:var(--wood);font-size:16px}
+#modal .weather-controls #weather-connect[aria-pressed=true],#modal .sky-actions button[aria-pressed=true]{background:var(--honey);color:var(--cider);box-shadow:0 2px #d4a467}
+#modal .weather-controls :is(.weather-consent,.weather-details){border:0;background:#ffefca;padding:12px;border-radius:17px;color:#704928}
+#modal.sky-viewer{border-radius:24px;box-shadow:var(--paper-shadow)}
+#modal.sky-viewer #modal-title{font:400 26px/1.2 var(--story-face);letter-spacing:0}
+#modal.sky-viewer .sky-heading .modal-x{background:#fff1cf;color:#65462b;border-radius:50%;box-shadow:0 2px #d7ac73}
+#modal .motion-card{box-shadow:0 2px #dbb784;border:2px solid #fffdf1;border-radius:20px;background:#ffe6cb;color:var(--wood)}
+#modal .motion-card:nth-child(4n+2),#modal .motion-card:nth-child(4n+3){background:#e1efcd}
+#modal .motion-card strong{font-size:19px}
+#modal .motion-card>span:last-child{color:#68533d}
+#modal .guide-places button{border-top:2px dashed var(--stitched)}
+#modal .guide-places button:hover{background:#ffedc675}
+#modal .guide-moods button[aria-pressed=true]{color:#2d543b;background:#a6dfbb;box-shadow:0 2px #78b996}
+#modal .guide-starts{background:linear-gradient(125deg,#ffedca,#fff1ce);padding:14px}
+#modal .guide-starts button{position:relative;padding-left:51px;justify-content:center}
+#modal .guide-starts button::before{
+ content:"";position:absolute;left:0;top:calc(50% - 21px);width:42px;height:42px;
+ background:url(places.svg) var(--sx,0%) var(--sy,0%)/500% 400% no-repeat;
+}
+#modal .guide-starts button[data-guide-start=homeStudy]{--sx:25%}
+#modal .guide-starts button[data-guide-start=playground]{--sx:25%;--sy:33.33333%}
+#modal .daybook-count{color:var(--wood);background:#ffe0a3;border-radius:16px;padding:5px 11px}
+#modal :is(.daybook-pages,.daybook-empty,.memory-album){border-radius:20px;border-color:#edce96}
+#modal .memory-card{border-radius:19px}
+#modal .memory-trail button{border:1px solid #fffcde}
+#modal :is(.daybook-possibilities,.library-daybook){border-color:#e0c298}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ #hud-panel .hud-links button::before,#modal .map-list-mode .map-place::before{transition:transform .15s}
+ #hud-panel .hud-links button:hover::before,#modal .map-list-mode .map-place:hover::before{transform:rotate(-7deg) scale(1.08)}
+}
+@media(max-width:760px){
+ body:has(#stage[data-activity-active=true] #activity-note:not([hidden])) .topbar{visibility:hidden}
+ #stage[data-activity-active=true] .bottom-controls .action-area:has(#activity-guide[hidden]) #action{
+  max-width:100%;min-width:0;
+ }
+ #stage[data-activity-active=true] .bottom-controls .action-area:not(:has(#rest-sky-open:not([hidden]))):has(#activity-guide[hidden]){width:auto;max-width:100%}
+ #stage[data-activity-active=true] .bottom-controls #action-label{line-height:1.25}
+}
