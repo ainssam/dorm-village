@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#234d48"><meta name="description" content="도름이와 걷고, 만들고, 쉬어 가는 작은 세계. 학교와 마을, 구름섬에서 나만의 하루를 보내요.">
 <title>도름마을 · Dorm Village</title>
-<meta name="application-version" content="2026.12.12.2">
+<meta name="application-version" content="2026.12.12.3">
 <meta property="og:title" content="도름마을 · Dorm Village"><meta property="og:description" content="도름이와 걷고, 만들고, 쉬어 가는 작은 세계. 학교와 마을, 구름섬에서 나만의 하루를 보내요."><meta property="og:type" content="website">
 <meta property="og:url" content="https://dorm-village.vercel.app/">
 <meta property="og:site_name" content="도름마을">
@@ -56,6 +56,9 @@
 <link rel="stylesheet" href="amusement/bumper-play.css">
 <link rel="stylesheet" href="village/daily-discovery.css">
 <link rel="stylesheet" href="release.css">
+<link rel="stylesheet" href="village/journal.css">
+<link rel="stylesheet" href="village/friends.css">
+<link rel="stylesheet" href="village/storybook.css">
 </head>
 <body>
 <main class="game-shell">
@@ -71,6 +74,7 @@
 <div class="scene-tools"><button id="village-map" title="마을 지도 · M" aria-label="마을 지도 열기" aria-haspopup="dialog" aria-controls="modal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18-6 3V6l6-3 6 3 6-3v15l-6 3-6-3Zm0 0V3m6 18V6"/></svg><span class="map-tool-label">지도</span></button><button id="bgm-toggle" type="button" aria-pressed="false" aria-label="배경음 켜기">소리</button><button id="hud-menu" type="button" aria-expanded="false" aria-controls="hud-panel" title="놀이·가방·기록·설정">메뉴</button></div>
 <section id="hud-panel" class="hud-panel" aria-label="마을 놀이 도구" hidden>
 <div class="hud-heading"><strong>마을 놀이 도구</strong><button id="hud-close" type="button" aria-label="놀이 도구 닫기">닫기</button></div>
+<button type="button" id="village-journal" aria-haspopup="dialog"><strong>산책 수첩</strong><span>오늘의 산책 · 친구들 · 소품장</span></button>
 <button id="play-guide" type="button" class="play-guide" aria-haspopup="dialog">놀이 안내 · 장소 찾기</button>
 <button id="doreumi-menu" class="play-guide" type="button" aria-haspopup="dialog" disabled>도름이 동작 · 춤과 인사</button>
 <div class="hud-links"><button id="nature-guide" aria-label="도름이 자연도감 열기" aria-haspopup="dialog">자연도감</button><button id="materials-bag" aria-label="재료가방 열기" aria-haspopup="dialog">재료가방</button><button id="daybook" title="작은 하루 기록" aria-label="작은 하루 기록 열기" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h12a2 2 0 0 1 2 2v16H6a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2Z M7 3v18 M11 8h4 M11 12h4"/></svg><span class="tool-label">기록</span></button><button id="sky-open" aria-haspopup="dialog" aria-label="하늘 보기">하늘 보기</button><button id="weather-open" type="button" aria-haspopup="dialog" aria-controls="modal" aria-label="지역 날씨 열기">지역 날씨</button><button id="settings" aria-label="설정 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16 M4 17h16"/><circle cx="9" cy="7" r="3" fill="#fff9eb"/><circle cx="16" cy="17" r="3" fill="#fff9eb"/></svg><span class="tool-label">설정</span></button></div><details class="hud-camera-tools"><summary>화면 둘러보기 · 확대와 시점</summary><div class="hud-camera-modes"><button id="camera-reset" title="시점 되돌리기 · R" aria-label="시점 되돌리기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 8 M4 4v6h6"/><circle cx="12" cy="12" r="2.5"/></svg><span class="tool-label">전체 보기</span></button><button id="camera-home" type="button" title="방 전체에 맞추기 · R">방 맞춤</button></div>

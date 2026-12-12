@@ -19,6 +19,7 @@ import {buildBakeryView} from '../bakery/view.js';
 import {buildFishGrill} from '../fishing/grill.js';import {createFishPlatter} from '../fishing/platter.js';import {FISH_PLATTERS} from '../state/fishing.js';
 import {buildFishingSpots} from '../fishing/spots.js';
 import {createKeepsake} from '../gathering/keepsake-view.js';
+import {createVillageKeepsake} from '../village/keepsake-models.js';
 import {buildGathering} from './gathering-scene.js';
 import {OUTDOOR_SHORES} from './outdoor-layout.js';
 import {buildOutdoorTerrain} from './outdoor-terrain.js';
@@ -42,6 +43,13 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 import {initialGarden} from '../state/garden.js';
 import {SLOTS,ROOMS} from './rooms.js';
 function disposeTree(root,{materials=true}={}){const geometries=new Set(),mats=new Set(),textures=new Set();root.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material]){mats.add(m);if(m.map)textures.add(m.map);}});geometries.forEach(g=>g.dispose());if(materials){mats.forEach(m=>m.dispose());textures.forEach(t=>t.dispose());}root.removeFromParent();root.clear();}
+const HOME_FABRICS={
+ sage:{curtain:'#b5ccbd',fold:'#c5d9c9',binding:'#cfb7a1',rug:'#e8d6ba',blanket:'#9ebfb2',quilt:'#d7a28d'},
+ blossom:{curtain:'#e493ad',fold:'#ffc2c8',binding:'#bd718a',rug:'#f6c7c7',blanket:'#d889a4',quilt:'#eab58c'},
+ sea:{curtain:'#729bc8',fold:'#97d1d8',binding:'#4f829b',rug:'#a6d7e1',blanket:'#6099bc',quilt:'#6ac2b6'},
+ apricot:{curtain:'#ef9d63',fold:'#ffcb87',binding:'#c27749',rug:'#f5be80',blanket:'#e6975c',quilt:'#ba7455'},
+ night:{curtain:'#8a7bbc',fold:'#bdacdc',binding:'#615786',rug:'#baafdf',blanket:'#8074ae',quilt:'#b987b2'}
+};
 export function buildRoom(def,progress,{shell=true,portals=true}={}){
  if(def.id==='villageAirport'||def.id==='amusementAirport')return buildAirportView(def);
  if(def.id==='villageHarbor')return buildVillageHarbor(def);
@@ -258,6 +266,22 @@ export function buildRoom(def,progress,{shell=true,portals=true}={}){
   landmark('library',root.getObjectByName('library.reading-table'));
   root.userData.environment={kind:'library',zones:['entrance-loans','bookshelf-walk','window-reading'],fixtures:['bookshelves','reading-table','reading-chair','loan-desk']};
  }
+ // Materials from the general room cache are shared by unrelated furniture.
+ // Clone only the fabric swatches once, then tint those same materials on preview.
+ const fabrics=new Map();
+ function fabric(mesh,part){
+  if(!fabrics.has(part))fabrics.set(part,mesh.material.clone());
+  mesh.material=fabrics.get(part);
+  return mesh;
+ }
+ function updateHomePalette(paletteId){
+  if(def.id!=='home')return;
+  const selected=Object.hasOwn(HOME_FABRICS,paletteId)?paletteId:'sage';
+  if(root.userData.homePalette===selected)return;
+  const colors=HOME_FABRICS[selected];
+  for(const [part,material] of fabrics)material.color.set(colors[part]);
+  root.userData.homePalette=selected;
+ }
  function home(){
   if(shell){box(8.05,.33,7.05,'#cfad8a',0,-.18,0,.14);
   for(let i=0;i<10;i++)box(.795,.05,6.91,i%2?'#f1dfc5':'#ead5b6',-3.58+i*.795,.005,0,.01);
@@ -265,8 +289,9 @@ export function buildRoom(def,progress,{shell=true,portals=true}={}){
   box(8.05,.15,.25,'#fff5e4',0,2.88,-3.52,.04);sideBox(.25,.15,7.05,'#fff5e4',-4,2.88,0,.04);
   box(8,.3,.04,'#cfb7a0',0,.23,-3.41,.01);
   }
-  const rug=cylinder(1.5,1.5,.027,'#cfb7a1',.55,.063,.25);rug.scale.z=.76;const inner=cylinder(1.36,1.36,.03,'#e8d6ba',.55,.083,.25);inner.scale.z=.76;
-  box(1.32,.34,2.04,'#c49776',-2.9,.23,.3,.08);box(1.25,.23,1.92,'#fff3de',-2.9,.49,.3,.12);box(1.26,.16,1.3,'#9ebfb2',-2.9,.63,.6,.08);box(1,.19,.46,'#fff7e8',-2.9,.67,-.35,.1);box(1.38,.9,.14,'#d2ad8a',-2.9,.57,-.77,.08);
+  const rug=fabric(cylinder(1.5,1.5,.027,'#cfb7a1',.55,.063,.25),'binding');rug.scale.z=.76;
+  const inner=fabric(cylinder(1.36,1.36,.03,'#e8d6ba',.55,.083,.25),'rug');inner.scale.z=.76;
+  box(1.32,.34,2.04,'#c49776',-2.9,.23,.3,.08);box(1.25,.23,1.92,'#fff3de',-2.9,.49,.3,.12);fabric(box(1.26,.16,1.3,'#9ebfb2',-2.9,.63,.6,.08),'blanket');box(1,.19,.46,'#fff7e8',-2.9,.67,-.35,.1);box(1.38,.9,.14,'#d2ad8a',-2.9,.57,-.77,.08);
   // User-approved display-cabinet ornament: white round cushion body, sky-blue wavy shell, stitched smile.
   const cabinet=feature(box(.86,1.02,1,'#c69e77',3.2,.53,.1,.055),'home.display-cabinet','cabinet');box(.96,.09,1.08,'#e8cda8',3.2,1.08,.1,.045);box(.72,.62,.035,'#dbc09b',3.2,.58,.62,.04);sphere(.043,'#8c7255',3.2,.64,.651);
   const plush=new THREE.Group();plush.name='home.cabinet-plush';plush.position.set(3.2,1.15,.1);plush.scale.setScalar(.33);root.add(plush);
@@ -276,13 +301,21 @@ export function buildRoom(def,progress,{shell=true,portals=true}={}){
   for(const x of [-.065,.165])sphere(.032,'#76533c',x,.43,.531,1,1.25,.28,plush);
   const smilePts=[];for(let i=0;i<=12;i++){const a=Math.PI+i*Math.PI/12;smilePts.push(new THREE.Vector3(.05+Math.cos(a)*.075,.375+Math.sin(a)*.04,.541));}plush.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(smilePts),new THREE.LineBasicMaterial({color:'#76533c'})));
   for(const x of [-2.35,2.35]){box(1.3,.95,.6,'#c69e77',x,.49,-2.55,.05);box(1.38,.09,.69,'#e3c5a0',x,1,-2.55,.04);box(1.13,.5,.035,'#aa815b',x,.62,-2.235,.01);box(1.15,.075,.54,'#dab38b',x,.41,-2.23,.02);}
+  // The two low chests fill the previous gaps without extending into the aisle.
+  for(const id of ['home.stand-left','home.stand-right']){
+   const {x,y,z}=SLOTS[id];
+   box(.8,y-.12,.63,'#bc936c',x,y/2,z,.05);
+   box(.86,.09,.70,'#e6c8a4',x,y-.045,z,.04);
+   box(.69,.29,.035,x<0?'#99bca7':'#e3a085',x,.31,z+.324,.018);
+   sphere(.045,'#ffda86',x,.32,z+.37);
+  }
   box(1.4,.12,.8,'#d3a782',0,.7,-2.5,.08);for(const x of [-.54,.54])for(const z of [-2.76,-2.24])box(.095,.65,.095,'#b38c6c',x,.34,z,.02);
   box(1.75,1.12,.12,'#fff2dc',.05,1.98,-3.34,.1);box(1.51,.9,.025,'#a7cbd0',.05,1.98,-3.264,.08);box(.055,.95,.04,'#fff4df',.05,1.98,-3.24,.01);box(1.54,.055,.04,'#fff4df',.05,1.98,-3.24,.01);
   label('나의 작은 쉼표',2.48,2.96,-3.38,1.85,'#8c6e5c','#ead5c6');
   const curtains=new THREE.Group();curtains.name='home.window-curtains';root.add(curtains);
   const rod=cylinder(.035,.035,2.60,'#a58360',.05,2.80,-3.11,curtains);rod.rotation.z=Math.PI/2;
   for(const x of [-1.29,1.39])sphere(.075,'#c69d72',x,2.80,-3.11,1,1,1,curtains);
-  for(const side of [-1,1])for(let i=0;i<4;i++){const x=.05+side*(.92+i*.10);box(.14,1.36,.085,i%2?'#b5ccbd':'#c5d9c9',x,2.04,-3.155-(i%2)*.024,.06,curtains);sphere(.072,'#dce5cf',x,2.76,-3.14,1,.62,.55,curtains);}
+  for(const side of [-1,1])for(let i=0;i<4;i++){const x=.05+side*(.92+i*.10);fabric(box(.14,1.36,.085,i%2?'#b5ccbd':'#c5d9c9',x,2.04,-3.155-(i%2)*.024,.06,curtains),i%2?'curtain':'fold');sphere(.072,'#dce5cf',x,2.76,-3.14,1,.62,.55,curtains);}
   const bedside=feature(new THREE.Group(),'home.bedside-lamp','bedside-table');root.add(bedside);
   box(.68,.55,.64,'#c3a07e',-3.30,.29,-1.55,.045,bedside);box(.78,.08,.73,'#e1c59c',-3.30,.60,-1.55,.045,bedside);box(.51,.26,.025,'#dcc19d',-3.30,.36,-1.215,.02,bedside);sphere(.04,'#9c7b59',-3.30,.37,-1.186,1,1,.5,bedside);
   cylinder(.18,.21,.055,'#ad8b62',-3.3,.674,-1.55,bedside);cylinder(.025,.025,.35,'#ad8b62',-3.3,.85,-1.55,bedside);cylinder(.22,.32,.33,'#f1d7a3',-3.3,1.16,-1.55,bedside);
@@ -300,6 +333,8 @@ export function buildRoom(def,progress,{shell=true,portals=true}={}){
   for(const slot of decorationRoot.children)for(const child of [...slot.children])if(child.name.startsWith('keepsake.'))disposeTree(child);
   disposeTree(decorationRoot,{materials:false});root.add(decorationRoot);
   for(const [id,item]of Object.entries(placements)){const p=SLOTS[id];if(!p)continue;const g=new THREE.Group();g.name=id;decorationRoot.add(g);
+   const keepsake=createVillageKeepsake(item);
+   if(keepsake){keepsake.position.set(p.x,p.y,p.z);g.add(keepsake);continue;}
    if(Object.hasOwn(FISH_PLATTERS,item)){const made=createFishPlatter(FISH_PLATTERS[item].fishId);made.position.set(p.x,p.y,p.z);g.add(made);}
    if(['apple-juice','apple-jam','shell-frame','leaf-frame'].includes(item)){const made=createKeepsake(item);made.position.set(p.x,p.y,p.z);g.add(made);}
    if(item==='plant')tinyPlant(p.x,p.y,p.z,g);
@@ -326,7 +361,12 @@ export function buildRoom(def,progress,{shell=true,portals=true}={}){
   for(const s of def.collectibles){const group=new THREE.Group();group.position.set(s.at.x,.88,s.at.z);root.add(group);const mesh=starMesh(.34,group);const floorRing=ring(s.at.x,s.at.z,'#ebc677',.42);stars.push({id:s.id,group,mesh,ring:floorRing});}
   for(const p of portals?def.portals.filter(p=>p.mode!=='walk'):[])ring(p.at.x,p.at.z,'#f8f1bc',.68);
   for(const a of def.interactables.filter(a=>a.seating))for(const [i,p]of (a.approaches??[a.at]).entries()){const marker=ring(p.x,p.z,'#c7dfb1',.23);marker.name=a.id+'.approach.'+i;marker.userData.seatApproach=true;}
-  if(def.id==='home')updateDecorations(progress.placements);
+  if(def.id==='home'){
+   const quilt=root.getObjectByName('home.quilt')?.children[0];
+   if(quilt)fabric(quilt,'quilt');
+   updateHomePalette(progress.homePalette??'sage');
+   updateDecorations(progress.placements);
+  }
  }catch(error){gatheringView?.dispose();disposeTree(root);Object.values(materials).forEach(m=>m.dispose());throw error;}
  let disposed=false;
  function updateFlowers(a=null,t=0){const picked=garden.harvestedBedIds??[];for(const f of flowerBlooms){const n=picked.includes(f.userData.bedId)?.28:garden.phase==='ready'?1.15:garden.phase==='growing'?.62+garden.moments.length*.23:a?.kind==='water'?.3+.32*t:.3;f.scale.setScalar(n);}for(const m of gardenMarkers)m.visible=garden.phase==='ready'&&!picked.includes(m.userData.bedId);}
@@ -336,5 +376,5 @@ export function buildRoom(def,progress,{shell=true,portals=true}={}){
  function activate(id,{reduced=false}={}){if(id!=='playground.swing'||!swingRig)return false;swingElapsed=0;swingActive=!reduced;swingRig.rotation.x=0;return true;}
  function animate(dt){schoolView?.animate(dt);if(!swingActive||!swingRig||!Number.isFinite(dt)||dt<=0)return;swingElapsed=Math.min(5.5,swingElapsed+dt);swingRig.rotation.x=Math.sin(swingElapsed*5)*.24*(1-swingElapsed/5.5);if(swingElapsed>=5.5){swingActive=false;swingRig.rotation.x=0;}}
  updateGarden(garden);
- return {...(mainHarbor?{dock:mainHarbor.dock,endpointContext:id=>id==='villageHarbor'?mainHarbor.context:id==='villageAirport'?mainAirport.context:null,prepareEndpoint:id=>{if(id==='villageHarbor')mainHarbor.prepare();if(id==='villageAirport')mainAirport.prepare();},updateVisibility(camera,position){forestTheater?.updateVisibility(camera,position);const airNear=airfieldSelected(position);mainHarbor.update(position,{selected:!airNear});mainAirport.update(camera,position,{selected:airNear});harborStaff.reconcile(position,{selected:!airNear});airportStaff.reconcile(position,{selected:airNear});},updatePresentation(dt,position,options){const airNear=airfieldSelected(position);harborStaff.update(dt,position,{...options,selected:!airNear});airportStaff.update(dt,position,{...options,selected:airNear});},collisionWorld(){const base=this.residents?.collisionWorld?.()??def;return{...base,circles:[...(base.circles??[]),...harborStaff.circles(),...airportStaff.circles()]};},interactionWorld(){return{...this.collisionWorld(),interactables:[...def.interactables,...(this.residents?.interactions?.()??[]),...harborStaff.interactions(),...airportStaff.interactions()]};},harborStaff,airportStaff,forestSnapshot:()=>forestTheater?.snapshot(),facilitySnapshot:()=>({region:transportRegion}),airportSnapshot:mainAirport.snapshot,harborSnapshot:mainHarbor.snapshot}:{}),produceView,updateProduce(p){produceView?.update(p);},updateGathering(p){gatheringView?.update(p);},setRockingAngle(angle){schoolView?.officeView?.setRockingAngle(angle);},schoolView,homeView,villageView,photoWall,setPhotoStore(store){if(def.id!=='home')return;photoWall?.dispose();photoWall=createPhotoWall(root,{getImage:id=>store.get(id)});this.photoWall=photoWall;},setSeesawAngle(angle){if(seesawRig)seesawRig.rotation.z=angle;},updateGarden,updateDiscoveries,setActivityProgress,setSwingAngle(angle){swingActive=false;if(swingRig)swingRig.rotation.x=angle;},roomId:def.id,root,occluders,stars,decorationRoot,updateDecorations,activate,animate,dispose(){if(disposed)return;disposed=true;airportStaff?.dispose();mainAirport?.dispose();harborStaff?.dispose();mainHarbor?.dispose();gatheringView?.dispose();produceView?.dispose();schoolView?.dispose?.();homeView?.dispose?.();photoWall?.dispose();const attached=new Set();root.traverse(o=>{for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[])attached.add(m);});disposeTree(root);Object.values(materials).filter(m=>!attached.has(m)).forEach(m=>m.dispose());}};
+ return {...(mainHarbor?{dock:mainHarbor.dock,endpointContext:id=>id==='villageHarbor'?mainHarbor.context:id==='villageAirport'?mainAirport.context:null,prepareEndpoint:id=>{if(id==='villageHarbor')mainHarbor.prepare();if(id==='villageAirport')mainAirport.prepare();},updateVisibility(camera,position){forestTheater?.updateVisibility(camera,position);const airNear=airfieldSelected(position);mainHarbor.update(position,{selected:!airNear});mainAirport.update(camera,position,{selected:airNear});harborStaff.reconcile(position,{selected:!airNear});airportStaff.reconcile(position,{selected:airNear});},updatePresentation(dt,position,options){const airNear=airfieldSelected(position);harborStaff.update(dt,position,{...options,selected:!airNear});airportStaff.update(dt,position,{...options,selected:airNear});},collisionWorld(){const base=this.residents?.collisionWorld?.()??def;return{...base,circles:[...(base.circles??[]),...harborStaff.circles(),...airportStaff.circles()]};},interactionWorld(){return{...this.collisionWorld(),interactables:[...def.interactables,...(this.residents?.interactions?.()??[]),...harborStaff.interactions(),...airportStaff.interactions()]};},harborStaff,airportStaff,forestSnapshot:()=>forestTheater?.snapshot(),facilitySnapshot:()=>({region:transportRegion}),airportSnapshot:mainAirport.snapshot,harborSnapshot:mainHarbor.snapshot}:{}),produceView,updateProduce(p){produceView?.update(p);},updateGathering(p){gatheringView?.update(p);},setRockingAngle(angle){schoolView?.officeView?.setRockingAngle(angle);},schoolView,homeView,villageView,photoWall,setPhotoStore(store){if(def.id!=='home')return;photoWall?.dispose();photoWall=createPhotoWall(root,{getImage:id=>store.get(id)});this.photoWall=photoWall;},setSeesawAngle(angle){if(seesawRig)seesawRig.rotation.z=angle;},updateGarden,updateDiscoveries,setActivityProgress,setSwingAngle(angle){swingActive=false;if(swingRig)swingRig.rotation.x=angle;},roomId:def.id,root,occluders,stars,decorationRoot,updateDecorations,updateHomePalette,activate,animate,dispose(){if(disposed)return;disposed=true;airportStaff?.dispose();mainAirport?.dispose();harborStaff?.dispose();mainHarbor?.dispose();gatheringView?.dispose();produceView?.dispose();schoolView?.dispose?.();homeView?.dispose?.();photoWall?.dispose();const attached=new Set();root.traverse(o=>{for(const m of o.material?(Array.isArray(o.material)?o.material:[o.material]):[])attached.add(m);});disposeTree(root);Object.values(materials).filter(m=>!attached.has(m)).forEach(m=>m.dispose());}};
 }

@@ -1,0 +1,91 @@
+/* The notebook leaves the play controls clear until it is opened. */
+#village-journal,.journal-from-daybook{
+ width:100%;margin:0 0 6px;border:1px solid #afcbbb;border-radius:13px;background:#deeedf;color:#194d43;
+ padding:11px 14px;min-height:46px;text-align:left;line-height:1.45;
+}
+#village-journal{display:flex;flex-direction:column;align-items:flex-start;position:relative}
+#village-journal span{font-size:14px;font-weight:500}
+#village-journal::after{content:'→';position:absolute;right:12px;top:17px;font-size:20px}
+#modal.village-journal,#modal.studio{width:540px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 28px);padding:22px;scrollbar-width:thin;overscroll-behavior:contain;word-break:keep-all;overflow-wrap:anywhere}
+#modal:is(.village-journal,.studio) #modal-title{margin:4px 38px 15px 0;font-size:24px;line-height:1.4}
+#modal:is(.village-journal,.studio) button{min-height:44px;cursor:pointer;line-height:1.45;min-width:0;font-weight:600;word-break:keep-all;overflow-wrap:anywhere}
+#modal:is(.village-journal,.studio) button:disabled{cursor:default;opacity:.55}
+#modal:is(.village-journal,.studio) h3{font-size:18px;line-height:1.4;margin:14px 0 8px}
+#modal:is(.village-journal,.studio) small{font-size:14px;display:block;color:#47615e;font-weight:500;line-height:1.55}
+#modal:is(.village-journal,.studio) .modal-x{position:sticky;float:right;top:0;right:0;margin:-4px -4px 0 0;background:#fff9ebed;z-index:4;width:44px;height:44px}
+#modal:is(.village-journal,.studio) .primary{color:white;background:#236555;border:1px solid #236555}
+.journal-tabs,.journal-shelf>div,.journal-stops,.journal-pair,.journal-roster,.studio-stock,#palettes,.studio-shelf{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.journal-tabs{grid-template-columns:1.24fr 1fr 1fr;clear:both;border-radius:14px;background:#ede9dc;padding:4px;gap:2px;margin-bottom:16px}
+.journal-tabs button{font-size:15px;border:0;box-shadow:none;background:none;border-radius:11px;padding:4px;color:#445b58}
+.journal-tabs [aria-pressed=true]{background:#286253;color:#fff;box-shadow:0 2px 4px #3742391e}
+#journal-page:focus{outline:none}
+#journal-page .journal-scene{display:grid;grid-template-columns:minmax(0,1fr) 33%;gap:10px;align-items:center;padding:18px;border-radius:18px;color:#254c46;background:var(--air,#ebedd7);border:1px solid #50645413}
+.j-spring{--air:#f9e5e2}.j-summer{--air:#dcefe8}.j-autumn{--air:#f9e7ce}.j-winter{--air:#e2ecf6}.j-gifts{--air:#f6ecd2}
+#modal .journal-scene h3{font-size:21px;letter-spacing:-.035em;margin:4px 0 6px}
+#modal .journal-scene p,#modal .journal-text,#modal .journal-warning{font-size:15px;line-height:1.65;margin:0;color:#324e4a}
+#modal .journal-text{margin:14px 1px 10px}
+#modal .journal-warning{background:#fff1ca;border-radius:12px;padding:8px 12px;margin:0 0 12px}
+.journal-scene button{border:0;border-radius:14px;padding:6px 3px;background:#ffffff70;box-shadow:none;font-size:14px;color:#24413e}
+.journal-scene svg{display:block;width:100%;max-width:105px;height:auto;margin:0 auto 4px;filter:drop-shadow(0 3px 2px #51462318)}
+.journal-stops button,.journal-pair button,.studio-switch button{border:1px solid #bdcfc1;border-radius:12px;background:#fffcf6;color:#205c4f;padding:11px 12px;box-shadow:0 2px #a3b59d40;font-size:15px}
+.journal-stops button{text-align:left}
+.journal-stops strong{display:block;margin-top:5px}
+#modal .journal-clue{margin-top:10px}
+.journal-subhead{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:12px 0 4px}
+#modal .journal-subhead h3{margin:0}
+.journal-subhead button,.journal-back{border:0;background:transparent;color:#216250;box-shadow:none;font-size:14px;padding:6px 0}
+.journal-roster{grid-template-columns:1fr}
+.friend-visit{display:grid;align-items:center;grid-template-columns:60px 1fr auto;gap:12px;width:100%;color:var(--ink);background:#fffdf7;border:1px solid #d4dcca;padding:10px 13px;text-align:left;border-radius:15px;font-size:16px;box-shadow:none}
+.friend-visit + .friend-visit{margin-top:6px}
+.journal-roster .friend-visit + .friend-visit{margin:0}
+.journal-avatar,.journal-avatar img{display:block;border-radius:50%;width:100%;height:auto}
+.journal-avatar{background:#e0ecdb;overflow:hidden}
+.friend-visit:nth-child(3n) .journal-avatar{background:#e3ecf5}
+.friend-visit:nth-child(3n+2) .journal-avatar{background:#f7e8d6}
+.journal-next{color:#20614e;font-size:14px;max-width:8.5em;text-align:right}
+.journal-affinity{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:#855337;font-size:13px;line-height:1.5}
+.journal-affinity i{display:inline-block;border-radius:99px;background:#e1e0d2;width:8px;height:8px;margin-right:3px}
+.journal-affinity .known{background:#e68d69}
+.journal-shelf>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+#modal .journal-shelf h3{display:flex;gap:9px;align-items:center}
+.journal-shelf button{display:flex;align-items:center;flex-direction:column;gap:3px;padding:11px 4px;background:#fffdf7;border:1px solid #d7dabf;border-radius:13px;box-shadow:0 2px #decfb780;color:#275046;font-size:14px}
+.journal-shelf .unseen{background:#f3f0e7;color:#575e57;border:1px dashed #bfc0b4;box-shadow:none}
+.journal-shelf .unseen svg{opacity:.55;filter:saturate(.35)}
+.journal-shelf svg{height:64px;width:100%}
+.journal-shelf small{margin-top:auto}
+.journal-pair{margin-top:12px}
+#modal .studio-shelf,#modal #palettes{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;clear:both}
+.studio-shelf{padding-bottom:7px;border-bottom:5px solid #c3a37f;margin-bottom:13px}
+.studio-shelf button,.studio-stock button,#palettes button{font-size:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#fffdf7;border:1px solid #d4dcca;border-radius:11px;box-shadow:none;color:#334d43;gap:5px;padding:6px 4px}
+.studio-shelf button>span{display:grid;place-items:center;min-height:47px;width:100%;font-size:13px}
+.studio-shelf svg,.studio-stock svg{height:43px;max-width:100%}
+#modal .studio-shelf small{font-size:13px}
+.studio-stock{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:clamp(104px,24dvh,220px);overflow:auto;overscroll-behavior:contain;padding:3px;scrollbar-width:thin}
+#palettes i{display:block;width:30px;height:18px;border-radius:6px;background:var(--paint);box-shadow:inset 0 0 0 1px #28333023}
+#palettes button{font-size:13px;padding:6px 0}
+#modal .studio-colors small{margin-top:8px}
+#modal.studio [aria-pressed=true]{background:#e2f0e5;border-color:#417c6b;box-shadow:0 0 0 1px #417c6b}
+#modal.studio .studio-actions{margin:8px 0;padding:8px 0 2px}
+#modal.studio .studio-actions p{font-size:15px;margin:0;line-height:1.6;color:#1c5749}
+.studio-switch{padding-top:4px;border-top:1px solid #dcd9c6}
+#modal .studio-switch p{margin:8px 0;font-size:15px;line-height:1.6}
+#modal.studio .craft-recipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+@media(hover:hover){
+ #modal:is(.village-journal,.studio) button:not(:disabled):hover{border-color:#548372;filter:brightness(.96)}
+}
+@media(max-width:480px),(max-height:540px){
+ #modal.village-journal,#modal.studio{padding:14px;max-height:calc(100dvh - 18px)}
+ #journal-page .journal-scene{padding:13px;gap:7px}
+ #modal .journal-scene h3{font-size:19px}
+ .friend-visit{grid-template-columns:48px 1fr auto;gap:8px;padding:10px}
+ .journal-next{max-width:5.9em;font-size:13px}
+ .journal-stops button,.journal-pair button{padding:9px}
+ .studio-shelf button,.studio-stock button{font-size:13px}
+}
+@media(max-width:355px){
+ #modal.village-journal,#modal.studio{padding:11px}
+ .journal-tabs button{font-size:14px}.journal-stops button{padding:7px}
+ .friend-visit{grid-template-columns:40px 1fr auto;gap:6px;padding:8px}
+ .journal-shelf button{font-size:13px}.journal-shelf>div{gap:5px}
+ #modal .journal-shelf small{font-size:12px}
+}

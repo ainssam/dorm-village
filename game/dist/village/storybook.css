@@ -1,0 +1,232 @@
+/* The display face is reserved for names and short headings. */
+@font-face{font-family:Jua;src:url("../fonts/Jua-Regular.woff2") format("woff2");font-display:swap;font-weight:400}
+:root{
+ --story-face:Jua,Pretendard,"Apple SD Gothic Neo",sans-serif;
+ --wood:#68442f;--moss:#296851;--almond:#fff9e8;--stitched:#e9cda3;
+ --paper:radial-gradient(ellipse at center,#c48c4a12 1.1px,transparent 1.5px) 0 0/13px 13px,#fff9e8;
+ --check:linear-gradient(90deg,#fff6 50%,transparent 50%) 0 0/20px 20px,linear-gradient(#fff6 50%,transparent 50%) 0 0/20px 20px;
+}
+#modal:not(.sky-viewer) #modal-title,
+#modal:is(.village-welcome,.village-journal,.village-guide,.daybook,.studio,.friend-dialogue,.village-map) h3,
+#modal .welcome-routes strong,#modal .friend-visit strong,#modal .journal-scene strong,
+#modal .journal-stops strong,#modal .journal-tabs button,#modal .guide-starts strong,
+#modal .guide-places strong,.hud-panel .hud-heading strong,#village-journal strong{
+ font-family:var(--story-face);font-weight:400;letter-spacing:0;font-synthesis:none;
+}
+#modal:is(.village-welcome,.village-journal,.village-guide,.daybook,.studio,.friend-dialogue,.village-map,.nature-guide,.materials-bag,.weather-settings,.resident-conversation),
+#modal:not([class]),#modal[class=""]{
+ background:var(--paper);color:#584435;--ink:#584435;--muted:#77614c;
+ border-radius:34px 31px 38px 31px / 31px 38px 30px 36px;border:4px solid #fffdf2;
+ box-shadow:0 0 0 2px #cb9f6859,0 5px 0 #dfba84,0 15px 38px #58381242;
+ scrollbar-width:thin;scrollbar-color:#dfc296 transparent;
+ font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;
+}
+#modal:is(.village-welcome,.village-journal,.village-guide,.daybook,.studio,.friend-dialogue,.village-map) #modal-title{color:var(--wood)}
+#modal::backdrop{background:#30393152;backdrop-filter:blur(4px) saturate(1.16)}
+#modal:is(.village-welcome,.village-journal,.village-guide,.daybook,.studio,.friend-dialogue,.village-map,.nature-guide,.materials-bag,.weather-settings,.resident-conversation) .modal-x{
+ color:#805334;line-height:1;font-family:Pretendard,sans-serif;font-size:26px;font-weight:700;
+ width:44px;height:44px;min-width:44px;min-height:44px;
+ background:radial-gradient(circle,#fffcf0 48%,#edd199 50% 54%,transparent 56%);
+ border:0;box-shadow:none;filter:drop-shadow(0 2px 0 #bd925c4a);border-radius:50%;padding:0;z-index:5;
+}
+#modal:is(.village-welcome,.village-journal,.village-guide,.daybook,.studio,.friend-dialogue,.village-map) button.primary,
+#modal:is(.village-welcome,.daybook) button.secondary{
+ background:#ffda6a;color:#633d24;border:2px solid #fff7ce;box-shadow:0 3px 0 #e0a13e,0 4px 6px #b2763629;
+ border-radius:26px;font-weight:750;
+}
+#modal:is(.village-welcome,.daybook) button.secondary{background:#cbebcc;color:#32583f;border-color:#eef9d9;box-shadow:0 3px 0 #92be92}
+#modal:is(.village-welcome,.village-journal,.village-guide,.daybook,.studio,.friend-dialogue,.village-map) button:focus-visible{outline:3px solid #087668;outline-offset:-3px}
+#modal:is(.village-welcome,.village-journal,.village-guide,.daybook,.studio,.friend-dialogue,.village-map) button:not(:disabled):active{transform:translateY(2px)}
+/* A cut-paper view of the village sits above the four destinations. */
+#modal.village-welcome{width:min(596px,calc(100vw - 26px));--pad:24px;padding:var(--pad);max-height:calc(100dvh - 28px);background:var(--almond);word-break:keep-all}
+#modal.village-welcome .modal-x{position:absolute;top:5px;right:6px;float:none;margin:0}
+.village-meadow{
+ margin:calc(-1 * var(--pad)) calc(-1 * var(--pad)) 12px;
+ padding:25px 0 0 var(--pad);min-height:128px;
+ background:url(meadow.svg) bottom right/100% auto no-repeat,linear-gradient(#a9e3e6,#e9f8dd 95%);
+}
+#modal.village-welcome .welcome-doreumi{width:74px;height:74px;border-radius:50%;margin:-3px 13px 0 0;border:4px solid #fffef5;box-shadow:0 4px #71947247;transform:rotate(-6deg)}
+#modal .village-meadow .map-eyebrow{display:block;font:800 11px/1.2 Pretendard,sans-serif;letter-spacing:.14em;color:#457565;margin:2px 0 4px}
+#modal.village-welcome #modal-title{margin:0;line-height:1.2;font-size:40px;color:#704023;text-shadow:0 3px #fffef5,2px 0 #fffef5,-2px 0 #fffef5,0 -2px #fffef5}
+#modal.village-welcome .welcome-lead{margin:0;color:var(--wood);font-weight:700;line-height:1.5;font-size:18px}
+#modal.village-welcome .caption{margin:3px 0 0;color:#74624d;line-height:1.55}
+#modal .welcome-actions{display:flex;gap:10px;justify-content:flex-start;margin:13px 0 17px}
+#modal .welcome-actions button{flex:1;padding:9px;min-height:46px}
+#modal .welcome-routes{grid-template-columns:1fr 1fr;border:0;margin:0;gap:12px}
+#modal .welcome-routes button{
+ display:grid;grid-template-columns:49px 1fr;align-content:center;gap:2px 9px;padding:12px 10px;
+ border:none;border-radius:23px 17px 23px 19px;min-height:94px;color:#5e402d;
+ background:#ffebbe;box-shadow:0 3px #eec78e;
+}
+#modal .welcome-routes button:nth-child(2){background:#e2f0c4;box-shadow:0 3px #b9d18f}
+#modal .welcome-routes button:nth-child(3){background:#d9eff4;box-shadow:0 3px #accecf}
+#modal .welcome-routes button:nth-child(4){background:#ffe1d9;box-shadow:0 3px #edb6a5}
+#modal .welcome-routes svg{grid-row:span 2;width:100%;height:auto;align-self:center;filter:drop-shadow(0 3px 0 #fff9e8)}
+#modal .welcome-routes strong{font-size:19px;line-height:1.3;margin:0}
+#modal .welcome-routes span{font-size:13px;line-height:1.45;color:#665444}
+#modal .welcome-controls{border-top:2px dashed var(--stitched);padding-top:9px;margin:20px 0 9px}
+#modal .welcome-controls p{font-size:14px;line-height:1.55;margin:3px 0}
+#modal .welcome-controls strong{display:inline-block;margin:0 6px 0 0;color:#417858}
+#modal .welcome-controls+.caption{font-size:13px}
+@media(max-width:550px){
+ #modal.village-welcome{--pad:16px}
+ .village-meadow{padding-top:22px;min-height:112px;background-size:410px auto,auto}
+ #modal.village-welcome .welcome-doreumi{width:57px;height:57px;margin-right:10px;border-width:3px}
+ #modal.village-welcome #modal-title{font-size:32px}
+ #modal .village-meadow .map-eyebrow{font-size:10px}
+ #modal.village-welcome .welcome-lead{font-size:16px}
+ #modal .welcome-routes{grid-template-columns:1fr;gap:9px}
+ #modal .welcome-routes button{padding:7px 12px;min-height:62px;grid-template-columns:46px 1fr;gap:0 12px}
+ #modal .welcome-routes strong{font-size:18px}
+ #modal .welcome-controls strong{min-width:0}
+}
+@media(max-width:359px){
+ #modal.village-welcome{--pad:12px}
+ .village-meadow{background-size:340px auto,auto;min-height:99px;padding-top:18px}
+ #modal .welcome-routes button{gap:0 6px;grid-template-columns:38px 1fr;padding:7px 8px}
+ #modal .welcome-routes span{font-size:12px}
+ #modal .welcome-actions button{font-size:15px}
+}
+/* Folded bookmarks and small souvenirs on a dotted notebook page. */
+#modal:is(.village-journal,.studio,.friend-dialogue){padding:22px 22px 24px}
+#modal:is(.village-journal,.studio) #modal-title{font-size:29px;display:flex;gap:12px;align-items:center;margin:1px 41px 13px 0;outline:0}
+#modal:is(.village-journal,.studio) #modal-title::before{
+ content:"";display:inline-block;flex:none;width:32px;height:34px;transform:rotate(-9deg);
+ background:repeating-linear-gradient(0deg,#fff6db 0 5px,#c8b697 5px 6px) center 65%/14px 13px no-repeat,
+  linear-gradient(90deg,#60997a 22%,#85c7a2 22%);border-radius:5px 8px 7px 6px;
+ box-shadow:0 2px 0 #fff,0 4px 0 #559278;
+}
+#modal.studio #modal-title::before{
+ width:34px;height:32px;transform:rotate(-4deg);box-shadow:none;
+ background:linear-gradient(#a16b46,#a16b46) center bottom/9px 14px no-repeat,linear-gradient(#ec8763 46%,#edb263 46%);
+ clip-path:polygon(50% 0,100% 45%,90% 45%,90% 100%,10% 100%,10% 45%,0 45%);
+}
+#modal:is(.village-journal,.studio,.village-guide,.daybook) h3{font-size:21px;color:var(--wood)}
+#modal .journal-tabs{background:none;gap:7px;padding:0 0 11px;border-bottom:2px dashed var(--stitched);border-radius:0;margin-bottom:13px}
+#modal .journal-tabs button{padding:4px 1px;border-radius:19px 16px 18px 12px;background:#f4e9cc;box-shadow:0 2px #dac19a;font-size:17px;color:#775436}
+#modal .journal-tabs [aria-pressed=true]{background:#96ddbe;box-shadow:inset 0 0 0 2px #baf0d2,0 3px #589c78;color:#204f3c}
+#modal .journal-tabs [data-pane=friends][aria-pressed=true]{background:#ffb8aa;box-shadow:0 3px #e38873;color:#703b32}
+#modal .journal-tabs [data-pane=collection][aria-pressed=true]{background:#ffda72;box-shadow:0 3px #dca442;color:#654126}
+#modal .journal-scene{
+ --speck:#ffffffaa;
+ background:radial-gradient(circle at 5px 4px,var(--speck) 1.4px,transparent 2px) 0 0/34px 33px,
+ radial-gradient(ellipse at 86% 118%,#fff9 0 30%,transparent 30.5%),
+ radial-gradient(ellipse at 22% 121%,#fff8 0 25%,transparent 25.5%),var(--air);
+ border:3px solid #fffdf7;border-radius:22px 19px 26px 20px;box-shadow:0 2px 5px #754a2d20;position:relative;
+}
+#modal .j-winter{--air:#cce9f5}
+#modal .journal-scene::before{
+ content:"";position:absolute;top:-6px;left:12%;width:60px;height:13px;
+ background:var(--check),#e9a581;transform:rotate(-5deg);opacity:.88;
+}
+#modal .journal-scene h3{font-size:24px;margin-top:4px;color:#484941;line-height:1.3}
+#modal .journal-scene button{background:none;position:relative;padding:0}
+#modal .journal-scene button strong{font-size:16px;display:block;color:#5e402b;padding:4px 3px;border-radius:14px;background:#fffff4d9}
+#modal .journal-scene svg{width:100%;height:auto;max-width:88px;filter:drop-shadow(0 2px 0 white) drop-shadow(1px 4px 2px #5f40291c)}
+#modal .journal-text,#modal .journal-clue{color:#71533e;line-height:1.52}
+#modal .journal-stops button,#modal .journal-pair button:not(.primary),#modal .studio-switch button{
+ border-radius:18px;background:#dceec6;color:#435c31;box-shadow:0 3px #bad390;border:0;
+}
+#modal .journal-stops button+button{background:#ffe1b8;box-shadow:0 3px #efbf88;color:#7a4926}
+#modal .journal-stops strong{font-size:18px;margin-top:2px;line-height:1.3}
+#modal .journal-stops small{color:inherit;font-size:13px}
+#modal .journal-subhead button,#modal .journal-back{color:#287357;font-size:15px;font-weight:700}
+#modal .friend-visit{
+ background:#ffefd4;color:#65442e;border:2px solid #fffdf4;border-radius:23px 20px 24px 18px;box-shadow:0 2px #ead5b2;
+}
+#modal .friend-visit:nth-child(3n+2){background:#edf1cd}
+#modal .friend-visit:nth-child(3n){background:#fbe7dd}
+#modal .friend-visit strong{font-size:20px;line-height:1.24}
+#modal .journal-avatar{background:#ffd292;border:2px solid #fffdf4;transform:rotate(-3deg)}
+#modal .friend-visit:nth-child(3n+2) .journal-avatar{background:#c6e9c2}
+#modal .friend-visit:nth-child(3n) .journal-avatar{background:#f3c1b3}
+#modal .journal-affinity i{background:#d7c6ad}
+#modal .journal-affinity .known{background:#e4745b}
+#modal .journal-next{color:#865531}
+#modal .journal-shelf h3 small{border-radius:16px;background:#f8e6bf;padding:1px 9px;color:var(--wood)}
+#modal .journal-shelf>div{gap:10px 7px}
+#modal .journal-shelf button,#modal.studio :is(.studio-stock,.studio-shelf,#palettes) button{
+ border:2px solid #f4e2bf;color:#66452f;background:#fffef6;box-shadow:0 2px #e6c99f;border-radius:18px 17px 16px 18px;
+}
+#modal .journal-shelf .unseen{background:#f6edd4;border:2px dashed #e5d2a9;box-shadow:none;color:#78644c}
+#modal .journal-shelf .unseen svg{opacity:.63;filter:saturate(.57)}
+#modal .journal-shelf .collected{background:#fff0bd;border-color:#fffdf4}
+#modal .journal-shelf svg{height:63px;width:100%;filter:drop-shadow(1px 3px 0 #724b2812)}
+#modal.studio .studio-shelf{border-color:#dbaa75;margin-bottom:10px;padding-bottom:5px}
+#modal.studio :is(.studio-stock,.studio-shelf) svg{width:46px;height:46px;max-width:100%;flex-shrink:0}
+#modal.studio :is(.studio-stock,.studio-shelf,#palettes) [aria-pressed=true]{background:#ffe5a0;border-color:#da8b3d;box-shadow:0 2px #d29c49}
+#modal.studio #palettes button{border-radius:16px}
+#modal.studio #palettes i{width:28px;height:20px;border-radius:58% 40% 52% 45%;transform:rotate(-9deg)}
+#modal.studio :is(.studio-actions p,.studio-switch p){color:#70492e}
+#modal.studio .studio-switch{border-top:2px dashed var(--stitched)}
+#modal.studio .studio-stock{gap:8px;scrollbar-color:#c3915d transparent}
+#modal.studio .studio-shelf small{font-size:13px;color:#70492e}
+#modal.studio .studio-shelf button{gap:1px;padding-inline:1px}
+/* Conversation, heart meter and the resident's own name label. */
+#modal.friend-dialogue{--friend-green:#32694e;--paper:linear-gradient(#ffe2b9,transparent 160px),#fff9e8}
+#modal .friend-intro img{border:3px solid #fffdf3;box-shadow:0 3px #bf976b5e;background:var(--check),#fbc276;transform:rotate(-5deg)}
+#modal .friend-intro #modal-title{display:inline-block;background:#ffce69;color:#614022;font-size:25px;line-height:1.24;border-radius:21px 16px 19px 13px;padding:4px 14px 2px;transform:rotate(-2deg);margin-left:-4px;box-shadow:0 2px #e6aa48}
+#modal .friend-intro .map-eyebrow{color:#80512e;font-weight:650;margin-bottom:4px}
+#modal .friend-stage{margin:14px 0 16px;color:#7b4d32}
+#modal .friend-stage span{color:#dc604f}
+#modal .friend-stage small{color:#845e44}
+#modal .friend-bubble{
+ position:relative;border-radius:24px 29px 24px 30px;background:#fffefa;
+ border:1px solid #efdcbf;padding:17px;box-shadow:0 3px #f2deba;margin-bottom:14px;
+}
+#modal .friend-bubble::before{
+ content:"";position:absolute;top:-9px;left:31px;width:16px;height:16px;transform:rotate(45deg);
+ background:#fffefa;border-top:1px solid #efdcbf;border-left:1px solid #efdcbf;border-radius:5px 0 0;
+}
+#modal .friend-line{color:#624430;line-height:1.55}
+#modal .friend-answer,#modal .friend-memory{color:#8a4e2e}
+#modal .friend-choices button{background:#ffde82;color:#6a4420;border:none;box-shadow:0 3px #e5ab51;border-radius:23px;font-weight:700}
+#modal .friend-choices button+button{background:#ccecc3;color:#365d3d;box-shadow:0 3px #92c399}
+#modal.friend-dialogue .resident-dialogue{border-top:2px dashed var(--stitched);color:#715940}
+#modal.friend-dialogue .friend-hint{color:#7b603f}
+#modal.friend-dialogue .friend-gift,#modal.friend-dialogue [data-friend-share]{border:2px solid #fffdf5;box-shadow:0 2px 0 #e6c89a;background:#ffe2ac;color:#624226;border-radius:20px}
+#modal.friend-dialogue :is(.friend-shared,.friend-gift,[data-friend-share]) svg{width:54px;height:54px}
+#modal.friend-dialogue [data-friend-share]{background:#daefc7;color:#365637}
+#modal.friend-dialogue .modal-actions{justify-content:center}
+#modal.friend-dialogue .modal-actions button{background:#fae8c9;box-shadow:0 2px #e2c195}
+#modal .guide-moods button{border:0;box-shadow:0 2px #dfc8aa}
+#modal .guide-starts,#modal .daybook-empty,#village-journal,.journal-from-daybook{background:#ffebbc;border:2px solid #fff8db;box-shadow:0 2px #eac28b;color:#68442f;border-radius:19px}
+#modal .guide-starts button{border-color:#ebcd93}
+#village-journal strong{font-size:18px}
+#modal :is(.guide-starts,.guide-places) strong{font-size:19px;color:#65452e}
+@media(max-width:480px),(max-height:540px){
+ #modal:is(.village-journal,.studio,.friend-dialogue){padding:14px;max-height:calc(100dvh - 24px);border-width:3px}
+ #modal .friend-bubble{padding:14px 12px}
+ #modal .friend-intro #modal-title{font-size:22px}
+ #modal .journal-stops strong{font-size:16px}
+ #modal :is(.studio-shelf,.studio-stock) button{font-size:13px}
+ #modal .journal-scene h3{font-size:21px}
+}
+@media(max-width:355px){
+ #modal:is(.village-journal,.studio,.friend-dialogue){padding:11px}
+ #modal:is(.village-journal,.studio) #modal-title{font-size:25px}
+ #modal .journal-tabs button{font-size:15px}
+ #modal .journal-stops button{padding:9px 6px}
+ #modal .journal-stops small{font-size:12px}
+ #modal.studio .studio-shelf small{font-size:11px}
+ #modal .journal-shelf button{padding:9px 2px}
+}
+@media(hover:hover){
+ #modal:is(.village-welcome,.village-journal,.daybook,.studio,.friend-dialogue) button:not(:disabled):hover{filter:saturate(1.3) brightness(.98)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #modal:is(.village-welcome,.village-journal,.daybook,.studio,.friend-dialogue)[open]{animation:paper-rise .19s ease-out}
+ #modal :is(.welcome-routes,.journal-shelf,.friend-choices,.journal-tabs) button{transition:transform .15s ease}
+ #modal :is(.welcome-routes,.journal-shelf,.friend-choices,.journal-tabs) button:hover{transform:translateY(-2px)}
+ @keyframes paper-rise{from{opacity:.45;transform:translateY(7px) scale(.985)}to{opacity:1;transform:none}}
+}
+
+#modal.studio .studio-stock [data-item=""]{border-style:dashed;background:#fff4dd}
+#modal.studio .studio-stock [data-item=""]::before{content:"−";font:25px/33px var(--story-face);width:33px;border-radius:50%;color:#986946;background:#f7dfb8}
+#modal.studio .studio-stock [data-item=""][aria-pressed=true]{background:#ffe5a0}
+#modal.studio .studio-shelf small{letter-spacing:-.04em}
+#modal .friend-intro[data-theme="forest"] #modal-title{background:#c5e399;box-shadow:0 2px #9fc87b}
+#modal .friend-intro[data-theme="sea"] #modal-title{background:#a8e1ee;box-shadow:0 2px #75bec9}
+#modal .friend-intro[data-theme="cafe"] #modal-title{background:#ffb6aa;box-shadow:0 2px #ec8c81}
+#modal .friend-intro[data-theme="sky"] #modal-title{background:#d9d0f6;box-shadow:0 2px #b5a5de}
+#modal .friend-intro[data-theme="books"] #modal-title{background:#fcc59d;box-shadow:0 2px #e9a174}

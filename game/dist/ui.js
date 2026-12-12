@@ -1,3 +1,8 @@
+import {openFriendDialogue} from './village/friend-dialogue.js';
+import {openStudio} from './village/home-studio.js';
+import {openJournal} from './village/journal.js';
+import {keepsakeIcon} from './village/keepsakes.js';
+import {kstDay,walkFor} from './village/season-walk.js';
 import {memoryCards,memoryAlbum} from './village/memory-cards.js';
 import {readGuidancePreference,writeGuidancePreference} from './ui-preferences.js';
 import {GUIDE_MOODS,GUIDE_STARTS,parkStart,guidePlaces,guideQueryMatches} from './play-guide.js';
@@ -10,10 +15,10 @@ import {SKY_NOTE} from './world/time-of-day.js';
 import {skyViewerHTML} from './world/sky-viewer-markup.js';
 import {MAP_LANDMARKS,mapLandmarkFor,mapRoute} from './world/map-data.js';
 import {BOOKS,initialLibrary} from './state/library.js';
-import {FLOWER_RECIPES,gardenMessage,gardenNextVisit,initialGarden} from './state/garden.js';
+import {gardenMessage,gardenNextVisit,initialGarden} from './state/garden.js';
 import {DISCOVERIES,daybookDiscoveries} from './world/activities.js';
-import {ROOMS,SLOTS,ITEM_LABELS} from './world/rooms.js';
-import {reduceProgress} from './state/progress.js';
+import {ROOMS} from './world/rooms.js';
+
 const $=s=>document.querySelector(s);
 const saveMessages={'read-only':'둘러보기 모드 · 이 탭의 진행은 저장하지 않아요','migrated':'지난 놀이와 사진, 재료를 안전하게 이어왔어요','migration-failed':'저장 준비 실패 · 이전 놀이는 그대로 보관돼요',new:'이 브라우저에 자동 저장돼요',loaded:'메뉴 → 기록에서 지난 순간을 꺼내 봐요',saved:'이 브라우저에 저장했어요',recovered:'이전 저장을 불러왔어요',unavailable:'저장을 읽지 못해 임시로 놀고 있어요',failed:'저장 실패 · 닫으면 변경이 사라질 수 있어요',blocked:'저장을 보존하며 임시로 놀고 있어요',corrupted:'저장이 손상되어 임시로 놀고 있어요','future-version':'더 새 버전의 저장을 보존하고 있어요',conflict:'다른 탭에서 변경됨 · 새로고침해 주세요',invalid:'저장할 수 없어요 · 이번 놀이는 임시예요','reset-incomplete':'놀이 초기화됨 · 남은 백업·사진·그림 정리를 다시 시도해 주세요'};
 const ROOM_HINTS={observatoryIsland:'열린 문 안 망원경에서 하늘 보기 · 바닷가 벤치에서 쉬기',principalOffice:'교장선생님께 인사 · 큰 소파와 창가 흔들의자에서 쉬기',postOffice:'게임 속 친구에게 마음을 전하고 답장을 받아요',photoStudio:'배경과 포즈를 골라 찍고, 액자로 집에 걸어요',workshop:'꽃 장식 · 조개·낙엽 액자 · 작업대에서 만들고 집에 놓아요',bakeryCafe:'뒤쪽 반죽 작업대에서 빵 굽기 · 오른쪽 계단 위 카페에서 쉬기',homeKitchen:'레시피 실험실 · 계량·비율·섞는 횟수·가열 시간 비교',homeStudy:'컴퓨터에서 로봇 공방 · 명령, 반복, 센서로 부품 모으기와 배달',homePlayroom:'블록을 끌어 탑과 다리 만들기 · 무게중심과 기울임 시험',classroom:'왼쪽 칠판에서 뒤집기 짝 찾기 · 의자에서 쉬고 분필로 별 그리기',courtyard:'남쪽 조개 해변 · 동남쪽 낚시 발판 · 서남쪽 텐트에서 해변 캠핑',home:'침실 · 주방 · 컴퓨터방 · 놀이방을 걸어서 둘러봐요',playground:'그네 · 모아와 시소 · 미끄럼틀 뒤쪽 계단',park:'연못 낚시 · 사과·가을 낙엽 · 꽃밭과 토리',schoolHall:'1층 교실·교장실·보건실·도서관·운동장 · 왼쪽은 엘리베이터',schoolHall2:'2층 국어·영어·사회·수학 · 왼쪽은 엘리베이터',schoolHall3:'3층 과학·컴퓨터·음악·미술 · 왼쪽은 엘리베이터',korean:'칠판 맞춤법 · 자모 놀이 · 순우리말 사전 · 훈민정음 액자',english:'듣고 그림 고르기 · 문장 카드 · 카페와 길찾기 · 그림 사전',socialStudies:'벽의 큰 세계지도 · 땅과 바다 살펴보기',computerLab:'컴퓨터에서 9단계 로봇 공방 · 집의 명령과 기록을 이어 써요',infirmary:'침대에서 쉬기 · 학교 상황 퀴즈 · 뒤쪽 정보 확인판',music:'그랜드 피아노 · 음표 퀴즈 · 헤드셋 음악 감상',science:'왼쪽 진자 실험대 · 조건 조절 → 주기 측정 → 기록 비교 · 빛과 균형도 탐구',art:'자유 그림 · 두 배경 판에서 대비 발견',math:'수식 입력·분필 칠판·갈톤 놀이 · 왼쪽 벽 곡선의 길 판에서 발견',schoolGym:'역도 마니아 거북이 · 바벨과 기구 운동',sportsField:'북쪽 길은 실내체육관 · 트랙 뒤쪽 흰 화살표를 따라 야구장 · 공 그림 발판에서 타격 연습',library:'왼쪽 데스크 친칠라 사서에게 의뢰받기 · 책 직접 찾아 전달하기 · 책장과 빈 의자에서 읽기'};
@@ -21,6 +26,8 @@ const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<'
 function mapPlace(id){const room=ROOMS[id],floor=schoolFloorFor(id);return {...room.map,label:(floor&&!schoolHallId(id)?floor.number+'층 · ':'')+(room.map.label??room.label)};}
 function mission(progress,roomId){
  const garden=progress.garden??initialGarden();
+ if(roomId==='courtyard'&&progress.walk&&progress.walk.day!==kstDay()&&garden.phase==='seed')
+  return '메뉴 → 산책 수첩에서 오늘의 소품을 만나요';
  if(roomId==='courtyard'&&(garden.phase!=='seed'||progress.discoveryIds?.length)){
   if(garden.phase==='ready')return '꽃이 활짝 피었어요 · 메뉴 → 기록에서 꽃잎을 거둬요';
   if(garden.phase==='growing')return '꽃이 자라고 있어요 · 메뉴 → 기록에서 산책을 이어가요';
@@ -85,12 +92,12 @@ export function setupUI(callbacks){
  window.addEventListener('blur',clearActivityPointers);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearActivityPointers();});
  const api={
-  welcome,guide,
+  welcome,guide,journal,
   visitPlace(roomId){if(typeof roomId!=='string'||!Object.hasOwn(ROOMS,roomId))return false;return api.switchTo(()=>callbacks.travelMap(roomId));},
   get modalOpen(){return dialog.open;},
   get skyActive(){return dialog.open&&dialog.className==='sky-viewer';},
   get mapActive(){return dialog.open&&dialog.className==='village-map';},
-  toast(text,duration=3000){clearTimeout(timer);$('#message').textContent=text;$('#message').classList.add('show');timer=setTimeout(()=>$('#message').classList.remove('show'),duration);},
+  toast(text,duration=3000,guide=false){routeHint=guide;clearTimeout(timer);$('#message').textContent=text;$('#message').classList.add('show');timer=setTimeout(()=>$('#message').classList.remove('show'),duration);},
   close(){dialog.close();},switchTo(callback){if(!dialog.open||!modalActive)return false;afterClose=callback;dialog.close();return true;},
   render(progress,roomId){
    currentRoomId=roomId;$('#room-name').textContent=(schoolFloorFor(roomId)&&!schoolHallId(roomId)?schoolFloorFor(roomId).number+'층 · ':'')+ROOMS[roomId].label;$('#room-name').classList.toggle('visually-hidden',false);$('#village-lettering').hidden=true;$('#stage').setAttribute('aria-label',ROOMS[roomId].label+' 3D 공간');$('#score').textContent=`${progress.collectedIds.length} / 3`;
@@ -103,7 +110,7 @@ export function setupUI(callbacks){
    activityClose.textContent='안내 접기 ×';activityClose.setAttribute('aria-label','안내만 접기. 활동은 계속돼요');activityGuide?.setAttribute('aria-label',`${a.label} 안내 펼치기`);
    $('#activity-title').textContent=a.label;$('#activity-text').textContent=a.text;$('#activity-status').textContent=a.kind==='kartRace'?(phase==='entering'?'카트에 앉아 출발을 준비해요':phase==='exiting'?'코스를 따라 주차한 뒤 앞으로 내려와요':'가속 · 좌우 조향 · 브레이크로 한 바퀴! 기록은 이번 탑승 동안만 보여요'):a.kind==='coaster'?(phase==='entering'?'발판으로 올라가 앉는 중…':phase==='exiting'?'역에 멈춘 뒤 천천히 내려와요':'출발은 선택이에요 · 한 바퀴 뒤에도 그대로 쉬어요'):a.kind==='bumper'?(phase==='entering'?'발판으로 올라가 앉는 중…':phase==='exiting'?'출발 자리로 천천히 돌아가 멈춘 뒤 내려와요':'천천히 운전해요 · 빈 차는 주차되어 있어요'):a.kind==='carousel'?(phase==='entering'?'마차에 조심히 앉는 중…':phase==='exiting'?'타던 곳으로 돌아와 멈추는 중…':'마차에서 쉬어요 · 아래 내리기로 타던 곳에 돌아와요'):phase==='exiting'?'안전하게 내려오는 중…':persistentPose?'안내를 닫아도 그대로 쉬어요 · 아래 일어나기 버튼으로 끝내요':gardenPending?'꽃을 키우는 중 · 잠깐 머물면 꽃밭에 전해져요':recorded?'작은 하루에 남겼어요 · 아래 행동 버튼으로 마쳐요':a.harvestNodeId?'손으로 모으는 중 · 완료하면 재료가방에 보관돼요':'안내를 접어도 계속해요 · 아래 행동 버튼으로 마쳐요';
   },
-  interaction(target,locked){$('#action').hidden=!target;$('#nearby-hint').hidden=!target;$('#action').disabled=locked||!target;$('#action-label').textContent=target?.type==='leave'&&!restSkyOpen?.hidden?'일어나기':target?.label??'천천히 둘러보기';$('#action').setAttribute('aria-label',target?.label??'천천히 둘러보기');$('#nearby-hint').textContent=target?target.type==='portal'?'다른 장소로 이어지는 길이에요':target.type==='decorate'?'세 자리를 내 마음대로':target.type==='resident'?'가까이 오면 멈춰서 인사해요':target.type==='books'?'이야기를 골라 의자에서 읽어요':target.type==='loan'?'이 브라우저의 도서관 놀이 · 한 권씩':target.type==='pose'?'가까운 물건을 직접 사용해요':target.type==='leave'?(persistentPose?'계속 쉬는 중 · 아래 버튼 또는 E / Esc로 일어나기':'아래 행동 버튼 또는 E / Esc로 마치기'):'가까이 와서 살펴보기':'문 앞에서 행동 · 길 찾기는 지도';},
+  interaction(target,locked){$('#action').hidden=!target;$('#nearby-hint').hidden=!target;$('#action').disabled=locked||!target;$('#action-label').textContent=target?.type==='leave'&&!restSkyOpen?.hidden?'일어나기':target?.label??'천천히 둘러보기';$('#action').setAttribute('aria-label',target?.label??'천천히 둘러보기');$('#nearby-hint').textContent=target?target.type==='portal'?'다른 장소로 이어지는 길이에요':target.type==='decorate'?'다섯 자리와 우리 집 색을 골라요':target.type==='resident'?'가까이 오면 멈춰서 인사해요':target.type==='books'?'이야기를 골라 의자에서 읽어요':target.type==='loan'?'이 브라우저의 도서관 놀이 · 한 권씩':target.type==='pose'?'가까운 물건을 직접 사용해요':target.type==='leave'?(persistentPose?'계속 쉬는 중 · 아래 버튼 또는 E / Esc로 일어나기':'아래 행동 버튼 또는 E / Esc로 마치기'):'가까이 와서 살펴보기':'문 앞에서 행동 · 길 찾기는 지도';},
   setSaveStatus(status){saveStatus=status;const warning=['read-only','migration-failed','unavailable','failed','blocked','corrupted','future-version','conflict','invalid','reset-incomplete'].includes(status);$('#save-status').textContent=saveMessages[status]??saveMessages.failed;$('#save-status').toggleAttribute('data-warning',warning);$('#save-retry').hidden=!warning;document.body?.setAttribute('data-save-warning',String(warning));$('#save-retry').textContent=['conflict','unavailable','read-only','migration-failed'].includes(status)?'새로고침':status==='failed'?'저장 재시도':'저장 안내';},
   message(title,text){return open(`<h2 id="modal-title">${title}</h2><p>${text}</p><div class="modal-actions"><button class="primary" data-close>알겠어요</button></div>`);},
   workshop(title,body,mount,{kind='school-workshop',closeLabel='×',returnButton=kind==='school-workshop'}={}){let cleanup;const ok=open(`<button class="modal-x" data-close aria-label="활동 닫기">${escapeHTML(closeLabel)}</button><h2 id="modal-title">${escapeHTML(title)}</h2>${body}${returnButton?'<div class="workshop-return"><button class="secondary" data-close>둘러보기 계속하기</button></div>':''}`,kind,()=>cleanup?.());if(ok)cleanup=mount?.();return ok;},
@@ -111,7 +118,10 @@ export function setupUI(callbacks){
  };
  function canOpenModal(){return !dialog.open&&!modalActive&&callbacks.canOpenModal?.()!==false;}
  // Start reused dialogs at the top unless explicit autofocus needs native scrolling.
- function open(html,kind='',closeAction=null){if(!canOpenModal())return false;modalActive=true;modalGeneration++;modalPointers.clear();clearBackdrop();returnFocus=callbacks.prepareModal?.()??document.activeElement;onClose=closeAction;dialog.className=kind;content.innerHTML=html;content.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>dialog.close());callbacks.lock(true);dialog.showModal();if(!content.querySelector('[autofocus]'))dialog.scrollTop=0;return true;}
+ let routeHint=false;
+ function open(html,kind='',closeAction=null){if(!canOpenModal())return false;
+  if(routeHint){clearTimeout(timer);$('#message')?.classList.remove('show');routeHint=false;}
+  modalActive=true;modalGeneration++;modalPointers.clear();clearBackdrop();returnFocus=callbacks.prepareModal?.()??document.activeElement;onClose=closeAction;dialog.className=kind;content.innerHTML=html;content.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>dialog.close());callbacks.lock(true);dialog.showModal();if(!content.querySelector('[autofocus]'))dialog.scrollTop=0;return true;}
  dialog.addEventListener('close',()=>{if(!modalActive||dialog.open)return;modalPointers.clear();clearBackdrop();const finish=onClose;onClose=null;finish?.();callbacks.lock(false);if(returnFocus?.isConnected&&!returnFocus.disabled)returnFocus.focus();else $('#scene').focus();const next=afterClose;afterClose=null;modalActive=false;next?.();});
  function books(initialId){
   if(!canOpenModal())return false;let selected=Object.hasOwn(BOOKS,initialId)?initialId:(callbacks.getProgress().library??initialLibrary()).selectedBookId;
@@ -126,7 +136,15 @@ export function setupUI(callbacks){
   function render(){const library=callbacks.getProgress().library??initialLibrary();$('#loan-selected').textContent=`고른 책: ${BOOKS[library.selectedBookId].title}`;$('#loan-status').textContent=library.borrowedBookId?`빌린 책 1 / 1 · ${BOOKS[library.borrowedBookId].title}`:'빌린 책 0 / 1 · 한 권을 빌릴 수 있어요';$('#borrow-book').disabled=library.borrowedBookId!==null;$('#return-book').disabled=library.borrowedBookId===null;}
   $('#borrow-book').onclick=()=>{callbacks.library({type:'BORROW_BOOK',bookId:(callbacks.getProgress().library??initialLibrary()).selectedBookId});render();};$('#return-book').onclick=()=>{callbacks.library({type:'RETURN_BOOK'});render();};render();
  }
- function resident(target){open(`<button class="modal-x" data-close aria-label="대화 마치기">×</button><span class="map-eyebrow">${escapeHTML(target.role)}</span><h2 id="modal-title">${escapeHTML(target.name)}</h2><p class="resident-dialogue">${escapeHTML(target.text)}</p><div class="modal-actions"><button class="primary" data-close>이야기 마치기</button></div>`,'resident-conversation');}
+ function journal(tab='today'){
+  if(!canOpenModal())return false;
+  return openJournal({open,content,tab,getProgress:callbacks.getProgress,canSave:()=>callbacks.canSave?.()!==false,
+   switchTo:api.switchTo,travelMap:callbacks.travelMap,decorate,viewShelf:callbacks.viewShelf});
+ }
+ function resident(target){
+  return openFriendDialogue({target,open,content,getProgress:callbacks.getProgress,canSave:()=>callbacks.canSave?.()!==false,
+   dispatch:callbacks.decorate,day:kstDay,openJournal:tab=>api.switchTo(()=>journal(tab))});
+ }
  function sky(options={}){
   if(!canOpenModal())return false;const variant=options?.variant==='telescope'?'telescope':'sky';let view=null,closed=false,validateObservation=null;const initialState=skyObservation,releaseRest=variant==='telescope'?callbacks.prepareTelescope?.():callbacks.prepareSky?.();
   open(skyViewerHTML({variant}),'sky-viewer',()=>{closed=true;try{const accepted=validateObservation?.(view?.observationState?.());if(accepted)skyObservation=accepted;}catch{}view?.dispose();view=null;releaseRest?.();});
@@ -184,6 +202,7 @@ export function setupUI(callbacks){
   const library=progress.library??initialLibrary(),borrowed=library.borrowedBookId?BOOKS[library.borrowedBookId]:null;
   const gardenVisit=gardenNextVisit(progress);
   open(`<button class="modal-x" data-close aria-label="작은 하루 기록 닫기">×</button><span class="map-eyebrow">별빛 마을에서 보낸 시간</span><h2 id="modal-title">도름이의 작은 하루</h2>
+   <button class="journal-from-daybook" id="journal-from-daybook">산책 수첩 · 친구와 소품 보러 가기 →</button>
    ${memoryAlbum(cards)}
    <section class="garden-summary"><h3>우리 꽃밭</h3><p>${gardenMessage(progress.garden)}</p><p>모은 꽃잎 ${progress.garden?.petals??0}개 · 집의 꾸미기에서 들꽃 꽃병과 꽃 리스를 만들어요</p><p class="caption">쉬어 가도 시들지 않아요. 이 브라우저에 함께 저장돼요.</p>${gardenVisit?`<button id="daybook-garden" class="secondary">${escapeHTML(gardenVisit.label)}</button>`:''}</section>
    <p class="daybook-count">간직한 순간 ${collected.length}개</p>
@@ -191,6 +210,7 @@ export function setupUI(callbacks){
    ${unopened.length?`<details class="daybook-possibilities"><summary>다른 곳에는 어떤 순간이 있을까요?</summary><p class="caption">궁금할 때만 펼쳐 보세요. 정해진 순서나 기한은 없어요.</p><ul class="daybook-pages">${unopened.map(([,d])=>`<li class="unfound"><span>${d.place}</span><h3>아직 펼치지 않은 순간</h3><p>이곳의 물건 곁에서 잠깐 시간을 보내 보세요.</p></li>`).join('')}</ul></details>`:''}
    <section class="library-daybook"><h3>도서관 책갈피</h3><p>${borrowed?`빌린 책: ${borrowed.title}`:'지금 빌린 책은 없어요'}</p>${borrowed?`<p>${borrowed.text}</p>`:''}<p class="caption">읽은 이야기 ${library.readBookIds.length}개 · 대출과 반납은 도서관 입구에서 해요</p></section>
    <p class="caption">기록은 이 브라우저에 저장돼요. 브라우저 데이터를 지우면 사라질 수 있어요.</p>`,'daybook');
+  content.querySelector('#journal-from-daybook')?.addEventListener('click',()=>api.switchTo(()=>journal()));
   content.querySelectorAll('[data-memory-stop]').forEach(button=>button.onclick=()=>{
    const stop=cards.next?.missing.find(s=>s.activityId===button.dataset.memoryStop);
    if(stop)api.switchTo(()=>callbacks.travelMap(stop.roomId,stop));
@@ -208,9 +228,10 @@ export function setupUI(callbacks){
  function welcome(){
   try{if(preferenceStorage.getItem('dormi.welcome.v1')==='seen')return;}catch{}
   if(!canOpenModal()||dialog.open)return;
-  open(`<button class="modal-x" data-close aria-label="시작 안내 닫기">×</button><img class="welcome-doreumi" src="brand/icon-192.png" width="72" height="72" alt="도름이"><span class="map-eyebrow">DORM VILLAGE</span><h2 id="modal-title" tabindex="-1" autofocus>도름마을</h2><p class="welcome-lead">도름이와 함께 어디부터 가 볼까요?</p><p class="caption">정해진 순서가 없어요. 잠깐 쉬었다 가도 좋아요.</p><div class="modal-actions welcome-actions"><button class="primary" data-close>마을 둘러보기</button><button class="secondary" id="welcome-guide">놀이 안내</button></div><div class="welcome-routes"><button data-welcome-place="park"><strong>느긋하게 산책</strong><span>꽃밭에 물 주기 · 연못 낚시</span></button><button data-welcome-learn><strong>호기심을 따라</strong><span>로봇 공방 · 그림 · 악기</span></button><button data-welcome-place="amusementIsland"><strong>구름섬으로 여행</strong><span>회전목마 · 바이킹 · 카트</span></button></div><div class="welcome-controls"><p><strong>컴퓨터</strong> 방향키·WASD로 이동, E로 놀이</p><p><strong>휴대폰·태블릿</strong> 왼쪽 스틱으로 이동, 오른쪽 행동 버튼</p></div><p class="caption">가입 없이 놀아요. 기록은 이 주소의 현재 브라우저에만 저장돼요.</p>`,'village-welcome',()=>{try{preferenceStorage.setItem('dormi.welcome.v1','seen');}catch{}});
+  open(`<button class="modal-x" data-close aria-label="시작 안내 닫기">×</button><div class="village-meadow"><img class="welcome-doreumi" src="brand/icon-192.png" width="72" height="72" alt="도름이"><span class="map-eyebrow">DORM VILLAGE</span><h2 id="modal-title" tabindex="-1" autofocus>도름마을</h2></div><p class="welcome-lead">도름이와 함께 어디부터 가 볼까요?</p><p class="caption">정해진 순서가 없어요. 잠깐 쉬었다 가도 좋아요.</p><div class="modal-actions welcome-actions"><button class="primary" data-close>마을 둘러보기</button><button class="secondary" id="welcome-guide">놀이 안내</button></div><div class="welcome-routes"><button id="welcome-walk">${keepsakeIcon('oak-twins')}<strong>오늘의 산책</strong><span>${walkFor(kstDay()).title} · 친구와 소품</span></button><button data-welcome-place="park">${keepsakeIcon('sunflower-pot')}<strong>느긋하게 산책</strong><span>꽃밭에 물 주기 · 연못 낚시</span></button><button data-welcome-learn>${keepsakeIcon('book-owl')}<strong>호기심을 따라</strong><span>로봇 공방 · 그림 · 악기</span></button><button data-welcome-place="amusementIsland">${keepsakeIcon('pinwheel')}<strong>구름섬으로 여행</strong><span>회전목마 · 바이킹 · 카트</span></button></div><div class="welcome-controls"><p><strong>컴퓨터</strong> 방향키·WASD로 이동, E로 놀이</p><p><strong>휴대폰·태블릿</strong> 왼쪽 스틱으로 이동, 오른쪽 행동 버튼</p></div><p class="caption">가입 없이 놀아요. 기록은 이 주소의 현재 브라우저에만 저장돼요.</p>`,'village-welcome',()=>{try{preferenceStorage.setItem('dormi.welcome.v1','seen');}catch{}});
   content.querySelectorAll('[data-welcome-place]').forEach(button=>button.onclick=()=>api.switchTo(()=>callbacks.travelMap(button.dataset.welcomePlace,button.dataset.welcomePlace==='park'?parkStart(callbacks.getProgress?.()?.garden):{activityId:'amusementIsland.carousel',arrival:'회전목마에 앉아 구름섬을 둘러봐요'})));
   content.querySelector('[data-welcome-learn]').onclick=()=>api.switchTo(()=>guide('learn'));
+  $('#welcome-walk').onclick=()=>api.switchTo(()=>journal());
   $('#welcome-guide').onclick=()=>api.switchTo(guide);
  }
  function guide(initialMood='all'){
@@ -227,25 +248,12 @@ export function setupUI(callbacks){
   $('#show-guidance').checked=showGuidance;$('#show-guidance').onchange=e=>{showGuidance=!!e.target.checked;writeGuidancePreference(preferenceStorage,showGuidance);document.body?.setAttribute?.('data-guidance',showGuidance?'on':'off');if(!showGuidance)activityHelpHidden=true;syncActivityGuide();callbacks.guidanceChanged?.();};
   $('#settings-guide').onclick=()=>api.switchTo(guide);$('#quality').value=state.settings.quality;$('#quality').onchange=e=>callbacks.quality(e.target.value);$('#return-entry').onclick=()=>{afterClose=callbacks.returnEntry;dialog.close();};$('#request-reset').onclick=()=>{afterClose=confirmReset;dialog.close();};
  }
- function confirmReset(){if(!canOpenModal())return false;open(`<h2 id="modal-title">처음부터 다시 놀까요?</h2><p>모은 별, 별등, 꽃밭, 꽃잎, 사과·조개·물고기 재료와 채집·낚시 기록, 포장한 빵·음료와 먹은 기록, 텃밭·과일나무의 돌봄·수확 상태와 놀이 계절, 만든 장식, 집의 배치와 작은 하루 기록, 도서관 책갈피, 케이크, 편지와 사진 액자, 그림·수식 칠판 초안이 모두 지워져요. 기본 화분과 액자는 남고 마을 광장에서 다시 시작해요.</p><p id="reset-error" role="alert" hidden></p><div class="modal-actions"><button class="secondary" data-close autofocus>취소</button><button class="danger" id="confirm-reset">저장 지우기</button></div>`);$('#confirm-reset').onclick=async()=>{const generation=modalGeneration,button=$('#confirm-reset');button.disabled=true;const ok=await callbacks.reset();if(!dialog.open||modalGeneration!==generation)return;if(ok)dialog.close();else{$('#reset-error').hidden=false;$('#reset-error').textContent=saveStatus==='reset-incomplete'?'놀이는 초기화했지만 이전 백업이나 사진·그림 파일 정리가 끝나지 않았어요. 다시 눌러 마무리해 주세요.':'초기화하지 못했어요. 저장을 사용할 수 있는지 확인한 뒤 다시 시도해 주세요.';button.disabled=false;}};}
- function decorate(){if(!canOpenModal())return false;
-  let original=callbacks.getProgress();let slotId='home.table',itemId=original.placements[slotId]??'plant',draft=original;
-  open(`<button class="modal-x" data-close aria-label="꾸미기 취소">×</button><h2 id="modal-title">우리 집에 작은 변화</h2><section class="garden-summary"><h3>꽃잎으로 만들기</h3><p id="flower-materials" role="status" aria-live="polite"></p><p id="craft-result" role="status" aria-live="polite"></p><div class="craft-recipes" id="craft-recipes"></div><p class="caption">만든 장식은 보관돼요. 아래에서 자리를 골라 놓아 주세요.</p></section><h3>1. 놓을 자리</h3><div class="choice-row" id="slots"></div><h3>2. 놓을 물건</h3><div class="choice-row" id="items"></div><p class="preview-caption" id="placement-preview"></p><div class="modal-actions"><button class="secondary" data-close>취소</button><button class="primary" id="place-item">놓기</button></div>`,'decoration',()=>callbacks.preview(callbacks.getProgress().placements));
-  function render(){
-   const petals=original.garden?.petals??0;
-   $('#flower-materials').textContent=`모은 꽃잎 ${petals}개 · 공원 꽃밭을 키워 수확해요`;
-   $('#craft-recipes').innerHTML=Object.entries(FLOWER_RECIPES).map(([id,recipe])=>{const owned=original.ownedItemIds.includes(id);return `<button data-craft="${id}" ${owned||petals<recipe.cost||callbacks.canSave?.()===false?'disabled':''}><strong>${recipe.label}</strong><span>${owned?'만들었어요':`꽃잎 ${recipe.cost}개로 만들기`}</span></button>`;}).join('');
-   content.querySelectorAll('[data-craft]').forEach(button=>button.onclick=()=>{const id=button.dataset.craft;const ok=callbacks.decorate({type:'CRAFT_ITEM',itemId:id});original=callbacks.getProgress();if(ok!==false&&original.ownedItemIds.includes(id)){itemId=id;}render();$('#craft-result').textContent=ok===false?'저장하지 못해 재료를 쓰지 않았어요':`${ITEM_LABELS[id]}을 만들었어요! 놓을 자리를 골라요`;content.querySelector(`[data-item="${id}"]`)?.focus({preventScroll:true});});
-   $('#slots').innerHTML=Object.entries(SLOTS).map(([id,p])=>`<button data-slot="${id}" aria-pressed="${slotId===id}">${p.label}</button>`).join('');
-   $('#items').innerHTML=Object.entries(ITEM_LABELS).map(([id,label])=>`<button data-item="${id}" aria-pressed="${itemId===id}" ${original.ownedItemIds.includes(id)?'':'disabled'}>${label}${original.ownedItemIds.includes(id)?'':' 🔒'}</button>`).join('')+`<button data-item="" aria-pressed="${!itemId}">비우기</button>`;
-   content.querySelectorAll('[data-slot]').forEach(b=>b.onclick=()=>{slotId=b.dataset.slot;render();content.querySelector(`[data-slot="${slotId}"]`)?.focus({preventScroll:true});});content.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>{itemId=b.dataset.item;render();content.querySelector(`[data-item="${itemId}"]`)?.focus({preventScroll:true});});
-   draft=reduceProgress(original,itemId?{type:'PLACE_ITEM',slotId,itemId}:{type:'REMOVE_ITEM',slotId});callbacks.preview(draft.placements);
-   const old=original.placements[slotId],elsewhere=Object.entries(original.placements).some(([s,i])=>s!==slotId&&i===itemId);
-   $('#placement-preview').textContent=!itemId?'이 자리를 비워요. 물건은 계속 가지고 있어요.':old&&old!==itemId?`${ITEM_LABELS[old]} 대신 ${ITEM_LABELS[itemId]}을 놓아요. 기존 물건은 보관돼요.`:elsewhere?`${ITEM_LABELS[itemId]}을 이 자리로 옮겨요.`:`${SLOTS[slotId].label}에 ${ITEM_LABELS[itemId]} 미리보기`;
-   $('#place-item').textContent=itemId?(old&&old!==itemId?`${ITEM_LABELS[old]} 보관하고 바꾸기`:'여기에 놓기'):'보관함으로 돌려놓기';$('#place-item').disabled=draft===original||callbacks.canSave?.()===false;
-  }
-  render();$('#place-item').onclick=()=>{const ok=callbacks.decorate(itemId?{type:'PLACE_ITEM',slotId,itemId}:{type:'REMOVE_ITEM',slotId});if(ok===false){$('#craft-result').textContent='저장하지 못해 배치를 바꾸지 않았어요';return;}dialog.close();};
+ function confirmReset(){if(!canOpenModal())return false;open(`<h2 id="modal-title">처음부터 다시 놀까요?</h2><p>모은 별, 별등, 꽃밭, 꽃잎, 사과·조개·물고기 재료와 채집·낚시 기록, 포장한 빵·음료와 먹은 기록, 텃밭·과일나무의 돌봄·수확 상태와 놀이 계절, 친구와 나눈 이야기, 모은 소품, 두 방의 배치와 색, 만든 장식과 작은 하루 기록, 도서관 책갈피, 케이크, 편지와 사진 액자, 그림·수식 칠판 초안이 모두 지워져요. 기본 화분과 액자는 남고 마을 광장에서 다시 시작해요.</p><p id="reset-error" role="alert" hidden></p><div class="modal-actions"><button class="secondary" data-close autofocus>취소</button><button class="danger" id="confirm-reset">저장 지우기</button></div>`);$('#confirm-reset').onclick=async()=>{const generation=modalGeneration,button=$('#confirm-reset');button.disabled=true;const ok=await callbacks.reset();if(!dialog.open||modalGeneration!==generation)return;if(ok)dialog.close();else{$('#reset-error').hidden=false;$('#reset-error').textContent=saveStatus==='reset-incomplete'?'놀이는 초기화했지만 이전 백업이나 사진·그림 파일 정리가 끝나지 않았어요. 다시 눌러 마무리해 주세요.':'초기화하지 못했어요. 저장을 사용할 수 있는지 확인한 뒤 다시 시도해 주세요.';button.disabled=false;}};}
+ function decorate(selected){
+  if(!canOpenModal())return false;
+  return openStudio({open,content,callbacks,api,selected});
  }
+ if($('#village-journal'))$('#village-journal').onclick=()=>journal();
  if($('#play-guide'))$('#play-guide').onclick=guide;if($('#nature-guide'))$('#nature-guide').onclick=natureGuide; if($('#materials-bag'))$('#materials-bag').onclick=materials;if($('#bgm-toggle'))$('#bgm-toggle').onclick=()=>callbacks.toggleBgm?.();if($('#sky-open'))$('#sky-open').onclick=sky;$('#daybook').onclick=daybook;$('#village-map').onclick=map;if($('#weather-open'))$('#weather-open').onclick=weather;$('#settings').onclick=settings;$('#action').onclick=()=>callbacks.interact();$('#camera-reset').onclick=callbacks.toggleCamera??callbacks.resetCamera;if($('#camera-home'))$('#camera-home').onclick=callbacks.resetCamera;for(const[id,angle]of [['camera-left',-Math.PI/6],['camera-right',Math.PI/6]])if($('#'+id))$('#'+id).onclick=()=>callbacks.rotateCamera?.(angle);if($('#camera-tilt'))$('#camera-tilt').oninput=e=>callbacks.setCameraTilt?.(Number(e.target.value));for(const[id,delta]of[['camera-tilt-down',-3],['camera-tilt-up',3]])if($('#'+id))$('#'+id).onclick=()=>callbacks.tiltCamera?.(delta);if($('#zoom-out'))$('#zoom-out').onclick=()=>callbacks.zoomCamera?.(.5);if($('#zoom-in'))$('#zoom-in').onclick=()=>callbacks.zoomCamera?.(2);$('#save-retry').onclick=()=>['conflict','unavailable','read-only','migration-failed'].includes(saveStatus)?location.reload():saveStatus==='failed'?callbacks.retrySave():settings();
  return api;
 }

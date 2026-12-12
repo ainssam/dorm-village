@@ -1,3 +1,4 @@
+import {KEEPSAKES} from '../village/keepsakes.js';
 import {KART_ROOM,KART_ENTRANCE} from '../amusement/kart-layout.js';
 import {harborWorldPoint,airportWorldPoint} from './main-island-layout.js';
 import {LOOKOUT,LOOKOUT_SEAT} from '../island-connections/layout.js';
@@ -31,7 +32,9 @@ const portal=(id,at,label,roomId,spawnId)=>({id,at,label,radius:.95,type:'portal
 const outdoorCamera={position:[5.5,9.5,15],target:[0,.35,0],span:10};
 export const SLOTS={
  'home.shelf-left':{label:'왼쪽 선반',x:-2.35,y:1.04,z:-2.55},
+ 'home.stand-left':{label:'왼쪽 낮은 장',x:-1.18,y:.59,z:-2.55},
  'home.table':{label:'가운데 탁자',x:0,y:.76,z:-2.5},
+ 'home.stand-right':{label:'오른쪽 낮은 장',x:1.18,y:.59,z:-2.55},
  'home.shelf-right':{label:'오른쪽 선반',x:2.35,y:1.04,z:-2.55}
 };
 export const ROOMS={
@@ -79,6 +82,7 @@ for(const id of ['park','playground']){const xs=OUTDOOR_SHORES[id].map(p=>p[0]),
 ROOMS.playground.obstacles.push({x:0,z:-7.1,hx:6.6,hz:.08});
 ROOMS.homeKitchen.interactables.push({id:'homeKitchen.fish-cooking',type:'fishCooking',mode:'home',at:{x:2,z:-.75},radius:.8,label:'잡은 물고기로 요리하기'});
 ROOMS.homeKitchen.interactables.push({id:'homeKitchen.apple-keepsakes',type:'gatheredKitchen',at:{x:-2,z:-.75},radius:.8,label:'수확한 사과로 주스·잼 장식 만들기'});
+for(const id of ['home.stand-left','home.stand-right']){const {x,z}=SLOTS[id];ROOMS.home.obstacles.push({x,z,hx:.43,hz:.35});}
 ROOMS.home.obstacles.push({x:-3.30,z:-1.55,hx:.39,hz:.365},{x:3.25,z:1.9,hx:.22,hz:.22});
 ROOMS.home.interactables.push({id:'home.photo-wall',type:'villageTool',tool:'photoWall',at:{x:1.35,z:1.0},radius:.85,label:'벽에 걸린 사진 액자 정리'});
 
@@ -111,6 +115,6 @@ for(const [id,l]of Object.entries(LESSONS).filter(([id])=>id!=='sports'))ROOMS[l
 ROOMS.science.obstacles.push({x:.4,z:-3.56,hx:.92,hz:.44});
 
 export const STAR_IDS=Object.values(ROOMS).flatMap(r=>r.collectibles.map(s=>s.id));
-export const ITEM_LABELS={...Object.fromEntries(Object.entries(FISH_PLATTERS).map(([id,r])=>[id,r.label])),'plant':'작은 화분','picture-frame':'도름이 액자','star-lamp':'별등','flower-vase':'들꽃 꽃병','flower-wreath':'꽃 리스','apple-juice':'사과 주스 트레이','apple-jam':'사과잼 병','shell-frame':'조개 액자','leaf-frame':'낙엽 액자'};
+export const ITEM_LABELS={...Object.fromEntries(Object.entries(FISH_PLATTERS).map(([id,r])=>[id,r.label])),'plant':'작은 화분','picture-frame':'도름이 액자','star-lamp':'별등','flower-vase':'들꽃 꽃병','flower-wreath':'꽃 리스','apple-juice':'사과 주스 트레이','apple-jam':'사과잼 병','shell-frame':'조개 액자','leaf-frame':'낙엽 액자',...Object.fromEntries(Object.entries(KEEPSAKES).map(([id,item])=>[id,item.label]))};
 export function safeLocation(location){const roomId=location?.roomId,spawnId=location?.spawnId;return typeof roomId==='string'&&typeof spawnId==='string'&&Object.hasOwn(ROOMS,roomId)&&Object.hasOwn(ROOMS[roomId].spawns,spawnId)?{roomId,spawnId}:{roomId:'classroom',spawnId:'start'};}
 export function mapDestination(roomId){return typeof roomId==='string'&&Object.hasOwn(ROOMS,roomId)?{roomId,spawnId:ROOMS[roomId].mapSpawnId}:null;}

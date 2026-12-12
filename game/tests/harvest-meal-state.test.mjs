@@ -20,7 +20,7 @@ function memoryStorage(entries){const map=new Map(Object.entries(entries??{}));l
 const photoBytes=JSON.stringify({version:1,images:{photo_harvest01:'data:image/jpeg;base64,/9j/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'}});
 
 for(const [recipe,material,season]of bowls)test(`${recipe}: one harvest makes two bowls, eating and sharing consume separately, then harvest repeats`,()=>{
- let p=initialProgress();assert.equal(p.schemaVersion,7);assert.equal(FOOD_DRINK_IDS.includes(recipe),false,'a bowl is not a cup drink');p=harvest(p,material,season);assert.equal(materialBag(p)[material],2);
+ let p=initialProgress();assert.equal(p.schemaVersion,8);assert.equal(FOOD_DRINK_IDS.includes(recipe),false,'a bowl is not a cup drink');p=harvest(p,material,season);assert.equal(materialBag(p)[material],2);
  const untouched=Object.fromEntries(bowls.filter(x=>x[1]!==material).map(x=>[x[1],materialBag(p)[x[1]]]));
  p=prepare(p,recipe,{cost:0,material:'apple',quantity:99});assert.equal(materialBag(p)[material],1,'caller fields cannot change fixed cost or output');assert.equal(cafeFoodBag(p)[recipe],1);
  p=prepare(p,recipe);assert.equal(materialBag(p)[material],0);assert.equal(cafeFoodBag(p)[recipe],2);
@@ -45,14 +45,14 @@ test('the same last bowl cannot be consumed by simultaneous self and friend acti
 });
 
 for(const version of [5,6])test(`frozen v${version} upgrades without changing old food, harvests, photos, gift letters or costs`,()=>{
- const old=legacy(version),raw=JSON.stringify(old),migrated=migrateProgress(old);assert.equal(migrated.valid,true);assert.equal(migrated.state.schemaVersion,7);assert.equal(JSON.stringify(old),raw,'migration does not mutate the old record');
+ const old=legacy(version),raw=JSON.stringify(old),migrated=migrateProgress(old);assert.equal(migrated.valid,true);assert.equal(migrated.state.schemaVersion,8);assert.equal(JSON.stringify(old),raw,'migration does not mutate the old record');
  const p=migrated.state;for(const [recipe]of bowls){assert.equal(p.cafeFood.made[recipe],0);assert.equal(p.cafeFood.consumed[recipe],0);}
  for(const field of ['packed','made','consumed'])for(const [id,n]of Object.entries(old.cafeFood[field]))assert.equal(p.cafeFood[field][id],n);
  for(const key of ['revision','savedAt','produce','village','ownedItemIds','settings','placements'])assert.deepEqual(p[key],old[key],key);
  for(const [id,node]of Object.entries(old.gathering.nodes))assert.deepEqual(p.gathering.nodes[id],node);
  assert.equal(materialBag(p).apple,1,'six apples minus jam3 and old juice2');assert.equal(materialBag(p).strawberry,2,'four berries minus old drink2');assert.equal(materialBag(p).peach,0);assert.equal(materialBag(p).tomato,2);assert.equal(materialBag(p).pumpkin,4);assert.equal(materialBag(p).leafy,2);
  const meal=prepare(p,'tomatoBowl');assert.equal(materialBag(meal).tomato,1);for(const key of ['apple','strawberry','peach','autumnLeaf'])assert.equal(materialBag(meal)[key],materialBag(p)[key]);assert.deepEqual(meal.village,old.village);
- const storage=memoryStorage({[SAVE_KEY]:raw,[PHOTO_STORE_KEY]:photoBytes}),loaded=loadSave(storage);assert.equal(loaded.status,'migrated');assert.equal(loaded.needsUpgrade,true);const saved=commitSave(storage,loaded.state,loaded);assert.equal(saved.status,'saved');assert.equal(saved.savedState.revision,48);assert.equal(loadSave(storage).state.schemaVersion,7);assert.equal(storage.getItem(PHOTO_STORE_KEY),photoBytes);assert.deepEqual(saved.savedState.village,old.village);
+ const storage=memoryStorage({[SAVE_KEY]:raw,[PHOTO_STORE_KEY]:photoBytes}),loaded=loadSave(storage);assert.equal(loaded.status,'migrated');assert.equal(loaded.needsUpgrade,true);const saved=commitSave(storage,loaded.state,loaded);assert.equal(saved.status,'saved');assert.equal(saved.savedState.revision,48);assert.equal(loadSave(storage).state.schemaVersion,8);assert.equal(storage.getItem(PHOTO_STORE_KEY),photoBytes);assert.deepEqual(saved.savedState.village,old.village);
 });
 
 test('historical v5/v6 formats reject disguised new food keys and non-own/excess fields',()=>{
@@ -72,13 +72,13 @@ test('upgrading cannot erase the original main/photos when backup or main writes
 });
 
 test('backup recovery, second-writer blocking, and future schema protection preserve bytes',()=>{
- const old=JSON.stringify(legacy(5)),storage=memoryStorage({[SAVE_KEY]:'broken json',[BACKUP_KEY]:old,[PHOTO_STORE_KEY]:photoBytes});const recovered=loadSave(storage);assert.equal(recovered.status,'recovered');assert.equal(recovered.needsUpgrade,true);assert.equal(recovered.state.schemaVersion,7);assert.deepEqual(recovered.state.village,legacy(5).village);
+ const old=JSON.stringify(legacy(5)),storage=memoryStorage({[SAVE_KEY]:'broken json',[BACKUP_KEY]:old,[PHOTO_STORE_KEY]:photoBytes});const recovered=loadSave(storage);assert.equal(recovered.status,'recovered');assert.equal(recovered.needsUpgrade,true);assert.equal(recovered.state.schemaVersion,8);assert.deepEqual(recovered.state.village,legacy(5).village);
  const readOnly=loadSave(storage,{writerReady:false}),before=[...storage.map];assert.equal(readOnly.blocked,true);assert.equal(commitSave(storage,readOnly.state,readOnly).status,'blocked');assert.deepEqual([...storage.map],before);
- for(const key of [SAVE_KEY,BACKUP_KEY]){const future=JSON.stringify({...initialProgress(),schemaVersion:8}),s=memoryStorage({[SAVE_KEY]:old,[BACKUP_KEY]:old,[key]:future}),base=loadSave(s),snapshot=[...s.map];assert.equal(base.status,'future-version');assert.equal(base.blocked,true);assert.equal(commitSave(s,base.state,base).status,'blocked');assert.deepEqual([...s.map],snapshot);}
+ for(const key of [SAVE_KEY,BACKUP_KEY]){const future=JSON.stringify({...initialProgress(),schemaVersion:9}),s=memoryStorage({[SAVE_KEY]:old,[BACKUP_KEY]:old,[key]:future}),base=loadSave(s),snapshot=[...s.map];assert.equal(base.status,'future-version');assert.equal(base.blocked,true);assert.equal(commitSave(s,base.state,base).status,'blocked');assert.deepEqual([...s.map],snapshot);}
 });
 
 test('pre-food v1–v4 shapes still migrate to zero new food counters without losing their village keepsakes',()=>{
- for(const version of [1,2,3,4]){const old=legacy(5);old.schemaVersion=version;delete old.cafeFood;delete old.produce;if(version===1){delete old.gathering;old.ownedItemIds=old.ownedItemIds.filter(id=>id!=='apple-jam');}if(version<3)delete old.fishing;else if(version===3){delete old.fishing.consumed;delete old.fishing.meals;delete old.fishing.firstCatch;}const result=migrateProgress(old);assert.equal(result.valid,true,`version ${version}`);assert.equal(result.state.schemaVersion,7);assert.deepEqual(result.state.village,old.village);assert.equal(result.state.revision,47);for(const [recipe]of bowls){assert.equal(result.state.cafeFood.made[recipe],0);assert.equal(result.state.cafeFood.consumed[recipe],0);}assert.ok(Object.values(result.state.cafeFood.made).every(n=>n===0));assert.ok(Object.values(result.state.produce.nodes).every(n=>n.harvests===0));}
+ for(const version of [1,2,3,4]){const old=legacy(5);old.schemaVersion=version;delete old.cafeFood;delete old.produce;if(version===1){delete old.gathering;old.ownedItemIds=old.ownedItemIds.filter(id=>id!=='apple-jam');}if(version<3)delete old.fishing;else if(version===3){delete old.fishing.consumed;delete old.fishing.meals;delete old.fishing.firstCatch;}const result=migrateProgress(old);assert.equal(result.valid,true,`version ${version}`);assert.equal(result.state.schemaVersion,8);assert.deepEqual(result.state.village,old.village);assert.equal(result.state.revision,47);for(const [recipe]of bowls){assert.equal(result.state.cafeFood.made[recipe],0);assert.equal(result.state.cafeFood.consumed[recipe],0);}assert.ok(Object.values(result.state.cafeFood.made).every(n=>n===0));assert.ok(Object.values(result.state.produce.nodes).every(n=>n.harvests===0));}
 });
 
 test('failed production or consumption writes keep the reloadable quantities; retry commits only one cost',()=>{

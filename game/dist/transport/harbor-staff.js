@@ -1,6 +1,7 @@
 import {createTransportStaff,poseTransportStaff,disposeTransportStaff} from '../residents/transport-staff.js';
 export const HARBOR_GUIDE=Object.freeze({id:'harbor-seal',x:24.2,y:.05,z:12.45,yaw:Math.PI,radius:.70});
 const target=Object.freeze({id:'resident.harbor-seal',type:'resident',residentId:'harbor-seal',at:{x:24.2,z:10.8},radius:.72,requiresClearApproach:true,label:'물범 안내원과 이야기하기',name:'물범 안내원',role:'마을 항구 안내',text:'나무 부두의 배를 타면 고요한 천문대 섬에 갈 수 있어요. 돌아오는 배도 같은 부두에 내려줘요. 등대 앞 의자에서는 잠시 앉아 바다를 바라봐요.'});
+export {target as HARBOR_GREETING};
 /** Nearby-only optional actor. The boat's readiness never depends on this load. */
 export function createHarborStaff({root,load=()=>createTransportStaff('harbor-seal')}={}){
  let alive=true,generation=0,pending=null,model=null,wanted=false,failed=false,time=0,updates=0,lastDistance=Infinity,appeared=false,selected=true;

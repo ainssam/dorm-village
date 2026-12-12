@@ -1,0 +1,77 @@
+/* The two close controls stay outside the part that changes after a reply. */
+#modal.friend-dialogue{
+ --friend-green:#285d4d;
+ width:min(492px,calc(100vw - 24px));
+ max-height:calc(100dvh - 24px);
+ padding:22px 24px 20px;
+ border:1px solid #d0d9c4;
+ border-radius:24px;
+ background:#fffbf2;
+ color:#243f38;
+ word-break:keep-all;
+ overflow-wrap:anywhere;
+}
+.friend-dialogue .friend-intro{
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr) auto;
+ align-items:center;
+ gap:12px;
+}
+.friend-dialogue .friend-intro img{
+ border-radius:50%;
+ object-fit:contain;
+ background:linear-gradient(160deg,#e6f2dc,#f9e8c8);
+ border:1px solid #dee3cd;
+}
+.friend-dialogue .friend-intro h2{margin:2px 0 0;line-height:1.24;font-size:22px}
+.friend-dialogue .friend-intro .map-eyebrow{display:block;color:#4f6b60;font-size:13px}
+.friend-dialogue .friend-intro .modal-x{float:none;align-self:start;margin:-7px -7px 0 0;min-height:44px;min-width:44px}
+.friend-dialogue .friend-stage{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0 10px;font-size:14px;color:var(--friend-green)}
+.friend-dialogue .friend-stage span{color:#b35249;letter-spacing:2px;font:600 17px/1.2 system-ui}
+.friend-dialogue .friend-stage i{font-style:normal;color:#b78377}
+.friend-dialogue .friend-stage small{margin-left:auto;font-size:13px;color:#566d63}
+.friend-dialogue .friend-bubble{padding:15px 16px;border-radius:5px 18px 18px 18px;background:#e6f0e2}
+.friend-dialogue .friend-line{font-size:17px;font-weight:600;line-height:1.5;color:#234738;margin:0}
+.friend-dialogue .friend-memory,.friend-dialogue .friend-answer{color:#3b6052;margin:0 0 8px;font-size:15px;line-height:1.53}
+.friend-dialogue .friend-answer{font-size:14px;font-weight:600}
+.friend-dialogue .friend-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.friend-dialogue button[data-friend-choice]{
+ min-width:0;min-height:48px;
+ padding:9px 10px;font-size:15px;
+ color:#315343;background:#fffcf5;border:1px solid #a0bca5;
+ border-radius:14px;box-shadow:0 2px 0 #bcd2b9;
+}
+.friend-dialogue button[data-friend-choice]:hover:not(:disabled){background:white;border-color:#38836b}
+.friend-dialogue [data-friend-share],.friend-dialogue .friend-gift,.friend-dialogue .friend-shared{
+ display:grid;grid-template-columns:54px minmax(0,1fr);
+ align-items:center;text-align:left;
+ gap:12px;width:100%;padding:8px 12px;margin-top:12px;
+ font-size:16px;line-height:1.45;
+ color:var(--friend-green);background:#fbfaf2;border:1px solid #bccbad;
+ border-radius:15px;box-shadow:none;
+}
+.friend-dialogue .friend-shared{font-size:14px;border:0;background:transparent;padding:4px 2px}
+.friend-dialogue .friend-shared p,.friend-dialogue .friend-secret p{font-size:15px;line-height:1.52;margin:4px 0 0}
+.friend-dialogue .friend-gift{background:#fff0cf;border-color:#d9bd78;color:#644518}
+.friend-dialogue .friend-gift small,.friend-dialogue [data-friend-share] small{display:block;margin-top:2px;font-size:14px;font-weight:500}
+.friend-dialogue .friend-gift:hover,.friend-dialogue [data-friend-share]:hover:not(:disabled){border-color:#418468}
+.friend-dialogue .friend-link,.friend-dialogue .friend-secret summary{display:block;padding:10px 0 6px;min-height:44px;text-align:left;color:var(--friend-green);border:0;background:none;text-decoration:underline;text-underline-offset:4px;box-shadow:none;font-size:15px;cursor:pointer}
+.friend-dialogue .friend-secret summary{display:list-item;font-weight:600}
+.friend-dialogue .friend-status{font-size:15px;color:#863c21;line-height:1.6;margin:9px 0}
+.friend-dialogue .friend-hint{font-size:14px;margin:10px 0 0;line-height:1.5;color:#526e61}
+.friend-dialogue .resident-dialogue{font-size:14px;line-height:1.65;color:#53665d;border-top:1px solid #d8decf;padding-top:12px;margin:14px 0 0}
+.friend-dialogue .modal-actions{margin-top:14px}
+.friend-dialogue button:disabled{opacity:.64}
+@media(max-width:480px),(max-height:540px){
+ #modal.friend-dialogue{padding:16px 15px;max-height:calc(100dvh - 16px);border-radius:18px}
+ .friend-dialogue .friend-intro{gap:9px}
+ .friend-dialogue .friend-intro img{width:58px;height:58px}
+ .friend-dialogue .friend-intro h2{font-size:20px}
+ .friend-dialogue .friend-bubble{padding:13px 12px}
+ .friend-dialogue .friend-choices{gap:7px}
+ .friend-dialogue button[data-friend-choice]{font-size:15px;padding:8px 5px}
+ .friend-dialogue .friend-line{font-size:16px}
+ .friend-dialogue .friend-stage{gap:6px}
+ .friend-dialogue .friend-stage small{font-size:12px}
+ .friend-dialogue .friend-stage span{font-size:15px;letter-spacing:1px}
+}

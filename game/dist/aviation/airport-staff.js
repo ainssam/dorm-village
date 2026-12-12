@@ -1,6 +1,7 @@
 import {createTransportStaff,poseTransportStaff,disposeTransportStaff} from '../residents/transport-staff.js';
 export const AIRPORT_GUIDE=Object.freeze({id:'airport-sugar-glider',x:19.4,y:.05,z:-11.6,yaw:Math.PI/2,radius:.70});
 const target=Object.freeze({id:'resident.airport-sugar-glider',type:'resident',residentId:'airport-sugar-glider',at:{x:21,z:-11.6},radius:.72,requiresClearApproach:true,label:'슈가글라이더 안내원과 이야기하기',name:'슈가글라이더 안내원',role:'마을 비행장 안내',text:'밝은 길을 따라 작은 비행기에 오르면 구름성 놀이섬에 갈 수 있어요. 자리에 앉은 뒤 출발을 눌러요. 비행장 벤치에서는 쉬고 있는 비행기를 바라볼 수 있어요.'});
+export {target as AIRPORT_GREETING};
 /** Nearby-only optional actor. The plane's readiness never depends on this load. */
 export function createAirportStaff({root,load=()=>createTransportStaff('airport-sugar-glider')}={}){
  let alive=true,generation=0,pending=null,model=null,wanted=false,failed=false,time=0,updates=0,lastDistance=Infinity,appeared=false,selected=true;

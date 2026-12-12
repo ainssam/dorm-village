@@ -9,7 +9,7 @@ import {loadSave,commitSave,SAVE_KEY,BACKUP_KEY,LEGACY_SAVE_KEY} from '../dist/s
 // invent older shapes. npm test needs no Git history, VM flags, or external data.
 const fixture=JSON.parse(readFileSync(new URL('./fixtures/harvest-legacy-boundaries.json',import.meta.url),'utf8'));
 const bowls=['tomatoBowl','pumpkinBowl','leafyBowl'];
-function expectedSeven(old){const p=structuredClone(old);p.schemaVersion=7;for(const id of bowls){p.cafeFood.made[id]=0;p.cafeFood.consumed[id]=0;}return p;}
+function expectedEight(old){const p=structuredClone(old);p.schemaVersion=8;p.friends={};p.walk={day:null,itemId:null,moment:null,earned:[],memories:[]};p.homePalette='sage';p.otherRoom=null;for(const id of bowls){p.cafeFood.made[id]=0;p.cafeFood.consumed[id]=0;}return p;}
 function storageOf(entries){const values=new Map(Object.entries(entries));let rejected=null;return{values,rejectNext:key=>{rejected=key;},getItem:key=>values.get(key)??null,setItem(key,value){if(key===rejected){rejected=null;throw new Error('storage write fixture');}values.set(key,value);},removeItem:key=>values.delete(key)};}
 
 test('historical compatibility fixture records its pinned source and version-specific shapes',()=>{
@@ -19,7 +19,7 @@ test('historical compatibility fixture records its pinned source and version-spe
 });
 
 for(const c of fixture.cases)test(`pinned v${c.version} compatibility structure preserves every original normalized field through load and upgrade`,()=>{
- const input=structuredClone(c.input),before=JSON.stringify(input),expected=expectedSeven(c.expectedSchema6),result=migrateProgress(input);assert.equal(result.valid,true);assert.deepEqual(result.state,expected);assert.equal(validateProgress(result.state).valid,true);assert.equal(JSON.stringify(input),before);
+ const input=structuredClone(c.input),before=JSON.stringify(input),expected=expectedEight(c.expectedSchema6),result=migrateProgress(input);assert.equal(result.valid,true);assert.deepEqual(result.state,expected);assert.equal(validateProgress(result.state).valid,true);assert.equal(JSON.stringify(input),before);
  const key=c.version===1?LEGACY_SAVE_KEY:SAVE_KEY,storage=storageOf({[key]:before}),loaded=loadSave(storage);assert.equal(loaded.status,'migrated');assert.equal(loaded.needsUpgrade,true);assert.equal(loaded.fromLegacy===true,c.version===1);assert.deepEqual(loaded.state,expected);
  const saved=commitSave(storage,loaded.state,loaded);assert.equal(saved.status,'saved');assert.equal(saved.savedState.revision,expected.revision+1);assert.deepEqual(saved.savedState,{...expected,revision:expected.revision+1,savedAt:saved.savedState.savedAt});
  const reloaded=loadSave(storage);assert.equal(reloaded.status,'loaded');assert.equal(reloaded.needsUpgrade,false);assert.deepEqual(reloaded.state,saved.savedState);
@@ -28,7 +28,7 @@ for(const c of fixture.cases)test(`pinned v${c.version} compatibility structure 
 
 test('v1-v4 upgrades preserve their source bytes on main/backup failure and recover from the returned baseline',()=>{
  for(const c of fixture.cases)for(const failedKey of [BACKUP_KEY,SAVE_KEY]){
-  const key=c.version===1?LEGACY_SAVE_KEY:SAVE_KEY,raw=JSON.stringify(c.input),storage=storageOf({[key]:raw}),loaded=loadSave(storage),expected=expectedSeven(c.expectedSchema6);storage.rejectNext(failedKey);
+  const key=c.version===1?LEGACY_SAVE_KEY:SAVE_KEY,raw=JSON.stringify(c.input),storage=storageOf({[key]:raw}),loaded=loadSave(storage),expected=expectedEight(c.expectedSchema6);storage.rejectNext(failedKey);
   const failed=commitSave(storage,loaded.state,loaded);assert.equal(failed.status,'failed',`v${c.version} ${failedKey}`);assert.equal(storage.getItem(key),raw,'original source bytes survive failed adoption');assert.deepEqual(failed.baseline.state,expected);
   const adopted=commitSave(storage,failed.baseline.state,failed.baseline);assert.equal(adopted.status,'saved');assert.deepEqual(loadSave(storage).state,adopted.savedState);assert.deepEqual(adopted.savedState,{...expected,revision:expected.revision+1,savedAt:adopted.savedState.savedAt});
  }
