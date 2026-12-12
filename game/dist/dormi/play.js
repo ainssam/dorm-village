@@ -178,7 +178,7 @@ function mountFind(ui,ctx,poses) {
 export function mountPlay(root,ctx){
   if(ctx.mode==='find')return withPortraits(root,ctx,[0,1,3,5],poses=>mountFind(boardUI(root,ctx.mode),ctx,poses));
   const ui=boardUI(root,ctx.mode);
-  const fromBook=scenes.map(({id,title})=>({id,title,image:painting(id)}));
+  const fromBook=(ctx.mode==='puzzle'?scenes.slice(0,20):scenes).map(({id,title})=>({id,title,image:painting(id)}));
   const season=fromBook.findIndex(scene=>scene.id===ctx.initialScene);
   if(season>0)fromBook.unshift(...fromBook.splice(season,1));
   // Deliberately exclude remote links and arbitrary SVG from the personal album.

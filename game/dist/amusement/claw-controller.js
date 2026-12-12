@@ -6,9 +6,9 @@ const directions={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]},codes={ArrowLeft
 // with it, so pausing or re-opening a delivered prize cannot award it twice.
 const receipts=new WeakMap();
 const prizeNames={'round-bear':'곰돌이','long-ear-bunny':'토끼','pocket-star':'별'};
-function delivery(machine,a,getPlush,onPlush){
+function delivery(machine,a,getPlush,onPlush,opening){
  let round=receipts.get(machine);
- if(!round||(a.phase==='aim'&&round.done)){
+ if(!round||(a.phase==='aim'&&(round.done||opening))){
   round={bonus:getPlush(),done:false,saved:false};
   receipts.set(machine,round);
  }
@@ -28,8 +28,9 @@ export function createClawController({stage,getPlush=()=>null,onPlush=()=>false,
  function clear(s){s.keys.clear();s.pointers.clear();resetStick(s);s.machine.model.setInput(0,0);clearInput();}
  function close(s=live){if(!s||live!==s)return;live=null;clear(s);s.machine.model.pause();for(const[n,t,f,o]of s.listeners)n?.removeEventListener(t,f,o);try{s.view.dispose?.();}finally{s.root.remove();stage.classList.remove('claw-open');doc.body?.classList.remove('claw-open');onActive(false);if(!doc.hidden)doc.querySelector?.('#scene')?.focus?.({preventScroll:true});}}
  function render(s){if(!current(s))return;const a=s.machine.model.snapshot(),$=q=>s.root.querySelector(q),aim=a.phase==='aim'&&!a.paused;
-  const {bonus,saved}=delivery(s.machine,a,getPlush,onPlush);
+  const {bonus,saved}=delivery(s.machine,a,getPlush,onPlush,!('bonus' in s));
   if(s.bonus!==bonus){
+   s.machine.showPlush?.(bonus?.id);
    const badge=$('[data-claw-plush]');
    badge.hidden=!bonus;
    if(bonus){badge.src=bonus.image;badge.alt=bonus.title;}
@@ -46,7 +47,8 @@ export function createClawController({stage,getPlush=()=>null,onPlush=()=>false,
     icon.hidden=!won;
    }
   }
-  const target=aim?prizeNames[s.machine.model.aimedAt?.()]:null;
+  const aimed=aim?s.machine.model.aimedAt?.():null;
+  const target=aimed==='round-bear'&&bonus?bonus.title:prizeNames[aimed];
   s.root.dataset.aimed=target?'yes':'no';
   const hint=target?target+' 위예요! 지금 집게를 내려요':bonus?'아무 인형이나 잡으면 '+bonus.title+' 선물!':'인형 위에 집게를 맞춘 뒤 내려 보세요';
   const caught=!bonus?'인형이 앞쪽 받침에 도착했어요!':saved?bonus.title+' 인형을 보물책에 담았어요!':'인형을 잡았지만 보물책에 저장하지 못했어요';

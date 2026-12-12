@@ -7,8 +7,8 @@ import {scenes} from '../dist/dormi/art-scenes.js';
 import {markSegment,traceSteps} from '../dist/dormi/art-trace.js';
 import {outfitLabels,outfitPoses,restoreSpiral} from '../dist/dormi/art-outfit.js';
 
-test('twelve colouring pages have a distinct ink tile and a full-colour example',()=>{
- assert.equal(scenes.length,12);
+test('twenty-four colouring pages have a distinct ink tile and a full-colour example',()=>{
+ assert.equal(scenes.length,24);
  assert.deepEqual(scenes.map(s=>s.id),pictureIDs);
  const tiles=new Set(),files=new Set();
  for(const {id,title} of scenes){
@@ -20,7 +20,7 @@ test('twelve colouring pages have a distinct ink tile and a full-colour example'
    files.add(name);tiles.add(name+'-'+index);
   }
  }
- assert.equal(tiles.size,24);assert.equal(files.size,6);
+ assert.equal(tiles.size,48);assert.equal(files.size,12);
  for(const name of files){
   const bytes=readFileSync(new URL(pictureURL(name)));
   assert.equal(bytes.toString('ascii',0,4),'RIFF');

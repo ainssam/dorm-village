@@ -1,13 +1,13 @@
 // Each route retains the map's spawn and collision checks.
 export const games={
- color:['도름이 색칠공부','미술실','art','art.dormi-color','열두 장의 그림에 내 색을 입혀요','spring'],
+ color:['도름이 색칠공부','미술실','art','art.dormi-color','24장의 그림에 내 색을 입혀요','spring'],
  trace:['도름이 따라 그리기','미술실','art','art.dormi-trace','동그란 몸부터 꼬불머리까지','studio'],
  puzzle:['도름이 퍼즐','우리 집 놀이방','homePlayroom','homePlayroom.dormi-puzzle','내 그림도 퍼즐이 돼요','friends'],
  find:['숨은 도름이 찾기','별숲 도서관','library','library.shelf.0.books','오늘은 어디에 숨었을까?','library'],
  plush:['도름이 인형 뽑기','구름성 놀이섬','amusementIsland','amusementIsland.claw','인형을 뽑고 침대에 놓아요','ride'],
  cookie:['도름이 쿠키 공방','베이커리','bakeryCafe','bakeryCafe.table','굽고 꾸며서 친구에게 선물해요','baker'],
  strip:['도름이 네 컷','찰칵 사진관','photoStudio','photoStudio.table','내 사진 네 장과 스티커 한 줌','party'],
- postcard:['나만의 그림엽서','마음 우체국','postOffice','postOffice.table','그림을 보내고 답장을 받아요','autumn'],
+ postcard:['나만의 그림엽서','마음 우체국','postOffice','postOffice.table','엽서 16종을 꾸미고 답장도 받아요','autumn'],
  stars:['별빛 도름이','천문대 섬','observatoryIsland','observatoryIsland.telescope','밤하늘에 별을 이어요','space'],
  butterfly:['꼬불머리에 나비가!','바람 공원','park','park.flowers','나비에게 길을 그려 주세요','spring'],
  pixel:['한 칸씩 픽셀 그림','우리 집 컴퓨터방','homeStudy','homeStudy.code','작은 네모로 찍는 도름이','sleep'],

@@ -13,9 +13,15 @@ export function pocketStore(storage,canWrite){
   const raw=storage.getItem(BOOK_KEY);
   if(raw===null)return {plush:[],bed:null,gifts:{}};
   const p=JSON.parse(raw);
-  if(!Array.isArray(p?.plush)||!p.plush.every(validKey)||!(p.bed===null||p.plush.includes(p.bed))||
+  if((p?.stamps!==undefined&&(!Array.isArray(p.stamps)||!p.stamps.every(validKey)))||!Array.isArray(p?.plush)||!p.plush.every(validKey)||!(p.bed===null||p.plush.includes(p.bed))||
     !p.gifts||typeof p.gifts!=='object'||Array.isArray(p.gifts))throw Error('InvalidPocket');
   return p;
+ }
+ // Old saves have no stamps. Keep the stamp ledger independent of gallery deletions.
+ function addStamps(p,ids){
+  if(!ids.every(validKey))return false;
+  p.stamps=[...new Set([...(p.stamps||[]),...ids])];
+  return true;
  }
  function update(change){
   try{
@@ -28,7 +34,9 @@ export function pocketStore(storage,canWrite){
   current(){try{return read();}catch{return {plush:[],bed:null,gifts:{},error:true};}},
   win:id=>update(p=>{if(!validKey(id)||p.plush.includes(id))return false;p.plush.push(id);p.bed??=id;return true;}),
   display:id=>update(p=>{if(id!==null&&!p.plush.includes(id))return false;p.bed=id;return true;}),
-  gift:(friend,kind,day)=>update(p=>{if(!validKey(friend)||!['cookie','postcard'].includes(kind))return false;p.gifts[friend]={kind,day};return true;}),
+  record:ids=>update(p=>addStamps(p,ids)),
+  gift:(friend,kind,day,cardId=null)=>update(p=>{if(!validKey(friend)||!['cookie','postcard'].includes(kind))return false;if(cardId!==null&&(kind!=='postcard'||!validKey(cardId)||!cardId.startsWith('card-')||!addStamps(p,[cardId])))return false;
+   p.gifts[friend]=cardId?{kind,day,cardId}:{kind,day};return true;}),
   clear(){try{if(!canWrite())return false;storage.removeItem(BOOK_KEY);return true;}catch{return false;}}
  };
 }

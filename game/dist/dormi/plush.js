@@ -12,7 +12,9 @@ const patterns = [
  ['blossom','벚꽃','spring'], ['melon','수박','summer'], ['acorn','도토리','autumn'], ['snow','눈사람','winter'],
  ['hello','안녕'], ['heart','하트'], ['nap','낮잠'], ['smile','활짝 웃는'],
  ['space','우주인'], ['baker','제빵사'], ['scout','탐험가'], ['pajamas','잠옷'],
- ['angel','천사'], ['santa','산타','winter'], ['ribbon','리본'], ['sprout','새싹','spring']
+ ['angel','천사'], ['santa','산타','winter'], ['ribbon','리본'], ['sprout','새싹','spring'],
+ ['daisy','꽃장식','spring'], ['sit','앉은'], ['chef','요리사'], ['sailor','뱃사람','summer'],
+ ['painter','화가'], ['reader','독서','autumn'], ['bee','꿀벌','summer'], ['moon','초승달']
 ];
 
 function stitch(kind,{oval,cord,patch}){
@@ -46,11 +48,21 @@ function stitch(kind,{oval,cord,patch}){
   for(const s of sides)for(let i=0;i<3;i++)
    oval(s*(31-i*1.6),40-i*7,-4,7,18-i*2,5,'#fff0be',-s*(47+i*10));
  }
+ if(kind==='bee')for(const s of sides){
+  oval(s*30,47,-8,10,18,5,'#ceeaf7',-s*45);
+  oval(s*30,32,-8,9,16,5,sky,-s*75);
+ }
+ if(kind==='sit'){
+  oval(0,5,0,37,5,25,teal);
+  oval(0,8,0,36,5,24,mint);
+ }
  // Coil, short legs, mitten arms and a pale inset for the embroidered face.
  cord([[-7,73,0],[-12,80,0],[-11,89,0],[-4,95,0],[6,95,0],[13,90,0],[14,83,0],[9,78,0],[2,78,0],[-2,83,0],[1,87,0],[5,87,0],[6,84,0]],3.1,curl);
  for(const s of sides){
-  oval(s*13,9,8,10.5,9,14,ivory,-s*8);
-  oval(s*13,8,20,6,4,2,face,-s*8);
+  if(kind!=='sit'){
+   oval(s*13,9,8,10.5,9,14,ivory,-s*8);
+   oval(s*13,8,20,6,4,2,face,-s*8);
+  }
   const wave=s<0&&['hello','smile'].includes(kind);
   oval(s*(wave?32:29),wave?45:32,3,8,15,10,ivory,(wave?-42:31)*s);
  }
@@ -59,7 +71,7 @@ function stitch(kind,{oval,cord,patch}){
  for(const s of sides){
   oval(14*s,46,25,2.9,1.5,1,blush);
   const x=9*s;
-  if(['nap','pajamas','smile'].includes(kind)){
+  if(['nap','pajamas','smile','moon'].includes(kind)){
    const happy=kind==='smile';
    cord([[x-3,51,25.6],[x,happy?53.6:49.5,26.6],[x+3,51,25.6]],1.05,ink);
   }else{
@@ -157,6 +169,84 @@ function stitch(kind,{oval,cord,patch}){
    oval(25,82,9,5,9,3,leaf,-55);
    flower(12,28,23,6,ivory);
    break;
+  case 'daisy':
+   // The little blue butterfly from the park rests among the daisies.
+   for(const s of sides){
+    oval(19*s,68,12,6,12,5,leaf,-50*s);
+    flower(18*s,71,16,10,ivory);
+    flower(27*s,63,16,6,'#ffe18b');
+    oval(6*s,30,25,5,7,3,sky,-35*s);
+    oval(5*s,22,25,4,4,3,denim,22*s);
+   }
+   oval(0,27,27,2,6,2,curl);
+   break;
+  case 'sit':
+   for(const s of sides){
+    oval(17*s,14,16,12,13,13,ivory,-18*s);
+    oval(17*s,14,27,7,8,3,face,-18*s);
+    oval(18*s,13,30,4,3,1,blush);
+    for(const i of [-1,0,1])oval(18*s+i*3.2,18-Math.abs(i),30,1.2,1.6,.8,blush);
+   }
+   bow(0,30,24,honey,rose);
+   break;
+  case 'chef':
+   // Pleated toque, cherry-red enamel pot with tiny brass handles.
+   oval(-19,73,14,13,9,8,'#fff1d8',15);
+   for(let i=-1;i<2;i++)oval(-20+i*9,83-Math.abs(i)*3,14,7,8,7,ivory);
+   oval(-18,68,16,14,3,8,berry,12);
+   for(const s of sides)oval(s*18,23,23,5,2.5,3,honey);
+   patch([[-16,28],[16,28],[15,17],[11,13],[-11,13],[-15,17]],25,berry);
+   oval(0,27,26,17,5,5,rose);
+   oval(0,32,26,5,3,3,honey);
+   oval(-10,20,26.5,1.4,3,.9,'#ffb6b1');
+   break;
+  case 'sailor':
+   oval(17,78,13,16,8,9,ivory,-12);
+   oval(17,72,16,14,4,7,denim,-12);
+   star(17,74,24,4);
+   for(const s of sides)patch([[s*3,24],[s*21,34],[s*13,35],[0,29]],24,denim);
+   oval(0,26,26,4,4,3,rose);
+   cord([[0,22,24],[0,14,24]],1.6,honey);
+   cord([[-8,20,24],[-5,16,24],[0,14,24],[5,16,24],[8,20,24]],1.7,honey);
+   break;
+  case 'painter':
+   oval(-20,82,11,2.5,5,2,berry,25);
+   oval(-18,74,12,18,8,10,rose,14);
+   oval(-18,69,12,15,3,9,berry,14);
+   oval(-6,23,24,16,10,5,'#e6b477',-16);
+   for(const [x,y,c] of [[-16,24,rose],[-10,28,honey],[-3,28,teal],[3,23,denim]])
+    oval(x,y,28,2.6,2.4,1.5,c);
+   oval(-11,19,28,3,2,1.5,cocoa);
+   cord([[8,14,22],[21,31,21]],2.2,biscuit);
+   oval(20,30,22,3,4,3,sky,-35);
+   oval(24,35,22,3.4,5,3,teal,-35);
+   break;
+  case 'reader':
+   for(const s of sides){
+    cord(Array.from({length:13},(_,i)=>[9*s+7*Math.cos(i*Math.PI/6),51+7*Math.sin(i*Math.PI/6),27]),1.05,cocoa);
+    patch([[0,29],[s*18,33],[s*18,15],[0,11]],26,teal);
+    patch([[0,31],[s*16,35],[s*16,19],[0,14]],28,'#fff1d4');
+    for(const y of [21,25,29])cord([[s*3,y-2,29],[s*12,y,29]],.55,'#bc9c7e');
+   }
+   cord([[-2,51,27],[0,52,27],[2,51,27]],1,cocoa);
+   patch([[4,32],[8,33],[8,23],[6,25],[4,22]],30,rose);
+   break;
+  case 'bee':
+   for(const s of sides){
+    cord([[17*s,70,9],[20*s,78,9],[26*s,83,8]],1.6,cocoa);
+    oval(26*s,83,8,5,5,5,honey);
+   }
+   oval(0,24,20,19,12,7,honey);
+   for(const y of [21,28])oval(0,y,24,17,2.5,4,cocoa);
+   flower(16,29,26,6,ivory);
+   break;
+  case 'moon':
+   star(-20,69,14,8);star(-30,62,13,4);
+   star(17,34,23,5,lilac);
+   star(-7,31,26,4,lilac);
+   patch([[-9,36],[-16,33],[-20,26],[-19,19],[-15,13],[-8,10],[0,10],
+    [6,13],[10,20],[10,25],[7,20],[1,18],[-5,19],[-10,23],[-12,30]],27,honey);
+   break;
  }
 }
 
@@ -189,8 +279,12 @@ export const plushies=Object.freeze(patterns.map(([kind,label,season])=>Object.f
 
 // Seasonal first, never seasonal-only. Collecting every design needs no
 // date changes, chance rolls or tokens. A full collection is signalled by null.
-export function nextPlush(owned=[],season){
+export function nextPlush(owned=[],season,desiredId){
  const ids=new Set(owned);
+ if(desiredId&&!ids.has(desiredId)){
+  const choice=plushies.find(p=>p.id===desiredId);
+  if(choice)return choice;
+ }
  const month=new Date(Date.now()+9*3600000).getUTCMonth();
  const current=season??['winter','spring','summer','autumn'][Math.floor((month+1)%12/3)];
  return plushies.find(p=>p.season===current&&!ids.has(p.id))??

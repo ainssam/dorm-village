@@ -1,12 +1,8 @@
 import {koreaDay} from './play-model.js';
+import {photos} from './editions.js';
+import {editionPicker} from './editions-picker.js';
 
-const films=[
-  ['peach','살구빛','#ffdbbc','#974a3a'],
-  ['mint','초록 정원','#c4e5cc','#365e54'],
-  ['night','별 헤는 밤','#424b76','#fff2c9'],
-  ['lilac','라일락','#e4dbf2','#655075']
-];
-const stickers=['없음','하트','별','꽃','왕관','리본'];
+const stickers=['없음','하트','별','꽃','왕관','리본','새싹','초승달','물결','도토리','눈송이','음표'];
 
 function sticker(c,id,x,y){
   if(!id)return;
@@ -35,22 +31,38 @@ function sticker(c,id,x,y){
     stamp('M0 7 Q-51 46 -49 0 Q-50 -51 0 -11 Q50 -51 49 0 Q49 46 0 7Z','#fb8d94');
     dot(0,-3,12,'#c96072');
   }
+  if(id===6)stamp('M0 30Q-8 3 -16 2Q-39 6 -39 -24Q-11 -26 0 -8Q8 -38 42 -34Q42 3 11 4L10 30Z','#7ec85e');
+  if(id===7)stamp('M1 -41A40 40 0 1 0 39 12A36 36 0 0 1 1 -41Z','#ffdb73');
+  if(id===8)stamp('M-42 -14Q-21 -34 0 -14T42 -14V16Q21 36 0 16T-42 16Z','#49bce3');
+  if(id===9){
+    stamp('M-29 -12Q-32 29 0 39Q32 28 29 -12Z','#edac49');
+    stamp('M-35 -11Q-32 -33 -7 -33L-5 -43H6L7 -33Q34 -31 36 -11Z','#a7603a');
+  }
+  if(id===10){
+    for(let i=0;i<6;i++){
+      stamp('M0 0L0 -38M-10 -25L0 -15L10 -25','#ffffff');
+      c.rotate(Math.PI/3);
+    }
+    dot(0,0,8,'#7bccf5');
+  }
+  if(id===11)stamp('M-11 7V-36Q12 -20 31 -22Q36 -4 3 -10V21C1 45 -45 42 -36 17Q-29 5 -11 7Z','#9779dc');
   c.restore();
 }
 
-function paintSheet(canvas,frame,images,marks,day){
+function paintSheet(canvas,theme,frame,images,marks,day){
   const c=canvas.getContext('2d');
-  const [,,paper,ink]=films[frame];
+  const {color:paper,ink}=photos[frame];
   c.fillStyle=paper;c.fillRect(0,0,900,988);
+  c.save();c.lineWidth=4;c.strokeStyle=ink;c.globalAlpha=.6;
+  c.setLineDash([[3,15],[15,10],[23,7,5,7]][theme%3]);
+  c.beginPath();c.roundRect(15,15,870,958,22);c.stroke();c.restore();
   c.fillStyle=ink;
   c.textBaseline='middle';c.textAlign='left';c.font='44px Jua, Pretendard, sans-serif';
-  c.fillText('도름이의 하루',44,913);
+  c.fillText(photos[theme].title,123,915,457);
+  c.save();c.translate(78,915);c.scale(.72,.72);
+  sticker(c,photos[theme].marks[0],0,0);c.restore();
   c.textAlign='right';c.font='bold 26px Pretendard,sans-serif';
   c.fillText(day,856,915);
-  c.fillStyle=ink;
-  for(let x=40;x<870;x+=24){
-    c.beginPath();c.arc(x,960,3,0,Math.PI*2);c.fill();
-  }
   images.forEach((image,i)=>{
     const x=32+(i%2)*424,y=32+Math.floor(i/2)*424;
     c.save();
@@ -65,10 +77,20 @@ function paintSheet(canvas,frame,images,marks,day){
   });
 }
 
+export function photoDraft(index,album){
+  const template=photos[index];
+  // Draw from the fixed scene IDs, independent of season or personal photos.
+  const picks=template.scenes.map(id=>album.findIndex(a=>typeof a.image==='function'&&a.id===id));
+  if(picks.some(i=>i<0))throw Error('Missing photo scene');
+  return {picks,marks:template.marks.slice(),film:index,current:0};
+}
+
 export function mountStrip(ui,ctx,album,photoCount){
   const {board,actions,canvas,button,group,inputs,report,save,load,grid,pop}=ui;
-  let film=0,current=0,version=0,ready=false;
-  const picks=[0,1,2,3],marks=[0,0,0,0];
+  let theme=editionPicker(inputs,'특별한 사진',photos,ctx.initialCollectible,switchTheme);
+  const drafts=new Map();
+  let {film,current,picks,marks}=photoDraft(theme,album);
+  let version=0,ready=false;
   const date=new Date(koreaDay()*86400000).toISOString().slice(0,10).replaceAll('-',' · ');
   canvas.width=900;canvas.height=988;
   group.style.inset='3.24% 3.56% 12.15%';
@@ -105,7 +127,7 @@ export function mountStrip(ui,ctx,album,photoCount){
   });
   images.append(...choices);
   inputs.append(slotPicker,images);
-  ui.choose('테두리',films.map(f=>f[1]),0,i=>{film=i;print();});
+  const frame=ui.choose('테두리',photos.map(f=>f.title),film,i=>{film=i;print();}).querySelector('select');
   const label=ui.choose('꾸밈 스티커',stickers,0,i=>{marks[current]=i;print();});
   const picker=label.querySelector('select');
   actions.append(button('다음 컷과 바꾸기',()=>{
@@ -115,7 +137,14 @@ export function mountStrip(ui,ctx,album,photoCount){
     refresh();print();
   }));
   save.hidden=false;save.disabled=true;
-  ui.note('꾸밀 칸을 누르고 그림이나 사진을 골라요. '+(photoCount?'내 사진첩의 사진이 맨 앞에 있어요.':'사진관에서 사진을 액자로 만들면 여기에 함께 담겨요.'));
+  ui.note('위에서 고른 주제가 수집돼요. 테두리와 스티커는 마음대로 바꿔요. '+(photoCount?'내 사진은 사진 목록 맨 앞에 있어요.':'사진관에서 만든 액자도 한 컷에 담을 수 있어요.'));
+  function switchTheme(index){
+    drafts.set(theme,{film,current,picks,marks});
+    theme=index;
+    ({film,current,picks,marks}=drafts.get(theme)??photoDraft(theme,album));
+    frame.selectedIndex=film;
+    refresh();print();
+  }
   function refresh() {
     for(const [i,b] of choices.entries())b.setAttribute('aria-pressed',picks[current]===i);
     slots.forEach((slot,i)=>{
@@ -132,7 +161,7 @@ export function mountStrip(ui,ctx,album,photoCount){
     try {
       const list=await Promise.all(picks.map(i=>load(album[i].image)));
       if(ctx.signal.aborted||request!==version)return;
-      paintSheet(canvas,film,list,marks,date);
+      paintSheet(canvas,theme,film,list,marks,date);
       ready=true;save.disabled=false;
       pop(board);
       refresh();
@@ -141,7 +170,8 @@ export function mountStrip(ui,ctx,album,photoCount){
     }
   }
   save.onclick=()=>{
-    if(ready) ctx.finish({id:'strip-'+films[film][0],title:films[film][1]+' 네 컷',image:canvas.toDataURL('image/png')});
+    const {id,title}=photos[theme];
+    if(ready)ctx.finish({id,collectible:id,title:title+' 네 컷',image:canvas.toDataURL('image/png')});
   };
   refresh();print();
 }

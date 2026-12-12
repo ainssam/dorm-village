@@ -1,5 +1,6 @@
-export const sheetIDs=['seasons','village','stories'];
-export const pictureIDs=['spring','summer','autumn','winter','baker','space','ride','sleep','party','friends','studio','library'];
+import {scenes} from './art-scenes.js';
+export const sheetIDs=['seasons','village','stories','rambles','wonders','kindness'];
+export const pictureIDs=scenes.map(scene=>scene.id);
 const cache=new Map();
 export function tile(id,ink=false){
  const i=pictureIDs.indexOf(id);
