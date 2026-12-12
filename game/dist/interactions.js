@@ -21,7 +21,12 @@ export function canReachInteraction(room,player,i,radius=RADIUS){
  radius=i.type==='boat'||i.type==='flight'?Math.max(radius,BOARDING_CLEARANCE):i.id==='courtyard.campfire.seat.dormi'?Math.max(radius,.66):radius;
  if(i.mode==='walk'||!(distance(player,i.at)<=i.radius||nearRestFurniture(room,i,player,radius)))return false;
  const clearance=(restful(i)||i.requiresClearApproach)?radius:.05;
- if(!lineClear(room,player,i.at,clearance))return false;
+ // A layered room includes the speaker's own body at the end of the sight line.
+ // Keep that body solid for movement and for every other interaction.
+ const sight=i.type==='resident'&&i.residentId&&room.circles?.length
+  ?{...room,circles:room.circles.filter(body=>body.residentId!==i.residentId)}
+  :room;
+ if(!lineClear(sight,player,i.at,clearance))return false;
  // Some café seats mount from a second authored side-aisle point. Validate the
  // segment seatEntry actually uses; rocker corner entries intentionally visit at first.
  const local=i.localTarget??i,stage=local.seatApproach&&!local.seatViaApproach?local.seatApproach:null;

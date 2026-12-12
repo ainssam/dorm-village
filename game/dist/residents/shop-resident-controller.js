@@ -33,7 +33,7 @@ export class ShopResidentController{
   }
  }
  interactions(){return this.residents.map(r=>({id:'resident.'+r.id,type:'resident',residentId:r.id,at:r.spec.talkAt??{x:r.x,z:r.z},radius:r.spec.interactionRadius,label:dialogueLabel(r.spec.name),name:r.spec.name,role:r.spec.role,text:r.spec.text}));}
- collisionWorld(){return {...this.room,circles:[...(this.room.circles??[]),...this.residents.map(r=>({x:r.x,z:r.z,radius:r.spec.radius,...(Number.isFinite(r.spec.floorY)?{floor:r.spec.floor,floorY:r.spec.floorY,supportY:r.spec.floorY,minY:r.spec.floorY,maxY:r.spec.floorY+(r.height??1.8)}:{})}))]};}
+ collisionWorld(){return {...this.room,circles:[...(this.room.circles??[]),...this.residents.map(r=>({residentId:r.id,x:r.x,z:r.z,radius:r.spec.radius,...(Number.isFinite(r.spec.floorY)?{floor:r.spec.floor,floorY:r.spec.floorY,supportY:r.spec.floorY,minY:r.spec.floorY,maxY:r.spec.floorY+(r.height??1.8)}:{})}))]};}
  snapshot(){return this.residents.map(({id,x,z,yaw,moving,action,phase,distance})=>({id,x,z,yaw,moving,action,phase,distance}));}
 }
 export async function attachShopResidents(view,room,{isVisible=null}={}){
