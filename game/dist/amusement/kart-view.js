@@ -37,9 +37,21 @@ export function buildKartView(def){const root=new THREE.Group();root.name=def.id
  addMeadow(root,{name:'kart.infield',seed:42,patches:[{x:-5,z:0,r:1.7,count:100},{x:5,z:0,r:1.7,count:100},{x:0,z:-1.8,r:.7,count:45}]});
  box(30.8,.32,18.8,P.cream,0,-.30,0,.08);box(30.4,.18,18.4,P.wood,0,-.55,0,.08);
  for(const side of[-1,1])for(let i=0;i<7;i++)box(.40,.025,.08,P.cream,side*(7+i),.031,side*8.8,.01);
+ const starShape=new THREE.Shape();
+ for(let i=0;i<10;i++){
+  const a=i*Math.PI/5,r=i%2?.145:.32;
+  starShape[i?'lineTo':'moveTo'](r*Math.sin(a),r*Math.cos(a));
+ }
+ starShape.closePath();
+ const star=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:.07,bevelSize:.025,bevelThickness:.025,bevelSegments:1}),new THREE.MeshStandardMaterial({color:0xffcf40,emissive:0x995811}));
+ star.name='kart.lane-star';root.add(star);
  const nextMarker=new THREE.Mesh(new THREE.TorusGeometry(.60,.075,8,32),new THREE.MeshStandardMaterial({color:'#efd06a',roughness:1}));nextMarker.name='kart.next-checkpoint';nextMarker.rotation.x=Math.PI/2;root.add(nextMarker);
  let disposed=false,wheelPhase=0,lastX=C.dock.x,lastZ=C.dock.z;
- function setKartFrame(f,dt=0){if(disposed)return;nextMarker.visible=!!f&&['racing','practice'].includes(f.raceState);if(nextMarker.visible){const p=kartTrackPoint((f.nextGate??1)*T.length/T.gates);nextMarker.position.set(p.x,.08,p.z);}
+ function setKartFrame(f,dt=0){if(disposed)return;nextMarker.visible=!!f&&['racing','practice'].includes(f.raceState);if(nextMarker.visible){const p=kartTrackPoint((f.nextGate??1)*T.length/T.gates);const lane=f.starLane??0;
+  nextMarker.position.set(p.x-Math.cos(p.yaw)*lane,.08,p.z+Math.sin(p.yaw)*lane);
+  star.position.copy(nextMarker.position);star.position.y=.63;star.rotation.y=p.yaw;
+ }
+ star.visible=f?.raceState==='practice';
  car.position.set(f?.carX??C.dock.x,0,f?.carZ??C.dock.z);car.rotation.y=f?.carYaw??C.dock.yaw;const amount=Math.max(0,Math.min(1,f?.bumperRamp??1));gangway.visible=amount>0;gangway.position.y=-.75*(1-amount);pitGate.position.y=.212-.6*amount;if(f)wheelPhase+=((car.position.x-lastX)*Math.sin(car.rotation.y)+(car.position.z-lastZ)*Math.cos(car.rotation.y))/.305;else wheelPhase=0;lastX=car.position.x;lastZ=car.position.z;for(const wheel of Object.values(asset.wheels))wheel.rotation.x=wheelPhase;for(const pivot of Object.values(asset.steeringPivots))pivot.rotation.y=.22*Math.max(-1,Math.min(1,f?.steer??0));}
  setKartFrame();root.updateMatrixWorld(true);return{root,stars:[],occluders:[],camera:def.camera,setKartFrame,sync(){},setActivityProgress(){},dispose(){if(disposed)return;disposed=true;disposeToyTree(root);}};
 }

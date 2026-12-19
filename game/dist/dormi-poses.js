@@ -60,6 +60,7 @@ export function createDormiPoser(model) {
     read: { seat:1, left:1.22, right:1.22, inward:.14, leftForward:.18, rightForward:.18 },
     swing:{ seat:1, left:0, right:0, inward:0, curvedGrip:1 },
     seesaw:{seat:1,left:1.1,right:1.1,inward:0,leftForward:-.045,rightForward:-.045},
+    carouselHorse:{seat:1,left:1.06,right:1.06,inward:.145,leftForward:.12,rightForward:.12},
     deskRead:{seat:1, left:1.65, right:1.65, inward:.14, leftForward:.14, rightForward:.14, leftLift:.10, rightLift:.10},
     readStanding:{seat:0, left:1.40, right:1.40, inward:.14, leftForward:.075, rightForward:.075},
     chalk:{ seat:0, left:.28, right:2.65, inward:0, rightForward:.27, rightLift:.10 },
@@ -131,6 +132,13 @@ export function createDormiPoser(model) {
       const w=fw*frame.seat,dy=y-.27,angle=-.60*w,c=Math.cos(angle),s=Math.sin(angle);
       ny+=.27+dy*c-z*s+.12*w-y+.06*pw*frame.seat;
       nz+=dy*s+z*c+.25*w-z;
+      // Open the hips around the saddle, instead of extending both feet
+      // into the horse's neck. Reuse the model's soft foot weighting.
+      if(name==='carouselHorse'){
+        nx+=Math.sign(x)*.192*w;
+        ny-=.174*w;
+        nz-=.238*w;
+      }
     }
     const angle=x<0?frame.left:frame.right;
     const gripWeight=frame.curvedGrip?smooth(.40,.535,Math.abs(x))*smooth(.15,.23,y)*smooth(-.06,.20,(Math.abs(x)-.35)*.416+(.70-y)*.909):0;

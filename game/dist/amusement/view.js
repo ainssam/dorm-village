@@ -1,5 +1,6 @@
 import {plantFair} from '../world/island-gardens.js';
 import {buildCarouselBridge} from './carousel-bridge.js';
+import {PONY} from './carousel-saddle.js';
 import {buildCarouselHorse} from './carousel-horse.js';
 import {VILLAGE_BUILDINGS,buildVillageBuilding} from '../world/landmarks.js';
 import {VILLAGE_SOURCE_SHORE} from '../world/village-layout.js';
@@ -88,7 +89,7 @@ function carriage(kit,parent){const{box,sphere,cylinder,feature}=kit,g=new THREE
  return g;}
 function carousel(kit,parent){const{cylinder,sphere,box}=kit,base=new THREE.Group();base.name='amusement.carousel';base.position.set(C.x,0,C.z);parent.add(base);
  cylinder(C.radius+.16,C.radius+.24,.12,P.cream,0,.06,0,base);const rotor=new THREE.Group();rotor.name='amusement.carousel.rotor';base.add(rotor);cylinder(C.radius,C.radius,.09,P.rose,0,C.platformTop-.045,0,rotor);cylinder(C.radius-.12,C.radius-.12,.025,P.cream,0,C.platformTop+.013,0,rotor);ring(kit,C.radius-.2,.036,P.gold,rotor,C.platformTop+.04);
- const mast=cylinder(.30,.36,2.92,P.mint,0,1.67,0,base);mast.name='amusement.carousel.mast';for(let i=0;i<8;i++){const a=i*Math.PI/4;sphere(.065,P.gold,Math.sin(a)*.32,.92,Math.cos(a)*.32,1,1,1,base);}
+ const mast=cylinder(.30,.36,2.92,P.mint,0,1.67,0,base);mast.name='amusement.carousel.mast';for(let i=0;i<8;i++){const a=i*Math.PI/4;sphere(.065,P.gold,Math.sin(a)*.32,.92-mast.position.y,Math.cos(a)*.32,1,1,1,mast);}
  // Static scalloped canopy above a genuinely rotating platform and fixtures.
  const canopyStart=base.children.length;
  for(let i=0;i<12;i++){const a=i*Math.PI/6,panel=new THREE.Group();panel.name='amusement.carousel.canopy-panel.'+i;base.add(panel);
@@ -98,11 +99,14 @@ function carousel(kit,parent){const{cylinder,sphere,box}=kit,base=new THREE.Grou
   const trim=canopySphere(kit,.31,i%2?P.cream:P.rose,panel,Math.sin(a+Math.PI/12)*3.31,3.03,Math.cos(a+Math.PI/12)*3.31,1,.60,.33);trim.rotation.y=a+Math.PI/12;}
  const rim=new THREE.Group();rim.name='amusement.carousel.canopy-rim';base.add(rim);for(let i=0;i<8;i++){const segment=new THREE.Group();segment.name='amusement.carousel.rim-segment.'+i;rim.add(segment);for(const[r,t,color,y]of[[3.36,.08,P.gold,3.11],[3.29,.035,P.cream,2.87]]){const edge=new THREE.Mesh(new THREE.TorusGeometry(r,t,8,4,Math.PI/4),kit.mat(color));edge.rotation.set(Math.PI/2,0,i*Math.PI/4);edge.position.y=y;edge.userData.keepSilhouette=true;edge.castShadow=edge.receiveShadow=true;segment.add(edge);}}const crown=canopySphere(kit,.16,P.gold,base,0,4.53,0,1,1.25,1);crown.userData.keepSilhouette=true;
  const canopy=new THREE.Group();canopy.name='amusement.carousel.canopy';const roofParts=base.children.slice(canopyStart);base.add(canopy);for(const part of roofParts)canopy.add(part);
- for(const[i,a]of[Math.PI/2,Math.PI,Math.PI*1.5].entries())buildCarouselHorse(kit,rotor,a,i);carriage(kit,rotor);const boarding=buildCarouselBridge(kit,rotor);
- return {rotor,boarding};}
+ const horses=[Math.PI/2,Math.PI,Math.PI*1.5].map((a,i)=>buildCarouselHorse(kit,rotor,a,i));
+ carriage(kit,rotor);
+ const gate=new THREE.Group();rotor.add(gate);
+ const boarding=buildCarouselBridge(kit,gate);
+ return {rotor,boarding,gate,pony:horses[PONY.index]};}
 export function buildAmusementView(def){const root=new THREE.Group();root.name=def.id;const kit=createToyKit(root);root.add(buildCloudBase(def.id,AMUSEMENT_ISLAND_SHORE));buildOutdoorTerrain(root,AMUSEMENT_ISLAND_SHORE,{name:'amusement.island',seasonalRole:'terrain.grass',surface:'#bfd0a4',earth:'#b9b794',top:.022,bottom:-.42});const fishScoopSite=buildFishScoopSite(root);
  const{box,sphere,cylinder}=kit;const shape=new THREE.Shape();shape.moveTo(-1.4,-7.85);shape.bezierCurveTo(-2.05,-6.0,-1.45,-3.0,-1.35,-1.1);shape.quadraticCurveTo(0,-.8,1.35,-1.1);shape.bezierCurveTo(1.45,-3.0,2.05,-6.0,1.4,-7.85);shape.quadraticCurveTo(0,-8.08,-1.4,-7.85);const path=new THREE.Mesh(new THREE.ShapeGeometry(shape,32),kit.mat(P.cream));path.rotation.x=-Math.PI/2;path.position.y=.042;path.receiveShadow=true;path.name='amusement.entry-path';root.add(path);
- const {rotor,boarding}=carousel(kit,root);castle(kit,root);const viking=buildViking(kit,root),vikingPOV=createVikingCamera();buildVikingBranch(kit,root);buildBumperEntrance(kit,root);buildCoasterEntrance(kit,root);buildAirportEntrance(root,'amusementIsland');buildKartEntrance(kit,root);
+ const {rotor,boarding,gate,pony}=carousel(kit,root);castle(kit,root);const viking=buildViking(kit,root),vikingPOV=createVikingCamera();buildVikingBranch(kit,root);buildBumperEntrance(kit,root);buildCoasterEntrance(kit,root);buildAirportEntrance(root,'amusementIsland');buildKartEntrance(kit,root);
  for(const[x,z]of[[-5.4,-3.8],[5.4,-3.8],[-5.4,1.4],[5.4,1.6]]){const g=new THREE.Group();g.name='amusement.shrub';root.add(g);cylinder(.34,.42,.20,P.cream,x,.12,z,g);tagSeasonal(sphere(.64,P.mint,x,.48,z,1,.67,1,g),'canopy.shrub');tagSeasonal(sphere(.30,'#d2dfa9',x-.28,.70,z-.04,1,.8,1,g),'canopy.shrub');}
  // Keep island shrubs softly rounded while sharing the same clay normals at
  // lower, still smooth-enough tessellation; this pays for the new scene work.
@@ -119,10 +123,17 @@ export function buildAmusementView(def){const root=new THREE.Group();root.name=d
  const cutaways=[root.getObjectByName('amusement.carousel.boarding-ramp'),...castleSurfaces,...[...Array.from({length:12},(_,i)=>'amusement.carousel.canopy-panel.'+i),'amusement.carousel.mast',...Array.from({length:8},(_,i)=>'amusement.carousel.rim-segment.'+i)].map(name=>root.getObjectByName(name))];
  const replaced=new Set(),states=cutaways.map(group=>{const clones=new Map(),meshes=[];group.traverse(o=>{if(!o.isMesh||o.userData.keepSilhouette&&!group.name.includes('.rim-segment.'))return;const original=o.material;replaced.add(original);if(!clones.has(original)){const mat=original.clone();mat.transparent=true;clones.set(original,mat);}o.material=clones.get(original);o.userData.amusementFade=true;meshes.push(o);});return{group,materials:[...clones.values()],meshes,opacity:1,target:1};});
  const attached=new Set();root.traverse(o=>{if(o.material)attached.add(o.material);});for(const material of replaced)if(!attached.has(material))material.dispose();
- root.updateMatrixWorld(true);const boxes=cutaways.map(o=>new THREE.Box3().setFromObject(o)),ray=new THREE.Ray(),direction=new THREE.Vector3(),hit=new THREE.Vector3();let sight=null,disposed=false,carouselRamp=1;
- function updateVisibility(camera,player,{overview=false}={}){if(disposed)return;vikingVillageVista.visible=!overview&&vikingPOV.active&&camera===vikingPOV.camera;sight={camera,player,overview};const seated=carouselRamp<.001&&Math.abs((player.y??0)-C.rootY)<.35&&Math.hypot(player.x-C.x,player.z-C.z)<C.seatRadius+.4;camera.getWorldDirection(direction).negate();for(let i=0;i<states.length;i++){const folding=states[i].group.name==='amusement.carousel.boarding-ramp';if(folding){states[i].group.updateWorldMatrix(true,true);boxes[i].setFromObject(states[i].group);}let blocked=false;if(!overview&&(!folding||carouselRamp<.001))for(const x of[-.48,0,.48])for(const z of[-.36,0,.36])for(const y of[.70,1.15,1.62]){ray.origin.set(player.x+x,(player.y??.05)+y,player.z+z);ray.direction.copy(direction);if(ray.intersectBox(boxes[i],hit)&&hit.distanceTo(ray.origin)>1e-4)blocked=true;}states[i].target=blocked?(seated?0:.14):1;}}
+ root.updateMatrixWorld(true);const boxes=cutaways.map(o=>new THREE.Box3().setFromObject(o)),ray=new THREE.Ray(),direction=new THREE.Vector3(),hit=new THREE.Vector3();let sight=null,disposed=false,carouselRamp=1,saddleActive=false;
+ function updateVisibility(camera,player,{overview=false}={}){if(disposed)return;vikingVillageVista.visible=!overview&&vikingPOV.active&&camera===vikingPOV.camera;sight={camera,player,overview};const seated=carouselRamp<.001&&Math.abs((player.y??0)-(saddleActive?PONY.rootY:C.rootY))<.35&&Math.hypot(player.x-C.x,player.z-C.z)<C.seatRadius+.4;camera.getWorldDirection(direction).negate();for(let i=0;i<states.length;i++){const folding=states[i].group.name==='amusement.carousel.boarding-ramp';if(folding){states[i].group.updateWorldMatrix(true,true);boxes[i].setFromObject(states[i].group);}let blocked=false;if(!overview&&(!folding||carouselRamp<.001))for(const x of[-.48,0,.48])for(const z of[-.36,0,.36])for(const y of(saddleActive?[.05,.65,1.15,1.62]:[.70,1.15,1.62])){ray.origin.set(player.x+x,(player.y??.05)+y,player.z+z);ray.direction.copy(direction);if(ray.intersectBox(boxes[i],hit)&&hit.distanceTo(ray.origin)>1e-4)blocked=true;}states[i].target=blocked?(seated?0:.14):1;}}
  function animate(dt=0){if(disposed||!Number.isFinite(dt)||dt<=0)return;const step=Math.min(dt,.05)*3.5;for(const state of states){state.opacity+=Math.sign(state.target-state.opacity)*Math.min(Math.abs(state.target-state.opacity),step);for(const mat of state.materials){mat.opacity=state.opacity;mat.depthWrite=state.opacity>.98;}for(const mesh of state.meshes)mesh.castShadow=state.opacity>.8;}fishScoopSite.animate(dt,{reduced:true});}
- return{root,clawMachine,fishScoopSite,vikingPOV,stars:[],occluders:[],camera:def.camera,updateVisibility,setVikingFrame(frame){if(!disposed)viking.setFrame(frame);},setCarouselAngle(angle=0,ramp=angle?0:1){if(!disposed&&Number.isFinite(angle)){rotor.rotation.y=angle;carouselRamp=ramp;boarding.set(ramp);if(sight)updateVisibility(sight.camera,sight.player,{overview:sight.overview});}},animate,sync(){},setActivityProgress(){},dispose(){if(disposed)return;disposed=true;sight=null;vikingVillageVista.visible=false;vikingPOV.dispose();clawMachine.dispose();fishScoopSite.dispose();disposeToyTree(root);}};}
+ return{root,clawMachine,fishScoopSite,vikingPOV,stars:[],occluders:[],camera:def.camera,updateVisibility,setVikingFrame(frame){if(!disposed)viking.setFrame(frame);},setCarouselAngle(angle=0,ramp=angle?0:1,horse){
+  if(!disposed&&Number.isFinite(angle)){
+   const offset=PONY.station*(horse?.align??0);
+   rotor.rotation.y=angle+offset;
+   gate.rotation.y=-offset;
+   pony.position.y=horse?.lift??0;
+   saddleActive=!!horse;
+   carouselRamp=ramp;boarding.set(ramp,saddleActive);if(sight)updateVisibility(sight.camera,sight.player,{overview:sight.overview});}},animate,sync(){},setActivityProgress(){},dispose(){if(disposed)return;disposed=true;sight=null;vikingVillageVista.visible=false;vikingPOV.dispose();clawMachine.dispose();fishScoopSite.dispose();disposeToyTree(root);}};}
 
 /** Map-only satellite. Does not alter a single vertex or fixture on the old shore. */
 export function buildAmusementMapIsland(kit){const{box,cylinder,sphere}=kit,g=new THREE.Group();g.name='map.amusement-island';g.position.set(AMUSEMENT_MAP.anchor[0],1.6,AMUSEMENT_MAP.anchor[1]);kit.root.add(g);const clouds=buildCloudBase('amusementIsland',ISLAND_SHORE);clouds.scale.set(.43,1,.43);g.add(clouds);buildOutdoorTerrain(g,ISLAND_SHORE.map(([x,z])=>[x*.43,z*.43]),{name:'map.amusement-ground',seasonalRole:'terrain.grass',surface:'#bfd0a4',earth:'#b9b794'});

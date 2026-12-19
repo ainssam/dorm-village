@@ -1,0 +1,71 @@
+/* A pocket-sized paper ticket. Keep the exit and the coaster brake reachable. */
+#stage .rp-panel {
+ --rp-honey:#ffda76;
+ --rp-paper:#fffae9;
+ --rp-chocolate:#64422a;
+ --rp-mint:#b5e7c8;
+ position:absolute;z-index:3;pointer-events:auto;touch-action:manipulation;
+ bottom:max(40px,calc(env(safe-area-inset-bottom) + 22px));
+ left:max(15px,env(safe-area-inset-left));width:min(278px,calc(100% - 190px));
+ font:400 17px/1.23 var(--story-face,'Dormi Gentle Pen',sans-serif);color:var(--rp-chocolate);text-align:center;
+}
+#stage .rp-panel [hidden],#stage .rp-panel[hidden]{display:none!important}
+#stage .rp-panel button {
+ cursor:pointer;display:block;min-width:0;min-height:44px;padding:4px 9px;
+ font:inherit;line-height:1.2;touch-action:manipulation;user-select:none;
+ border:2px solid #fff9da;border-radius:17px 21px 18px 20px;
+ color:var(--rp-chocolate);background:var(--rp-honey);
+ box-shadow:0 3px 0 #ca9355,0 5px 7px #6c503422;
+}
+#stage .rp-panel button:active{transform:translateY(2px);box-shadow:0 1px 0 #ac7648}
+#stage .rp-panel button:focus-visible{outline:3px solid #246660;outline-offset:2px}
+#stage .rp-panel .rp-join{padding:7px 15px;background:#fff2be;border:3px solid #fffbef;box-shadow:inset 0 0 0 2px #efbf64,0 3px 0 #ba843f;font-size:18px}
+#stage .rp-panel[data-ride-play=carousel] .rp-join{background:#ffd5ca;box-shadow:inset 0 0 0 2px #edac91,0 3px 0 #cb8868}
+#stage .rp-panel[data-ride-play=coaster] .rp-join{background:#c4f2e3;box-shadow:inset 0 0 0 2px #88c4b0,0 3px 0 #6eab96}
+.rp-body {
+ background:var(--rp-paper);border:3px solid #ffe6ac;
+ box-shadow:0 3px 0 #c19158,0 8px 10px #68451824;
+ border-radius:23px 24px 26px 20px;padding:0 9px 10px;
+}
+.rp-top,.rp-marks,.rp-moves,.rp-again{display:flex;align-items:center;gap:5px}
+.rp-top{min-height:44px;margin:0 -8px 0 1px}
+.rp-cue{font:inherit;flex:1;text-align:left}
+#stage .rp-panel .rp-close{color:#866142;background:transparent;box-shadow:none;min-width:44px;border:0;font-size:24px}
+.rp-marks{font-size:16px;line-height:1.3;margin:0 0 5px;gap:2px}
+.rp-dot{flex:none;width:15px;color:#bfa47c}
+.rp-dot[data-mark=won]{color:#d56834}
+.rp-dot[data-mark=miss]{color:#755c55}
+.rp-record{margin-left:auto;color:#597157;font-size:15px}
+.rp-bar{position:relative;height:14px;margin:1px 10px 8px;background:#ead8b3;border-radius:9px;box-shadow:inset 0 2px 0 #d6bf92}
+.rp-zone{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);background:#a0d6b7;border-radius:9px;box-shadow:inset 0 0 0 2px #538065}
+.rp-marker{position:absolute;top:50%;transform:translate(-50%,-50%);font:700 23px/1 system-ui;color:#db7231;text-shadow:0 1px 1px white,-1px 0 1px white,0 -1px 1px white,1px 0 1px white}
+#stage .rp-panel :is(.rp-tap,.rp-retry,.rp-hard){flex:1}
+#stage .rp-panel .rp-hard{background:var(--rp-mint);color:#2f604c;box-shadow:0 3px #79b198}
+#stage .rp-panel[data-ride-play=carousel] .rp-tap:first-child{background:#ffc6c0;box-shadow:0 3px #cb856f}
+#stage .rp-panel[data-cue=ready] .rp-zone{background:#ffdd64;border:2px solid #a96831}
+#stage .rp-panel[data-cue=ready]:not([data-ride-play=carousel]) .rp-tap{background:#9ee9be;color:#265444;box-shadow:0 3px #589979}
+#stage .rp-panel[data-cue=good] .rp-cue{color:#267049}
+#stage .rp-panel .rp-album{display:flex;align-items:center;gap:4px;width:100%;background:#f6ebce;min-height:44px;border:0;padding:4px;margin:0 0 7px;box-shadow:none;border-radius:10px;font-size:14px}
+.rp-frame{width:21%;height:auto;min-width:0;flex:1;border:2px solid white;box-shadow:0 2px #dec799;border-radius:4px}
+.rp-save{max-width:44px}
+#stage:has(.rp-panel) :is(.dpad,#jump,#nearby-hint){display:none}
+#stage:has(.rp-panel) .bottom-controls{justify-content:flex-end}
+#stage .rp-panel[data-ride-play=coaster]{bottom:calc(max(40px,calc(env(safe-area-inset-bottom) + 22px)) + 58px);width:min(278px,calc(100% - 125px))}
+body[data-save-warning=true] #stage .rp-panel{bottom:105px}
+body[data-save-warning=true] #stage .rp-panel[data-ride-play=coaster]{bottom:158px}
+@media(max-width:680px){
+ #stage .rp-panel{width:min(264px,calc(100% - 28px));bottom:max(148px,calc(env(safe-area-inset-bottom) + 125px))}
+ #stage .rp-panel[data-phase=idle]:not([data-ride-play=coaster]){bottom:max(121px,calc(env(safe-area-inset-bottom) + 100px));width:auto}
+ #stage .rp-panel[data-ride-play=coaster]{width:min(256px,calc(100% - 120px))}
+ #stage .rp-panel button{padding-inline:5px;font-size:16px}
+ #stage .rp-panel .rp-join{font-size:16px;padding-inline:10px}
+ #stage .rp-panel .rp-cue{font-size:16px}
+ #stage .rp-record{font-size:14px}
+}
+@media(max-height:520px) and (min-width:621px){
+ #stage .rp-panel,#stage .rp-panel[data-ride-play=coaster]{bottom:max(40px,calc(env(safe-area-inset-bottom) + 22px));width:236px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #stage .rp-panel[data-cue=good] .rp-marks{animation:rp-pop .3s ease-out}
+ @keyframes rp-pop{50%{transform:translateY(-3px)}}
+}

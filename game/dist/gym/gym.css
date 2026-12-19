@@ -31,3 +31,42 @@ dialog.gym-workshop{width:min(1120px,calc(100vw - 16px));height:calc(100dvh - 16
 #gym-hint[data-matched="true"]{background:#d7ead4;color:#254f43}
 #gym-practice-controls label{min-height:44px}
 #gym-panel #gym-start:not(:disabled){background:#d5ebd4;border-color:#6b937b;color:#234d43;font-weight:700}
+
+/* The star ribbon lives beside the controls, outside the 3D camera and its drag area. */
+.gym-console{display:flex;flex-direction:column;min-height:0;max-height:49dvh;flex-shrink:1}
+.gym-console .gym-panel{flex:1 1 auto;min-height:0;max-height:none;width:auto}
+.gym-star{flex:none;padding:3px;background:#fff9e9;border-radius:17px 17px 5px 5px;color:#673e28}
+.gym-star[hidden],.gym-star [hidden]{display:none!important}
+#modal #gym-star-start,.gym-star-play{
+ display:flex;align-items:center;justify-content:center;gap:9px;min-height:45px;width:100%;
+ padding:5px 8px;border:1px solid #dfac66;border-radius:15px;background:#ffe8a5;color:#634126;
+ box-shadow:inset 0 -3px #edc577,inset 0 0 0 2px #fff6cd;
+ font:600 14px/1.25 Pretendard,sans-serif;word-break:keep-all;text-align:left
+}
+#modal #gym-star-start b,.gym-star-play b{font:400 17px/1.1 var(--story-face);color:#7b451b;flex:none;max-width:46%}
+#modal #gym-star-start:disabled{opacity:.6}
+#modal #gym-star-start:focus-visible{outline:3px solid #3a7252;outline-offset:-4px}
+.gym-star-play{height:46px;background:#fff6d4;box-shadow:none;border-style:dashed}
+.gym-star-play b{font:700 16px/1.1 sans-serif;color:#995000}
+.gym-star-play.gym-star-now{background:#d1f2db;border-color:#549b77;color:#22573f}
+.gym-star-play.gym-star-won{background:#ffe0c2;color:#7c4128;border-color:#d78a50}
+@media(prefers-reduced-motion:no-preference){
+ .gym-star-won b{animation:gym-spark .55s ease-out}
+ @keyframes gym-spark{40%{transform:translateY(-3px) scale(1.12) rotate(-3deg);color:#dd7818}}
+}
+.gym-challenging :is(#boxing-panel,#stair-panel) label,
+.gym-challenging .gym-actions button[id$="-start"]:disabled{display:none!important}
+@media(min-width:840px),(min-width:540px) and (max-height:540px){
+ .gym-console{width:320px;flex:0 0 320px;max-height:none}
+}
+@media(max-width:539px){
+ .gym-console .gym-panel{padding:6px 9px}
+ .gym-console .gym-panel p{font-size:16px!important}
+ .gym-challenging .gym-exercise-actions button{flex:1 1 28%;font-size:15px}
+ .gym-challenging .boxing-panel :is(#boxing-score,#boxing-beat){font-size:15px!important}
+ .gym-challenging .gym-actions button{font-size:15px;padding:3px}
+ .gym-challenging #curling-map svg{height:40px}
+ .gym-challenging #curling-panel:has(#curling-release:enabled) #curling-contact{display:none}
+ .gym-challenging #curling-panel label{min-height:44px}
+ .gym-challenging #curling-panel .gym-hold button{font-size:15px;padding-inline:3px}
+}

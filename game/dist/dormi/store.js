@@ -2,6 +2,16 @@
 // Artwork is append-only until a player explicitly discards a version.
 export const BOOK_KEY='dormi.treasure.pocket.v1';
 export const GALLERY_DB='dormi.treasure.gallery.v1';
+export const GALLERY_LIMIT=120;
+// WebViews can support IndexedDB without exposing randomUUID. These keys
+// only distinguish local artwork versions, including exports in read-only tabs.
+export function newWorkKey(source=globalThis.crypto){
+ if(typeof source?.randomUUID==='function')return source.randomUUID();
+ const bytes=new Uint8Array(16);
+ if(typeof source?.getRandomValues==='function')source.getRandomValues(bytes);
+ else for(let i=0;i<bytes.length;i++)bytes[i]=Math.floor(Math.random()*256);
+ return Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
+}
 const validKey=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{1,110}$/.test(id);
 export function validWork(w){
  return !!w&&validKey(w.id)&&validKey(w.key)&&validKey(w.mode)&&typeof w.title==='string'&&w.title.length<=120&&
@@ -70,7 +80,7 @@ export function galleryStore(canWrite){
   // All previous versions, including the one hanging at home, remain available.
   add:w=>transact(true,(s,set)=>{
    if(!validWork(w))throw Error('InvalidWork');
-   const r=s.count();r.onsuccess=()=>{if(r.result>=120){set(false);return;}s.add(w);set(true);};
+   const r=s.count();r.onsuccess=()=>{if(r.result>=GALLERY_LIMIT){set(false);return;}s.add(w);set(true);};
   }),
   frame:key=>transact(true,(s,set)=>{
    const r=s.getAll();r.onsuccess=()=>{

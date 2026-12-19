@@ -84,7 +84,7 @@ test('actual game scopes the ride return marker guard to arrival, room changes, 
  const commitArrival=game.match(/rideArrivalInteraction\.arrive\(def\.id==='amusementIsland'&&target\.roomId==='amusementIsland'\?RIDE_RETURN_PORTALS\[target\.spawnId\]:null\);/)?.[0];
  assert(guard&&interactionWorld&&nearby&&instance&&portalMap&&commitArrival,'actual selection and room-commit code remains exercised');
  const room=ROOMS.amusementIsland,player={position:{x:0,z:0}};
- const context=vm.createContext({doreumiMotions:null,room,player,view:{interactionWorld:()=>room},findInteraction,gatheringAvailable:()=>true,cafeFoodHost:null,libraryQuest:null,document:{body:{dataset:{}}},collision:()=>room});
+ const context=vm.createContext({pals:null,stroll:null,doreumiMotions:null,room,player,view:{interactionWorld:()=>room},findInteraction,gatheringAvailable:()=>true,cafeFoodHost:null,libraryQuest:null,document:{body:{dataset:{}}},collision:()=>room});
  vm.runInContext([guard,instance,portalMap,interactionWorld,nearby].join('\n'),context);
  const select=()=>vm.runInContext('nearby()',context),commit=(spawnId,destination=room)=>{context.def=destination;context.target={roomId:destination.id,spawnId};vm.runInContext(commitArrival,context);};
  for(const[spawnId,portalId]of Object.entries({'from-kart':'amusementIsland.kart','from-coaster':'amusementIsland.coaster','from-bumper':'amusementIsland.bumper'})){
@@ -117,7 +117,7 @@ test('actual game scopes the ride return marker guard to arrival, room changes, 
  const resetStart=game.indexOf('reset:async()=>{'),resetEnd=game.indexOf('\n',resetStart)-3;
  assert(resetStart>=0&&resetEnd>resetStart,'actual reset callback remains extractable');
  let bookClears=0;
- Object.assign(context,{treasure:{async clear(){bookClears++;return true;}},resetting:false,resetGeneration:0,failed:false,flightTools:null,boatTools:null,lookoutTools:null,fishScoop:null,amusementFoodHost:null,square:null,campModes:null,marshmallow:null,plaza:null,libraryQuest:null,cafeTools:null,locomotion:{cancel(){}},updateLock(){},endActivity(){},resetSave:()=>({status:'saved',savedState:{},baseline:{}}),storage:{},baseline:{},progress:{},setSave(){},photoStore:{clear:()=>false},schoolTools:{resetArt:async()=>true},sync(){}});
+ Object.assign(context,{pals:{clear:()=>true,dispose(){}},treasure:{async clear(){bookClears++;return true;}},resetting:false,resetGeneration:0,failed:false,flightTools:null,boatTools:null,lookoutTools:null,fishScoop:null,amusementFoodHost:null,square:null,campModes:null,marshmallow:null,plaza:null,libraryQuest:null,cafeTools:null,locomotion:{cancel(){}},updateLock(){},endActivity(){},resetSave:()=>({status:'saved',savedState:{},baseline:{}}),storage:{},baseline:{},progress:{},setSave(){},photoStore:{clear:()=>false},schoolTools:{resetArt:async()=>true},sync(){}});
  const reset=game.slice(resetStart+'reset:'.length,resetEnd);
  assert.equal(await vm.runInContext(`(${reset})()`,context),false,'fixture stops after reset persists at a later cleanup failure');
  assert.equal(bookClears,1,'persisted reset clears the treasure book even when photo cleanup fails');

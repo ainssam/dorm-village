@@ -28,6 +28,19 @@ export function createLaserSession({view,player,model,poser,rigFactory=createLas
  function requestExit(){if(!alive||exitRequested)return;exitRequested=true;if(phase==='ready')lowerGuard();}
  function dispose({restore=true}={}){if(!alive)return;alive=false;const owned=view.gymSession===token;if(owned)delete view.gymSession;rig?.release({restore:restore&&owned});if(!restore||!owned)return;for(const r of saved.fixtures){r.n.position.copy(r.p);r.n.quaternion.copy(r.q);r.n.scale.copy(r.s);r.n.visible=r.visible;}laser.machine.updateWorldMatrix(true,true);if(player.parent!==saved.parent){if(saved.parent)saved.parent.add(player);else player.removeFromParent();}player.position.copy(saved.p);player.quaternion.copy(saved.q);player.scale.copy(saved.s);model.position.copy(saved.mp);model.quaternion.copy(saved.mq);model.scale.copy(saved.ms);for(const[n,v]of saved.children)n.visible=v;player.updateWorldMatrix(true,true);}
  try{view.gymSession=token;model.position.set(0,0,0);model.quaternion.identity();for(const[n]of saved.children)if(n!==model)n.visible=false;rig=rigFactory({model,poser});laser.setDevice(null);route(path[0],path[1]);route(path[1],path[2]);apply();}catch(error){dispose();throw error;}
- return{tick,requestExit,dispose,pause(){accumulator=0;},get root(){return machine;},get ready(){return phase==='ready';},get done(){return phase==='done';},get phase(){return phase;},snapshot:()=>({phase,exitRequested,frame:copy(frame),actorUUID:model.uuid,scale:model.scale.toArray()})};
+ // Read the existing emitter and targets without moving them or firing a shot.
+ function aimGuide(){
+  if(!alive||phase!=='exercise'||!frame.targets)return null;
+  const origin=machine.worldToLocal(laser.muzzle.getWorldPosition(new THREE.Vector3()));
+  const direction=new THREE.Vector3(0,0,1).applyQuaternion(laser.muzzle.getWorldQuaternion(new THREE.Quaternion())).transformDirection(machine.matrixWorld.clone().invert());
+  if(direction.z<=0)return null;
+  const guide={hit:laser.ray(origin,direction)?.target};
+  for(const t of frame.targets){
+   const d=(t.z-origin.z)/direction.z;
+   guide[t.id]={x:t.x-origin.x-direction.x*d,y:t.y-origin.y-direction.y*d};
+  }
+  return guide;
+ }
+ return{tick,requestExit,dispose,aimGuide,pause(){accumulator=0;},get root(){return machine;},get ready(){return phase==='ready';},get done(){return phase==='done';},get phase(){return phase;},snapshot:()=>({phase,exitRequested,frame:copy(frame),actorUUID:model.uuid,scale:model.scale.toArray()})};
 }
 export function fitLaserCamera(camera,machine,viewport,{active=false}={}){machine.updateWorldMatrix(true,false);camera.position.set(-3.2,3.1,3.0);camera.quaternion.identity();camera.up.set(0,1,0);camera.lookAt(new THREE.Vector3(0,.85,1.9));camera.updateMatrixWorld(true);const bounds=new THREE.Box3(new THREE.Vector3(-1.63,0,active?-.4:-3.35),new THREE.Vector3(1.63,2.15,active?5.68:1.1));autoFitOrthographicBounds({camera,worldBounds:bounds,viewport,paddingPx:{left:12,right:12,top:12,bottom:12}});camera.applyMatrix4(machine.matrixWorld);camera.updateMatrixWorld(true);return bounds.applyMatrix4(machine.matrixWorld);}

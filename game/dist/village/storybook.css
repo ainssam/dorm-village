@@ -230,3 +230,53 @@
 #modal .friend-intro[data-theme="cafe"] #modal-title{background:#ffb6aa;box-shadow:0 2px #ec8c81}
 #modal .friend-intro[data-theme="sky"] #modal-title{background:#d9d0f6;box-shadow:0 2px #b5a5de}
 #modal .friend-intro[data-theme="books"] #modal-title{background:#fcc59d;box-shadow:0 2px #e9a174}
+
+/* Shortcuts and search share the artwork in the treasure book and journal. */
+#modal #welcome-book .dt-painting{
+ grid-row:span 2;width:92%;align-self:center;border-radius:36% 40% 32% 46%;
+ border:2px solid #fffdf4;box-shadow:0 2px #65999d60;transform:rotate(-5deg)
+}
+#modal.village-guide .guide-moods{margin:0 0 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#modal.village-guide .guide-moods button{padding:6px 4px;font-size:15px}
+#modal.village-guide .guide-search{font-weight:700;color:var(--wood)}
+#modal.village-guide #guide-search{font-size:16px;margin:5px 0 7px;font-weight:500}
+#modal #guide-quick:not([hidden]){display:flex;gap:6px;flex-wrap:wrap}
+#modal #guide-quick button{
+ flex:auto;border-radius:20px;min-height:40px;padding:6px 9px;background:#ffe8be;
+ border:1px solid #edcc90;color:var(--wood);font:17px/1.2 var(--story-face);box-shadow:0 2px #d4ad74
+}
+#modal #guide-quick button:nth-child(2n+1){background:#e4f1ce;color:#305844;border-color:#c9dda7;box-shadow:0 2px #a3bf89}
+#modal .guide-games{display:grid;gap:10px;margin:12px 0 18px}
+#modal .guide-games button{
+ display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:12px;align-items:center;
+ text-align:left;border-radius:22px;border:2px solid #fffcf2;box-shadow:0 3px #d5b88b;
+ color:var(--wood);background:#ffebce;padding:10px
+}
+#modal .guide-games button:nth-child(even){background:#e1f1e4;box-shadow:0 3px #b3ccad}
+#modal .guide-games .dt-painting{border-radius:18px;width:100%;border:2px solid #fffdf5}
+#modal .guide-games strong{font:21px/1.3 var(--story-face);display:block}
+#modal .guide-games small{color:#3a6356;font-weight:bold;font-size:13px}
+#modal .guide-games span{font-size:14px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+#modal .guide-games b{font-size:26px;color:var(--moss)}
+#modal #guide-matches section{margin-top:10px}
+#modal #guide-matches .friend-visit{margin-bottom:10px}
+#modal #guide-unfilter[hidden],#modal .guide-places:empty{display:none}
+#modal #guide-empty button{margin:4px 4px 8px 0}
+@media(max-width:570px){
+ #modal.village-guide .guide-moods{grid-template-columns:repeat(2,1fr)}
+ #modal #guide-quick{gap:5px}
+ #modal #guide-quick button{padding:4px 6px;font-size:15px}
+ #modal .guide-games button{grid-template-columns:58px minmax(0,1fr) auto;gap:8px;padding:8px}
+ #modal .guide-games strong{font-size:18px}
+ #modal .guide-games span{font-size:13px}
+}
+
+#modal #guide-matches .friend-visit strong,#modal #guide-matches .friend-visit small{display:block}
+#modal #guide-matches .friend-visit small{font-size:13px;line-height:1.45;color:#5f5146}
+#modal .guide-tour{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,202px),1fr));gap:10px;margin-bottom:16px}
+#modal .guide-tour button{padding:12px 16px;border-radius:23px;text-align:left;background:#dfefcc;box-shadow:0 3px #b8cf98;border:2px solid #fffdf3}
+#modal .guide-tour button:nth-child(3n+2){background:#ffe4d6;box-shadow:0 3px #ebbaa2}
+#modal .guide-tour button:nth-child(3n){background:#d9eff4;box-shadow:0 3px #9ec6c9}
+#modal .guide-tour strong{display:block;color:var(--wood);font:19px/1.3 var(--story-face);margin-top:4px}
+#modal .guide-tour small{font-size:13px;color:#3e5747;font-weight:650}
+#modal.village-guide .guide-search{scroll-margin-block-start:24px}

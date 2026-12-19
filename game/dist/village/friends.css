@@ -75,3 +75,39 @@
  .friend-dialogue .friend-stage small{font-size:12px}
  .friend-dialogue .friend-stage span{font-size:15px;letter-spacing:1px}
 }
+
+/* The principal's four outings live with the conversation, including reprints. */
+#modal .principal-awards{
+ margin:14px 0;padding:13px;border:2px dashed #dbc392;border-radius:22px;
+ background:#fff3d8;color:#5f412a;word-break:keep-all
+}
+.principal-awards .award-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.principal-awards .award-top strong{font:400 21px/1.2 'Dormi Story Hand',sans-serif}
+.principal-awards .award-top b{flex:none;font:700 14px/1.2 Pretendard,sans-serif;color:#326251}
+.principal-awards .award-stamps{display:flex;justify-content:center;gap:6px;margin:11px 0}
+#modal.friend-dialogue .award-stamps button{
+ display:block;flex:1;min-width:0;max-width:68px;padding:2px;min-height:44px;
+ position:relative;border:2px solid #fffefa;border-radius:13px;background:#fffbec;box-shadow:0 2px #e6c898
+}
+#modal.friend-dialogue .award-stamps button[aria-pressed=true]{border-color:#276a58;box-shadow:0 2px #276a58}
+.principal-awards .dt-painting{border-radius:9px}
+.principal-awards [data-award] span:not(.dt-painting){
+ position:absolute;bottom:-4px;right:-3px;display:grid;place-items:center;width:20px;height:20px;
+ color:#fff;background:#27715b;border-radius:50%;border:2px solid #fff9eb;font:700 12px/1 sans-serif
+}
+#modal .principal-awards .award-body p{font-size:16px;line-height:1.52;margin:8px 0;color:#624326}
+#modal .principal-awards .award-body .award-title{
+ font:400 23px/1.2 'Dormi Story Hand',sans-serif;color:#346653;text-align:center;margin-top:14px
+}
+.principal-awards .award-art{margin:auto;max-width:264px}
+.principal-awards canvas{width:100%;height:auto;display:block;box-shadow:0 3px 8px #90663426;border-radius:6px}
+#modal .principal-awards small{display:block;font-size:14px;line-height:1.5;margin-top:10px;color:#785539}
+.principal-awards .award-buttons{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#modal.friend-dialogue .award-body button{
+ flex:1;min-height:46px;padding:8px;border-radius:15px;font-size:15px;
+ background:#fffefa;color:#593d26;border:1px solid #dbc392;box-shadow:0 2px #d5b88d
+}
+#modal.friend-dialogue .award-body button.award-act{
+ background:#286754;color:white;box-shadow:0 2px #164d42;border-color:#286754
+}
+.principal-awards [data-outing]{width:100%}

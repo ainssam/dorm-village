@@ -1,3 +1,4 @@
+import {boardSaddle,saddleFrame} from './carousel-saddle.js';
 import {CAROUSEL as C} from './layout.js';
 import {carouselBoardFrame,carouselExitFrame} from './carousel-boarding.js';
 export {carouselBoardFrame} from './carousel-boarding.js';
@@ -62,7 +63,17 @@ export class CarouselRide{
  const distance=this.stopAngle-this.angle,braking=this.speed*this.speed/(2*C.acceleration),next=distance<=braking+this.speed*dt?Math.max(0,this.speed-C.acceleration*dt):Math.min(C.maxSpeed,this.speed+C.acceleration*dt);const step=(this.speed+next)*.5*dt;
  if(distance<=Math.max(.00005,step)||next<1e-9)this.finishReturn(this.stopAngle);else{this.angle+=step;this.speed=next;}
  }
- sample(){if(this.phase==='entering')return carouselBoardFrame(this.from,this.elapsed);if(this.dismount){const p=this.reverseTime!==null?carouselBoardFrame(this.from,Math.max(0,this.reverseTime-this.elapsed)):carouselExitFrame(this.elapsed);return{...p,carouselAngle:this.angle};}return carouselFrame(this.angle);}
+ sample(){
+  const horse=this.activity.carouselSeat==='horse';
+  const board=horse?boardSaddle:carouselBoardFrame;
+  if(this.phase==='entering')return board(this.from,this.elapsed);
+  if(this.dismount){
+   const p=this.reverseTime!==null?board(this.from,Math.max(0,this.reverseTime-this.elapsed)):
+    horse?boardSaddle(this.from,this.elapsed,true):carouselExitFrame(this.elapsed);
+   return {...p,carouselAngle:this.angle};
+  }
+  return horse?saddleFrame(this.angle):carouselFrame(this.angle);
+ }
  cancel(){this.done=true;this.phase='idle';this.speed=0;return{...this.activity.exit,y:.05,pitch:0,roll:0};}
 }
 

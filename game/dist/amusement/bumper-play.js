@@ -1,3 +1,4 @@
+import {CUSHIONS} from './bumper-layout.js';
 // Native controls shared by driving activities. No save or clock owner.
 export function createVehiclePanel(doc,element,title){
  const panel=doc.createElement('section');panel.className='vehicle-play-panel';panel.setAttribute('aria-label',title);
@@ -12,15 +13,19 @@ export function createVehiclePanel(doc,element,title){
 export function vehicleButton(doc,parent,attribute,text){const button=doc.createElement('button');button.type='button';button.setAttribute(attribute,'');button.textContent=text;parent.append(button);return button;}
 export function mountBumperPracticeControls({doc,element,ride,allowed,clear,resume,onChange}){
  const panel=createVehiclePanel(doc,element,'작은 범퍼카 · 서두르지 않는 운전');
+ const colors=vehicleButton(doc,panel.actions,'data-bumper-colors','네 빛깔 쿠션 모으기');
  const route=vehicleButton(doc,panel.actions,'data-bumper-route','길표시 세 곳 찾기'),free=vehicleButton(doc,panel.actions,'data-bumper-free','자유롭게 타기'),again=vehicleButton(doc,panel.panel,'data-bumper-again','길표시 한 번 더');again.className='vehicle-retry';
  const listeners=[],listen=(node,type,fn)=>{node.addEventListener(type,fn);listeners.push([node,type,fn]);};let notice='',closed=false;
  panel.choices.open=ride.phase==='entering';
  const act=fn=>{if(!allowed()||ride.exitRequested)return;clear();fn();resume();panel.choices.open=false;onChange();paint();};
- listen(route,'click',()=>act(()=>ride.startPractice()));listen(again,'click',()=>act(()=>ride.startPractice(true)));listen(free,'click',()=>act(()=>ride.stopPractice()));listen(panel.choices,'toggle',()=>onChange());
+ listen(route,'click',()=>act(()=>ride.startPractice()));listen(colors,'click',()=>act(()=>ride.startCushions()));listen(again,'click',()=>act(()=>ride.practiceState==='rainbow'?ride.startCushions():ride.startPractice(true)));listen(free,'click',()=>act(()=>ride.stopPractice()));listen(panel.choices,'toggle',()=>onChange());
  function paint(){
   const playing=ride.practiceState==='playing',complete=ride.practiceState==='complete';
+  const rainbow=ride.practiceState==='rainbow',painting=ride.practiceState==='colors';
+  const left=painting?CUSHIONS.map((c,i)=>ride.cushions.includes(i)?'':'↑→↓←'[i]+c.name).filter(Boolean).join(' '):'';
   const status=ride.exitRequested?'출발 자리로 돌아가는 중':
    ride.phase==='entering'?'앉은 뒤 안쪽으로 돌아서 출발해요':
+   rainbow?'무지개 쿠션 완성!':painting?ride.cushions.length+'/4 · '+left:
    complete?'세 곳 모두 도착했어요':
    playing?ride.route.name+' '+(ride.practiceIndex+1)+'번 · '+ride.practiceCue:'자유 운전 · 시간 제한 없어요';
   if(panel.status.textContent!==status)panel.status.textContent=status;
@@ -28,8 +33,10 @@ export function mountBumperPracticeControls({doc,element,ride,allowed,clear,resu
   if(message!==notice){notice=message;panel.result.textContent=message;panel.result.hidden=!message;}
   const label=complete?'같은 길 한 번 더':playing?'처음부터 찾기':'길표시 세 곳 찾기';
   if(route.textContent!==label)route.textContent=label;
-  route.disabled=free.disabled=again.disabled=ride.exitRequested;
-  again.hidden=!complete||ride.exitRequested;
+  colors.setAttribute('aria-pressed',String(painting));
+  colors.disabled=route.disabled=free.disabled=again.disabled=ride.exitRequested;
+  again.hidden=!(complete||rainbow)||ride.exitRequested;
+  if(rainbow&&again.textContent!=='다른 순서로 모으기')again.textContent='다른 순서로 모으기';
   if(complete){
    const next=ride.nextRoute.name+'도 달리기';
    if(again.textContent!==next)again.textContent=next;

@@ -48,10 +48,15 @@ export function createFishScoopController({stage,ui,input,getView,getRoom,getAct
   else if(kind==='finish'&&s.game.mode==='practice')s.game=finishFishScoop(s.game);
   else if(['practice','challenge'].includes(kind)&&['ready','complete'].includes(s.game.phase)){s.game=createFishScoopState({seed,mode:kind});s.recorded=false;}
   else if(kind==='retry'&&s.game.phase==='complete'){seed=(seed+.38196601125)%1;s.game=startFishScoop(createFishScoopState({seed,mode:s.game.mode}));s.recorded=false;}
-  render(s);if(kind==='start'||kind==='retry')s.root.querySelector('[data-fish-scoop-catch]').focus?.({preventScroll:true});
+  render(s);
+  if(s.game.phase==='playing'&&['start','retry','pause'].includes(kind)){
+   // Mid-scoop, the catch button is disabled. Keep Space off the pause button.
+   const button=s.root.querySelector('[data-fish-scoop-catch]');
+   (button.disabled?s.root:button).focus?.({preventScroll:true});
+  }
  }
  function open(){if(disposed||live||doc.hidden||getRoom()!=='amusementIsland'||!isAllowed())return false;const source=getView(),site=source?.fishScoopSite,actors=getActors();if(!site||!actors?.player||!actors?.model)return false;
-  const root=doc.createElement('section');root.className='fish-scoop-overlay';root.innerHTML=BODY;root.setAttribute('role','group');root.setAttribute('aria-label','물고기 뜰채 잡기');stage.appendChild(root);let s,view;
+  const root=doc.createElement('section');root.className='fish-scoop-overlay';root.tabIndex=-1;root.innerHTML=BODY;root.setAttribute('role','group');root.setAttribute('aria-label','물고기 뜰채 잡기');stage.appendChild(root);let s,view;
   try{view=createFishScoopSessionView({site,...actors,zoneRoot:source.root,reduced});s={root,view,source,game:createFishScoopState({seed,mode:'practice'}),listeners:[],keys:new Set()};live=s;stage.classList.add('fish-scoop-open');doc.body?.classList.add('fish-scoop-open');clear(s);onActive(true);input?.setDrivingStickEnabled?.(true);s.stickLabel=doc.querySelector?.('#move-stick')?.getAttribute?.('aria-label');s.stickHelp=doc.querySelector?.('#stick-help')?.textContent;doc.querySelector?.('#move-stick')?.setAttribute?.('aria-label','뜰채 이동 스틱. 물고기 쪽으로 밀어 옮겨요');const stickHelp=doc.querySelector?.('#stick-help');if(stickHelp)stickHelp.textContent='밀어서 뜰채 옮기기';
    listen(s,root.querySelector('[data-fish-scoop-start]'),'click',()=>perform(s,'start'));
    for(const kind of ['practice','challenge','finish'])listen(s,root.querySelector('[data-fish-scoop-'+kind+']'),'click',()=>perform(s,kind));

@@ -4,7 +4,7 @@ export function updateActivityRigs(view,activity,pose){
  view?.setKartFrame?.(activity.kind==='kartRace'?pose:undefined);
  view?.setBumperFrame?.(activity.kind==='bumper'?pose:undefined);
  view?.setVikingFrame?.(activity.kind==='viking'?pose:undefined);
- view?.setCarouselAngle?.(activity.kind==='carousel'?pose.carouselAngle:0,activity.kind==='carousel'?pose.carouselRamp:1);
+ view?.setCarouselAngle?.(activity.kind==='carousel'?pose.carouselAngle:0,activity.kind==='carousel'?pose.carouselRamp:1,pose.carouselHorse);
  view?.setRockingAngle?.(activity.rocking?pose.pitch:0);
  if(activity.kind==='swing'||view?.residentSpaceUse?.current?.kind!=='swing')view?.setSwingAngle?.(activity.kind==='swing'?pose.pitch:0);
  view?.setSeesawAngle?.(activity.kind==='seesaw'?-pose.pitch:0);

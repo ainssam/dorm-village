@@ -13,7 +13,13 @@ const where=f=>ROOMS[f.roomId].label;
 const ownedCount=p=>p.ownedItemIds.filter(id=>Object.hasOwn(KEEPSAKES,id)).length;
 const portrait=id=>`<img alt="" width="60" height="60" src="village/portraits/${id}.webp">`;
 const shelfButton=(id,label='우리 집에 놓기')=>`<button class="primary" data-put="${id}">${label}</button>`;
-function friendRow(id,p,day){
+export function friendDestination(id){
+ if(!Object.hasOwn(FRIENDS,id))return null;
+ const {roomId,name}=FRIENDS[id];
+ const activityId=id==='principal-bear'?'principalOffice.greeting':'resident.'+id;
+ return {roomId,activityId,arrival:name+' 곁이에요. 행동 버튼이나 E로 말을 걸어요'};
+}
+export function friendRow(id,p,day){
  const f=FRIENDS[id], info=friendInfo(p.friends,id,day);
  const hint=info.shared?'오늘의 발견을 봤어요':info.talked?(day===p.walk.day?'소품 보여주기':'오늘 인사했어요'):'만나러 가기';
  return `<button class="friend-visit" data-visit-friend="${id}">
@@ -121,9 +127,8 @@ export function openJournal({tab='today',open,content,getProgress,canSave,switch
    const stop=walkFor(day).stops.find(s=>s.activityId===d.walkStop);
    if(stop)switchTo(()=>travelMap(stop.roomId,stop));
   }else if(d.visitFriend){
-   const id=d.visitFriend,f=FRIENDS[id];
-   const activityId=id==='principal-bear'?'principalOffice.greeting':'resident.'+id;
-   switchTo(()=>travelMap(f.roomId,{activityId,arrival:f.name+' 곁이에요. 행동 버튼으로 말을 걸어요'}));
+   const destination=friendDestination(d.visitFriend);
+   if(destination)switchTo(()=>travelMap(destination.roomId,destination));
   }else if('put' in d||d.see){
    switchTo(async()=>{
     if(!await travelMap('home',{activityId:'home.decorate'}))return;

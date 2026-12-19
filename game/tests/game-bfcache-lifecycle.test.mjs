@@ -11,7 +11,7 @@ function fixture(){
  const track=(name,methods)=>Object.fromEntries(Object.entries(methods).map(([method,value])=>[method,typeof value==='function'?value:(...args)=>calls.push([name,method,...args])]));
  const ui=track('ui',{close:true,message:true,toast:true});ui.message=(...args)=>{calls.push(['ui','message',...args]);return false;};
  const ctx=vm.createContext({
-  doreumiMotions:track('doreumiMotions',{cancel:true}),window:{addEventListener(type,fn){handlers.set(type,fn);}},document:{hidden:false},
+  pals:null,stroll:null,doreumiMotions:track('doreumiMotions',{cancel:true}),window:{addEventListener(type,fn){handlers.set(type,fn);}},document:{hidden:false},
   view:{clawMachine:{controller:track('claw',{cancel:true})}},fishScoop:track('fishScoop',{dispose:true}),
   amusementFoodHost:track('amusementFood',{dispose:true}),gymTools:track('gym',{cancel:true}),
   resetGeneration:0,resetting:true,lookoutTools:track('lookout',{dispose:true}),boatTools:track('boat',{dispose:true}),

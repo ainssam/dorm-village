@@ -56,13 +56,21 @@ export function createClawController({stage,getPlush=()=>null,onPlush=()=>false,
   if(text!==s.status){$('[data-claw-status]').textContent=text;s.status=text;}
   for(const direction of Object.keys(directions))$('[data-claw-'+direction+']').disabled=!aim;$('[data-claw-stick]').disabled=!aim;
   $('[data-claw-grab]').disabled=!aim;$('[data-claw-grab]').hidden=a.phase==='result';$('[data-claw-repeat]').hidden=a.phase!=='result';$('[data-claw-repeat]').disabled=a.paused;
-  $('[data-claw-pause]').textContent=a.paused?'계속하기':'잠깐 쉬기';s.root.dataset.phase=a.phase;s.machine.apply(a);
+  $('[data-claw-pause]').textContent=a.paused?'계속하기':'잠깐 쉬기';
+  if(a.phase==='result'&&s.root.dataset.phase!=='result'&&!a.paused&&doc.activeElement===$('[data-claw-court]')){
+   $('[data-claw-repeat]').focus?.({preventScroll:true});
+  }
+  s.root.dataset.phase=a.phase;s.machine.apply(a);
  }
  function fail(s){close(s);ui.toast?.('집게를 멈췄어요. 잠깐 뒤 다시 열어 주세요');}
  function pause(s=live){if(!current(s))return;clear(s);s.machine.model.pause();render(s);}
  function input(s){if(!current(s))return;let x=s.stick.x,z=s.stick.z;for(const name of[...s.keys.values(),...s.pointers.values()]){x+=directions[name][0];z+=directions[name][1];}s.machine.model.setInput(x,z);}
  function moveStick(s,e){if(!current(s)||e.pointerId!==s.stickPointer)return;e.preventDefault();const r=s.stickNode.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,radius=Math.min(r.width,r.height)*.34,v=stickVector(dx,-dy,radius),n=Math.max(1,Math.hypot(dx,dy)/radius);s.stick=v;s.stickKnob.style.transform=`translate(${dx/n}px, ${dy/n}px)`;input(s);}
- function act(s,kind){if(!current(s)||doc.hidden)return;clear(s);try{if(kind==='pause'){if(s.machine.model.snapshot().paused)s.machine.model.resume();else s.machine.model.pause();}else if(kind==='grab')s.machine.model.grab();else s.machine.model.repeat();render(s);}catch{fail(s);}}
+ function act(s,kind){if(!current(s)||doc.hidden)return;clear(s);try{if(kind==='pause'){if(s.machine.model.snapshot().paused)s.machine.model.resume();else s.machine.model.pause();}else if(kind==='grab')s.machine.model.grab();else s.machine.model.repeat();
+  render(s);
+  const state=s.machine.model.snapshot();
+  if(!state.paused)s.root.querySelector(state.phase==='result'?'[data-claw-repeat]':'[data-claw-court]').focus?.({preventScroll:true});
+ }catch{fail(s);}}
  function open(){if(disposed||live||doc.hidden||getRoom()!=='amusementIsland'||!isAllowed())return false;const source=getView(),machine=source?.clawMachine,actors=getActors();if(!machine||!machine.canReach(actors?.player?.position))return false;const root=doc.createElement('div');root.className='claw-overlay';root.innerHTML=CLAW_BODY;root.setAttribute('role','group');root.setAttribute('aria-label','작은 인형뽑기');stage.appendChild(root);let s,view;
    try{view=createCamera({machine,...actors,source});const $=q=>root.querySelector(q);s={root,view,machine,source,listeners:[],keys:new Map(),pointers:new Map(),stickPointer:null,stick:{x:0,z:0},stickNode:$('[data-claw-stick]'),stickKnob:$('[data-claw-stick-knob]'),fit:null,status:''};live=s;stage.classList.add('claw-open');doc.body?.classList.add('claw-open');clear(s);onActive(true);
    listen(s,$('[data-claw-exit]'),'click',()=>close(s));for(const kind of['grab','repeat','pause'])listen(s,$('[data-claw-'+kind+']'),'click',()=>act(s,kind));

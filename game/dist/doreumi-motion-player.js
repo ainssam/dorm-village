@@ -1,5 +1,6 @@
 import {AnimationClip,AnimationMixer,LoopOnce} from 'three';
 import {doreumiRigFor} from './assets.js';
+import {createTeaCup} from './village/tea-cup.js';
 
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 async function fetchClip(entry,signal){
@@ -18,7 +19,8 @@ export function createDoreumiMotionPlayer({model,poser,loadClip=fetchClip,isAllo
  let phase='idle',entry=null,time=0,action=null,generation=0,abort=null,disposed=false,ownsPose=false;
  const snapshot=()=>({phase,id:entry?.id??null,label:entry?.label??'',time,duration:entry?.duration??0});
  const notify=()=>onChange(snapshot());
- function restore(){mixer.stopAllAction();action=null;if(ownsPose){ownsPose=false;poser.reset();onFinish();}model.updateWorldMatrix(true,false);model.updateMatrixWorld(true);}
+ let teaCup=null;
+ function restore(){teaCup?.dispose();teaCup=null;mixer.stopAllAction();action=null;if(ownsPose){ownsPose=false;poser.reset();onFinish();}model.updateWorldMatrix(true,false);model.updateMatrixWorld(true);}
  function cancel(){generation++;abort?.abort();abort=null;restore();phase='idle';entry=null;time=0;notify();}
  async function play(next){
   if(disposed||!isAllowed())return false;
@@ -30,6 +32,8 @@ export function createDoreumiMotionPlayer({model,poser,loadClip=fetchClip,isAllo
     if(ticket!==generation||disposed)return false;
     if(data.name!==next.id||!Number.isFinite(data.duration)||data.duration<=0||data.duration>30||!Array.isArray(data.tracks)||!data.tracks.length)throw Error('Invalid motion');
     clip=AnimationClip.parse(data);
+    // Native clips omit UUIDs. AnimationMixer caches by UUID across performances.
+    clip.uuid='doreumi:'+next.id;
     // Desktop clips start at the desktop stage's hip height (~1.142 units).
     // The village normalized the static mesh to its own floor. Translate the
     // root baseline once, preserving every relative hop, crouch and dance step.
@@ -44,6 +48,7 @@ export function createDoreumiMotionPlayer({model,poser,loadClip=fetchClip,isAllo
    if(ticket!==generation||disposed)return false;
    if(!isAllowed()){cancel();return false;}
    beforePlay();poser.reset();ownsPose=true;
+   if(next.id==='TeaSip')teaCup=createTeaCup(model);
    action=mixer.clipAction(clip);action.reset().setLoop(LoopOnce,1).setEffectiveWeight(0).play();action.clampWhenFinished=true;
    phase='playing';time=0;abort=null;mixer.update(0);notify();return true;
   }catch(error){
@@ -56,6 +61,7 @@ export function createDoreumiMotionPlayer({model,poser,loadClip=fetchClip,isAllo
   time+=dt;if(time>=action.getClip().duration){cancel();return;}
   action.setEffectiveWeight(ease(Math.min(time/.2,(action.getClip().duration-time)/.25)));mixer.update(dt);
   model.updateWorldMatrix(true,false);model.updateMatrixWorld(true);
+  teaCup?.update(time);
  }
  return {play,tick,cancel,snapshot,get active(){return phase==='loading'||phase==='playing';},get playing(){return phase==='playing';},dispose(){if(disposed)return;cancel();disposed=true;mixer.uncacheRoot(source);clips.clear();}};
 }

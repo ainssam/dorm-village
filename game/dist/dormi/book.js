@@ -1,5 +1,5 @@
 import {games,sections,localModes,friends,giftReply,dailyPick} from './catalog.js';
-import {galleryStore,pocketStore} from './store.js';
+import {galleryStore,pocketStore,newWorkKey,GALLERY_LIMIT} from './store.js';
 import {mountKeepsakes} from './display.js';
 import {plushies,nextPlush} from './plush.js';
 import {photoCastLabel} from '../village/photo-config.js';
@@ -8,13 +8,9 @@ import {calendarSeason} from '../state/produce-season.js';
 import {findStamps,workTreasure,byTreasure,allTreasures,bonusFor,nextItem} from './collection.js';
 import {mountCollection,mountLetter} from './collection-view.js';
 import {postcards,makePostcard} from './postcards.js';
-import {tile,pictureURL} from './pictures.js';
+import {illustration} from './pictures.js';
 
 const seasons={spring:'봄',summer:'여름',autumn:'가을',winter:'겨울'};
-function illustration(id){
- const {name,index}=tile(id);
- return `<span aria-hidden="true" class="dt-painting" style="background-image:url('${pictureURL(name)}');background-position:${index%2?'99.5%':'.5%'} ${index>1?'99.5%':'.5%'}"></span>`;
-}
 async function getActivity(mode){
  switch(mode){
   case 'comic':return (await import('./play-comic.js')).mountComic;
@@ -31,6 +27,13 @@ async function getActivity(mode){
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 const tabs={explore:'놀이 지도',collection:'수집함',shelf:'작품첩',toys:'인형장',mail:'답장'};
+export function storageNotice({writable,pocketError,unavailable,count}){
+ if(!writable||pocketError&&unavailable)return '이 창에서는 작품과 수집 기록을 남길 수 없어요. 완성한 작품은 PNG로 저장해 주세요.';
+ if(pocketError)return '수집 기록을 읽을 수 없어 선물과 답장을 저장할 수 없어요. 기존 기록은 그대로 두었어요.';
+ if(unavailable)return '작품첩을 열지 못했어요. 완성한 작품은 PNG로 저장해 주세요.';
+ if(count>=GALLERY_LIMIT)return '작품첩이 가득 찼어요. 한 자리를 비우거나 새 작품을 PNG로 저장해 주세요.';
+ return '';
+}
 function download(work){
  const img=new Image();
  img.onload=()=>{
@@ -75,9 +78,15 @@ export function createTreasureBook({ui,audio,getRoom,canWrite,storage,photoStore
   }
   return loading;
  }
+ function readyToPlay(){
+  if(canPlay())return true;
+  ui.toast('지금 하던 놀이를 마치고 보물책을 펼쳐 주세요.');
+  return false;
+ }
  function route(mode,payload){
   const [,place,id,activityId]=games[mode];
   ui.switchTo(async()=>{
+   if(!readyToPlay())return;
    if(!await travel(id,{activityId})){ui.toast(place+'에 도착하지 못했어요. 다시 시도해 주세요.');return;}
    if(!canPlay())return;
    if(mode==='plush'){reserved=payload?.targetId||null;onClaw();return;}
@@ -85,7 +94,7 @@ export function createTreasureBook({ui,audio,getRoom,canWrite,storage,photoStore
   });
  }
  function open(page='explore',payload=null){
-  if(!canPlay()){ui.toast('지금 하던 놀이를 마치고 보물책을 펼쳐 주세요.');return;}
+  if(!readyToPlay())return;
   return ui.workshop('도름이 보물책',
    '<div class="dt-head"><button id="dt-back" hidden>‹ 보물책</button><strong id="dt-title" tabindex="-1"></strong><button id="dt-close" aria-label="보물책 닫기" data-close>×</button></div><div id="dt-page"></div>',
    ()=>{
@@ -136,7 +145,8 @@ export function createTreasureBook({ui,audio,getRoom,canWrite,storage,photoStore
       });
       listen('[data-go]',b=>go(b.dataset.go));
      }else if(tab==='shelf'){
-      list.innerHTML=`<p class="dt-note">${works.length?'작품을 골라 창가에 걸거나 친구에게 그림엽서로 보내세요.':'첫 그림을 그려 볼까요? 완성한 작품은 이 브라우저에 보관해요.'}</p>
+      const hint=works.length?'작품을 골라 창가에 걸거나 친구에게 그림엽서로 보내세요.':'미술실에서 첫 그림을 그려 볼까요?';
+      list.innerHTML=`<p class="dt-note">${unavailable?'작품첩을 다시 열려면 보물책을 닫았다가 펼쳐 주세요.':`<b>작품 ${works.length} / ${GALLERY_LIMIT}</b> · ${hint}`}</p>
         <div class="dt-gallery">${works.map((w,i)=>`<button data-work="${i}"><img alt="" loading="lazy" src="${w.image}">${w.frame?'★ ':''}${escape(w.title)}</button>`).join('')}</div>
         <button class="dt-primary" data-color>미술실에서 색칠하기</button>`;
       listen('[data-work]',b=>details(works[+b.dataset.work]));listen('[data-color]',()=>go('color'));
@@ -159,7 +169,11 @@ export function createTreasureBook({ui,audio,getRoom,canWrite,storage,photoStore
       }).join('')+'<div class="dt-actions"><button data-letter>그림엽서 쓰기</button><button data-bake>쿠키 굽기</button></div>';
       listen('[data-letter]',()=>go('postcard'));listen('[data-bake]',()=>go('cookie'));
      }
-     if(unavailable||!canWrite()||p.error)warn();
+     checkStorage(p);
+    }
+    function checkStorage(p=pocket.current()){
+     const message=storageNotice({writable:canWrite(),pocketError:p.error,unavailable,count:works.length});
+     if(message)warn(message);
     }
     function warn(text='이 브라우저에서 지금은 저장할 수 없어요. 작품은 PNG로 내려받아 주세요.'){
      let msg=host.querySelector('.dt-error');
@@ -170,6 +184,10 @@ export function createTreasureBook({ui,audio,getRoom,canWrite,storage,photoStore
      return getProgress().village.photos.slice().reverse().map(p=>({title:photoCastLabel(p),image:photoStore.get(p.id)})).filter(p=>p.image);
     }
     function share(w,root,letter=false,isCurrent=()=>root.isConnected){
+     if(!canWrite()||pocket.current().error){
+      root.innerHTML='<p class="dt-note">지금은 친구에게 보낼 수 없어요. PNG로 저장해 간직해 주세요.</p>';
+      return;
+     }
      const kind=w.mode==='cookie'?'cookie':'postcard';
      root.innerHTML=`${letter?'':`<h3>${kind==='cookie'?'쿠키':'그림엽서'}를 누구에게 보낼까요?</h3>`}<p>게임 속 친구에게만 전해져요.</p><div class="dt-actions">${Object.keys(friends).map(id=>`<button data-friend="${id}"><img src="village/portraits/${id}.webp" alt="">${friends[id][0]}</button>`).join('')}</div>`;
      let used=false;
@@ -178,11 +196,11 @@ export function createTreasureBook({ui,audio,getRoom,canWrite,storage,photoStore
       const id=btn.dataset.friend,card=letter?w.id:null;
       if(!pocket.gift(id,kind,kstDay(),card)){warn();return;}
       used=true;
-      const sent={...w,key:crypto.randomUUID(),time:Date.now(),frame:false};
       const token=generation;
       root.innerHTML=`<div class="dt-letter" role="status"><img src="village/portraits/${id}.webp" alt=""><div><b>${friends[id][0]}의 답장</b><p>${giftReply(id,kind)}</p></div></div>`;
       root.scrollIntoView({block:'nearest'});
       if(letter){
+       const sent={...w,key:newWorkKey(),time:Date.now(),frame:false};
        const saved=await gallery.add(sent).catch(()=>null);
        if(generation!==token)return;
        if(saved)works.unshift(sent);
@@ -244,8 +262,10 @@ export function createTreasureBook({ui,audio,getRoom,canWrite,storage,photoStore
      const album=personal?[personal,...works.filter(w=>w.key!==personal.key)]:works;
      if(mode==='postcard'){
       mountLetter(host,{all:[...album,...photos()],initialId:target?.id,useFirst:!!personal,signal,postcards,makePostcard,send:share,go,download,puzzle:w=>go('puzzle',w)});
+      checkStorage();
       return;
      }
+     checkStorage();
      const root=document.createElement('div');root.className='dt-stage';host.append(root);
      let saving=false;
      const ctx={mode,audio,signal,initialScene:target?.scene||calendarSeason(),initialCollectible:target?.id,photos:photos(),works:album,
@@ -253,7 +273,7 @@ export function createTreasureBook({ui,audio,getRoom,canWrite,storage,photoStore
        if(saving||signal.aborted)return;
        saving=true;
        const token=generation,was=stamps();
-       const w={...item,mode,key:crypto.randomUUID(),time:Date.now(),frame:false};
+       const w={...item,mode,key:newWorkKey(),time:Date.now(),frame:false};
        const saved=await gallery.add(w).catch(()=>null);
        if(token!==generation)return;
        if(saved)works.unshift(w);
@@ -261,7 +281,9 @@ export function createTreasureBook({ui,audio,getRoom,canWrite,storage,photoStore
        const logged=(!earned.length||pocket.record(earned))&&remember();
        if(logged&&mode==='butterfly'&&!pocket.current().plush.includes('plush-daisy')&&pocket.win('plush-daisy'))updateHouse();
        const added=[...stamps()].filter(id=>!was.has(id));
-       if(!signal.aborted)details(w,(saved?'작품첩에 새로 간직했어요!':saved===false?'작품첩이 가득 찼어요. PNG로 보관해 주세요.':'작품을 저장하지 못했어요. PNG로 보관해 주세요.')+(logged?'':' 수집 기록을 저장하지 못했어요.'),added);
+       const notice=saved?'작품첩에 새로 간직했어요!':saved===false?'작품첩이 가득 찼어요. PNG로 보관해 주세요.':'작품을 저장하지 못했어요. PNG로 보관해 주세요.';
+       const missed=!logged&&(earned.length||mode==='butterfly');
+       if(!signal.aborted)details(w,notice+(missed?' 수집 기록을 저장하지 못했어요.':''),added);
       }};
      try{
       const mount=await getActivity(mode);
@@ -280,6 +302,14 @@ export function createTreasureBook({ui,audio,getRoom,canWrite,storage,photoStore
  }
  return {
   open,
+  async collectionCount(){
+   await load();
+   return unavailable||pocket.current().error?null:{count:stamps().size,total:allTreasures.length};
+  },
+  startFromGuide(mode){
+   if(typeof mode!=='string'||!Object.hasOwn(games,mode))return;
+   route(mode);
+  },
   refresh(root){
    if(root!==homeRoot){homeRoot=root;if(root){updateHouse();void load();}}
    const local=$('#dt-local'),modes=localModes(getRoom());

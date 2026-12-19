@@ -1,3 +1,4 @@
+import {mountAwards} from './principal-awards.js';
 import {FRIENDS,friendInfo,friendStory,giftedItems,friendReaction} from './friendships.js';
 import {FRIEND_ITEMS,KEEPSAKES,keepsakeIcon} from './keepsakes.js';
 
@@ -6,7 +7,7 @@ const journal=(tab,label)=>`<button type="button" class="friend-link" data-frien
 const closing='<div class="modal-actions"><button type="button" class="primary" data-close>이야기 마치기</button></div>';
 const dismiss='<button type="button" class="modal-x" data-close aria-label="대화 마치기">×</button>';
 
-export function openFriendDialogue({giftMemory,target,open,content,getProgress,canSave,dispatch,day,openJournal}){
+export function openFriendDialogue({giftMemory,visitPlace,target,open,content,getProgress,canSave,dispatch,day,openJournal}){
  const id=target.id==='principalOffice.greeting'?'principal-bear':target.residentId;
  const guide=`<p class="resident-dialogue">${safe(target.text)}</p>`;
  if(typeof id!=='string'||!Object.hasOwn(FRIENDS,id)){
@@ -54,9 +55,13 @@ export function openFriendDialogue({giftMemory,target,open,content,getProgress,c
   const prize=gift?`<button type="button" data-friend-journal="collection" class="friend-gift">${keepsakeIcon(giftId)}<span>친구의 선물 · ${safe(KEEPSAKES[giftId].label)}<small>소품장 열기 →</small></span></button>`:'';
   const secret=level===4?`<details class="friend-secret"${focus&&points===9?' open':''}><summary>단짝에게만 하는 이야기</summary><p>${safe(profile.secret)}</p></details>`:'';
   const hint=level===3?'단짝이 되면 비밀 이야기를 들려줄게요.':talked&&shared?'다른 날 다시 만나면 오늘 이야기가 이어져요.':!talked?'어느 쪽을 골라도 좋아요. 다른 날 다시 만나면 이야기가 이어져요.':'';
+  const awards=id==='principal-bear'&&s&&visitPlace?'<section class="principal-awards" aria-label="교장선생님의 상장"></section>':'';
+  const race=id==='athletic-rabbit'&&talked&&visitPlace?'<button class="friend-link" type="button" data-rabbit-race>토끼와 나란히 달리러 가기 →</button>':'';
   chat.innerHTML=`${meter}<div class="friend-bubble">${exchange}</div>
    <p class="friend-status" role="status" tabindex="-1"${status?'':' hidden'}>${safe(status)}</p>
-   ${sharing}${prize}${secret}${hint?`<p class="friend-hint">${hint}</p>`:''}`;
+   ${awards}${race}${sharing}${prize}${secret}${hint?`<p class="friend-hint">${hint}</p>`:''}`;
+  if(awards)mountAwards(chat.querySelector('.principal-awards'),p,visitPlace);
+  if(race)chat.querySelector('[data-rabbit-race]').onclick=()=>visitPlace('sportsField',{activityId:'sportsField.race',arrival:'나란히 달리기를 눌러 토끼와 함께 출발해요.'});
   function act(action){
    if(chat!==content.querySelector('[data-friend-chat]')||!chat.closest('dialog[open]'))return;
    if(day()!==now)return render({notice:'새날이 왔어요. 오늘의 이야기를 다시 골라 주세요.',focus:true});

@@ -163,6 +163,186 @@
       "url": "./characters/doreumi/motions/NewYearBow.json",
       "sourceAsset": "doreumi-master.glb#NewYearBow",
       "sha256": "11d359dae90e268171ec643f2720b03b8a4807b55579d2e156306a5ca5e8dc9a"
+    },
+    {
+      "id": "meshy:22",
+      "label": "우스꽝 스텝",
+      "category": "춤추기",
+      "description": "살랑살랑 장난스레 스텝을 밟아요",
+      "duration": 9.33333355585734,
+      "url": "./characters/doreumi/motions/meshy-22.json",
+      "sourceAsset": "motions/meshy-22.json",
+      "sha256": "ce01e22488f93cfa4bb3d6ed6d2d9ea4a71d3bea476d8a9df7d0527861e658e8"
+    },
+    {
+      "id": "meshy:24",
+      "label": "들썩들썩 춤",
+      "category": "춤추기",
+      "description": "리듬을 타며 한바탕 웃어 봐요",
+      "duration": 9.600000445048014,
+      "url": "./characters/doreumi/motions/meshy-24.json",
+      "sourceAsset": "motions/meshy-24.json",
+      "sha256": "2234d3dc0180d1a265810ef7b0b8fff750736c2b2f41b6e9a03c220b3441acac"
+    },
+    {
+      "id": "meshy:63",
+      "label": "빙글 셔플",
+      "category": "춤추기",
+      "description": "두 팔로 원을 그리며 셔플을 춰요",
+      "duration": 11.266666984558105,
+      "url": "./characters/doreumi/motions/meshy-63.json",
+      "sourceAsset": "motions/meshy-63.json",
+      "sha256": "08a76406aa4bc17dea6b9e710b05af5cd6a1c2f6a9f0ae39417b7b26b310c49b"
+    },
+    {
+      "id": "meshy:592",
+      "label": "힙합 그루브",
+      "category": "춤추기",
+      "description": "한 박자씩 가볍게 리듬을 쪼개요",
+      "duration": 4.9333332220713295,
+      "url": "./characters/doreumi/motions/meshy-592.json",
+      "sourceAsset": "motions/meshy-592.json",
+      "sha256": "d072a81d65570be5479f1f5f07b8d0c90987735f117071dd154bc5addb62c81c"
+    },
+    {
+      "id": "meshy:639",
+      "label": "반짝 재즈 손",
+      "category": "춤추기",
+      "description": "두 손이 별처럼 반짝반짝",
+      "duration": 4.799999952316284,
+      "url": "./characters/doreumi/motions/meshy-639.json",
+      "sourceAsset": "motions/meshy-639.json",
+      "sha256": "03ad8b6e6ebddf2912cbdde0ef80e67b2a76fcba9785d7028da2b430c49156b5"
+    },
+    {
+      "id": "meshy:319",
+      "label": "스쿼트",
+      "category": "신나게 움직이기",
+      "description": "무릎을 굽혔다 힘차게 일어나요",
+      "duration": 3.466666642824809,
+      "url": "./characters/doreumi/motions/meshy-319.json",
+      "sourceAsset": "motions/meshy-319.json",
+      "sha256": "74fbb1f86c31db354ef3122b2d4dd1aa918f31671fe55bafa09fdc0cd2504200"
+    },
+    {
+      "id": "meshy:388",
+      "label": "근육 자랑",
+      "category": "신나게 움직이기",
+      "description": "두 팔에 힘을 불끈 줘요",
+      "duration": 3.466666642824809,
+      "url": "./characters/doreumi/motions/meshy-388.json",
+      "sourceAsset": "motions/meshy-388.json",
+      "sha256": "460539f83aae105f6ead69c490325edc3e255407309580d55d01c517db84537a"
+    },
+    {
+      "id": "meshy:403",
+      "label": "해냈어!",
+      "category": "인사와 마음",
+      "description": "주먹을 불끈 쥐고 기쁨을 나눠요",
+      "duration": 3.0999999682108563,
+      "url": "./characters/doreumi/motions/meshy-403.json",
+      "sourceAsset": "motions/meshy-403.json",
+      "sha256": "6c23319dbc4fb702d2deb91657941d5742e41e29ae8f45499965aea72803904c"
+    },
+    {
+      "id": "meshy:460",
+      "label": "만세 점프",
+      "category": "신나게 움직이기",
+      "description": "두 팔을 벌리고 힘차게 뛰어요",
+      "duration": 5.233333412806193,
+      "url": "./characters/doreumi/motions/meshy-460.json",
+      "sourceAsset": "motions/meshy-460.json",
+      "sha256": "e6067a3a217489dff1b624d28e8b24100088e5e039178741a381a17cb65513bf"
+    },
+    {
+      "id": "meshy:38",
+      "label": "꾸벅꾸벅",
+      "category": "느긋한 순간",
+      "description": "초승달이 뜨니 잠이 솔솔 와요",
+      "duration": 12.433333015441894,
+      "url": "./characters/doreumi/motions/meshy-38.json",
+      "sourceAsset": "motions/meshy-38.json",
+      "sha256": "5960debef2be4737f229080c13f9c3f3a582d2d776c24adc4b6b1a85c91c0755"
+    },
+    {
+      "id": "meshy:317",
+      "label": "어깨 으쓱",
+      "category": "인사와 마음",
+      "description": "양 어깨를 가볍게 으쓱해요",
+      "duration": 3.566666666666667,
+      "url": "./characters/doreumi/motions/meshy-317.json",
+      "sourceAsset": "motions/meshy-317.json",
+      "sha256": "b57a2a1e9a8dd6b9a8bf464b88b57aaf4736d1def6d69d31f0a6c82129dcb9b2"
+    },
+    {
+      "id": "meshy:36",
+      "label": "긁적긁적",
+      "category": "느긋한 순간",
+      "description": "곰곰이 생각하며 머리를 긁적여요",
+      "duration": 13.066666666666666,
+      "url": "./characters/doreumi/motions/meshy-36.json",
+      "sourceAsset": "motions/meshy-36.json",
+      "sha256": "ccf4512f8f9df19d8076e8395d7a085a22ba715bda29d45633210dac154df98a"
+    },
+    {
+      "id": "meshy:601",
+      "label": "공중제비",
+      "category": "신나게 움직이기",
+      "description": "제자리에서 뒤로 한 바퀴 돌아요",
+      "duration": 3.700000111262004,
+      "url": "./characters/doreumi/motions/meshy-601.json",
+      "sourceAsset": "motions/meshy-601.json",
+      "sha256": "4f883d25d7939daefd95319923115ccb5a99b69a1d891f0e94ef22af0828ef2a"
+    },
+    {
+      "id": "meshy:298",
+      "label": "만세 응원",
+      "category": "인사와 마음",
+      "description": "두 손을 높이 들어 친구를 응원해요",
+      "duration": 3.466666642824809,
+      "url": "./characters/doreumi/motions/meshy-298.json",
+      "sourceAsset": "motions/meshy-298.json",
+      "sha256": "90b5798b0559ec32c91cd139e580826b1312c3f4fa0a2a60e4900a7b0a9ec0a6"
+    },
+    {
+      "id": "TeaSip",
+      "label": "차 한 모금",
+      "category": "느긋한 순간",
+      "description": "두 손으로 찻잔을 감싸듯 천천히 마셔요",
+      "duration": 4,
+      "url": "./characters/doreumi/motions/TeaSip.json",
+      "sourceAsset": "village-motions.mjs · doreumi-master.glb#Think",
+      "sha256": "33899288c5ce11ef3dc2da6b3334212a8780aa675664b8ad364e5bb6ed5c24f5"
+    },
+    {
+      "id": "ShoulderRoll",
+      "label": "어깨 풀기",
+      "category": "신나게 움직이기",
+      "description": "한쪽씩 어깨를 돌리며 몸을 풀어요",
+      "duration": 4.25,
+      "url": "./characters/doreumi/motions/ShoulderRoll.json",
+      "sourceAsset": "village-motions.mjs · doreumi-master.glb#Stretch",
+      "sha256": "e5b54fe2e12773c65b7ea38fc9af99b9cc68e17e5609a3ca2c42b5f7c283af89"
+    },
+    {
+      "id": "CarouselHooray",
+      "label": "두 손 번쩍",
+      "category": "신나게 움직이기",
+      "description": "두 팔을 높이 들고 두 번 폴짝 뛰어요",
+      "duration": 3.64,
+      "url": "./characters/doreumi/motions/CarouselHooray.json",
+      "sourceAsset": "village-motions.mjs · doreumi-master.glb#Jump + Cheer",
+      "sha256": "7ac9b5340fdc0844be0ffacb67493b190c60ea6d52d5e348448aa748bd5973e4"
+    },
+    {
+      "id": "DoubleClap",
+      "label": "짝짝 박수",
+      "category": "인사와 마음",
+      "description": "양손을 앞으로 모아 박수를 두 번 쳐요",
+      "duration": 2.8,
+      "url": "./characters/doreumi/motions/DoubleClap.json",
+      "sourceAsset": "village-motions.mjs · doreumi-master.glb#Think",
+      "sha256": "0e269d5375d77131dd0af0a266b112630165b945cffe88de90024f2ba153a632"
     }
   ]
 }

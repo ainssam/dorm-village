@@ -35,3 +35,8 @@ export async function loadDormi(index){
  sheet.getContext('2d').drawImage(img,x-175,y,350,height,45,Math.round((440-height)/2),350,height);
  return sheet;
 }
+
+export function illustration(id){
+ const {name,index}=tile(id);
+ return `<span aria-hidden="true" class="dt-painting" style="background-image:url('${pictureURL(name)}');background-position:${index%2?'99.5%':'.5%'} ${index>1?'99.5%':'.5%'}"></span>`;
+}

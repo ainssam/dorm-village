@@ -47,9 +47,79 @@ test('standing gestures keep the native feet at the village floor instead of the
  const {model,poser}=await doreumiModel(),player=createDoreumiMotionPlayer({model,poser,loadClip});
  const p=new Vector3(),feet=['footL','footR'].map(n=>model.getObjectByName(n));model.updateMatrixWorld(true);
  const floor=Math.min(...feet.map(f=>f.getWorldPosition(p).y));
- for(const id of ['Wave','Bow','Think','HeadTilt']){
+ for(const id of ['Wave','Bow','Think','HeadTilt','ShoulderRoll','DoubleClap','TeaSip']){
   const entry=catalog.find(x=>x.id===id);await player.play(entry);
   for(let i=0;i<8;i++){player.tick(entry.duration/10);model.updateMatrixWorld(true);const support=Math.min(...feet.map(f=>f.getWorldPosition(p).y));assert.ok(Math.abs(support-floor)<.08,id+' floated above the village floor');}
   player.cancel();
  }player.dispose();
+});
+
+test('switching between native motions on the same mixer plays the requested action',async t=>{
+ const {model,poser}=await doreumiModel(),player=createDoreumiMotionPlayer({model,poser,loadClip});
+ t.after(()=>player.dispose());
+ // Original desktop files omit UUIDs. A mixer keyed by undefined replays
+ // the first clip even though every subsequent request reports success.
+ const sample=async id=>{
+  assert.ok(await player.play(catalog.find(entry=>entry.id===id)));
+  player.tick(1.2);
+  const y=name=>model.getObjectByName(name).getWorldPosition(new Vector3()).y;
+  return {hand:y('wristL'),foot:y('footL')};
+ };
+ const wave=await sample('Wave');
+ assert.ok((await sample('Cheer')).hand>wave.hand+.35);
+ assert.ok((await sample('Jump')).foot>wave.foot+.15);
+ assert.deepEqual(await sample('Wave'),wave);
+});
+
+test('the four village motions have distinct timing and contacts on the playable rig',async t=>{
+ const {model,poser}=await doreumiModel(),player=createDoreumiMotionPlayer({model,poser,loadClip});
+ t.after(()=>player.dispose());
+ const position=name=>model.getObjectByName(name).getWorldPosition(new Vector3());
+ const frames=async(id,times)=>{
+  assert.ok(await player.play(catalog.find(entry=>entry.id===id)));
+  let last=0;
+  return times.map(time=>{
+   player.tick(time-last);last=time;
+   const l=position('wristL'),r=position('wristR');
+   return {gap:l.distanceTo(r),hands:Math.min(l.y,r.y),forward:Math.min(l.z,r.z),
+    feet:Math.min(position('footL').y,position('footR').y),
+    tilt:position('shoulderL').y-position('shoulderR').y};
+  });
+ };
+ const tea=await frames('TeaSip',[1.68,2.06,2.44]);
+ assert.ok(tea.every(f=>f.gap>.18&&f.gap<.3&&f.forward>.34),'cupped hands stay in front');
+ assert.ok(tea[0].hands>tea[1].hands+.08&&tea[2].hands>tea[1].hands+.08,'two small sips');
+ const [left,right]=await frames('ShoulderRoll',[1,3]);
+ assert.ok(left.tilt>.09&&right.tilt<-.09,'alternate shoulders');
+ const [up,land,again]=await frames('CarouselHooray',[.72,1.6,2.52]);
+ assert.ok(land.feet<.1&&[up,again].every(f=>f.feet>.23&&f.hands>1.1),'land between jumps');
+ const [first,apart,second]=await frames('DoubleClap',[1.01,1.28,1.61]);
+ assert.ok(apart.gap>.5&&[first,second].every(f=>f.gap<.12&&f.forward>.34),'two separate claps');
+});
+
+test('tea cup follows both hands and releases its resources on every exit',async()=>{
+ const {model,poser}=await doreumiModel(),player=createDoreumiMotionPlayer({model,poser,loadClip});
+ model.position.set(10,3,-8);model.rotation.y=.85;model.scale.multiplyScalar(1.25);
+ const cup=()=>model.getObjectByName('DoreumiTeaCup');
+ const world=name=>model.getObjectByName(name).getWorldPosition(new Vector3());
+ const tea=catalog.find(e=>e.id==='TeaSip');
+ for(const exit of ['cancel','end','replace','dispose']){
+  assert.ok(await player.play(tea));
+  const prop=cup();assert.equal(prop.visible,false);
+  let freed=0;
+  for(const part of prop.children){
+   for(const item of [part.material,part.geometry])item.addEventListener('dispose',()=>freed++);
+  }
+  for(const dt of [1.1,.58,.4,.36]){
+   player.tick(dt);
+   const middle=world('wristL').lerp(world('wristR'),.5);
+   assert.ok(prop.visible&&prop.getWorldPosition(new Vector3()).distanceTo(middle)<.03);
+  }
+  if(exit==='end'){player.tick(1);assert.equal(prop.visible,false);player.tick(1);}
+  if(exit==='cancel')player.cancel();
+  if(exit==='replace')await player.play(catalog.find(e=>e.id==='Wave'));
+  if(exit==='dispose')player.dispose();
+  assert.equal(cup(),undefined,exit);
+  assert.ok(freed>0&&freed===prop.children.length*2,exit);
+ }
 });

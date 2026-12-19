@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {createToyKit,disposeToyTree} from '../world/toy-kit.js';
 import {signLabel} from '../world/handwriting.js';
-import {BUMPER as C,BUMPER_ENTRANCE,BUMPER_ROUTES} from './bumper-layout.js';
+import {BUMPER as C,BUMPER_ENTRANCE,BUMPER_ROUTES,CUSHIONS} from './bumper-layout.js';
 import {bumperFloor} from './bumper-support.js';
 const P={cream:'#f8e9ce',rose:'#dca5ae',mint:'#a7c9bd',gold:'#d4b97e',wood:'#c5a284',ink:'#657d79',rubber:'#778784',floor:'#cdd9ce'};
 function seatTop(kit,parent,name,color){const width=1.38,back=-.37,front=.145,high=C.rootY+.18419277667999268,low=C.seatTop,bottom=C.seatTop-.002,vertices=[],indices=[];
@@ -43,6 +43,15 @@ function practiceBadge(number){
 }
 export function buildBumperView(def){const root=new THREE.Group();root.name=def.id;const kit=createToyKit(root),{box,cylinder,feature}=kit;
  feature(box(7.5,.14,8.6,P.cream,0,-.025,1.35,.15),'bumper.apron','ground');feature(box(C.halfX*2,.06,C.halfZ*2,P.floor,0,.02,0,.025),'bumper.floor','ground');
+ // The front posts hide the side rail tops in portrait view. Paint those
+ // two colours along the floor edge. All four share the collision order.
+ const lights=CUSHIONS.map(({color},i)=>{
+  const side=i%2===1;
+  const geometry=side?new THREE.BoxGeometry(.36,.006,C.halfZ*2-.65):new THREE.BoxGeometry(C.halfX*2,.075,.18);
+  const strip=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({color}));
+  strip.position.set([0,C.halfX-.29,0,-C.halfX+.29][i],side?.066:.575,[-C.halfZ-.15,0,C.halfZ+.15,0][i]);
+  strip.name='bumper.cushion.'+i;root.add(strip);return strip;
+ });
  const routeMarkers=BUMPER_ROUTES[0].points.map((p,i)=>{
   const group=new THREE.Group(),badge=practiceBadge(i+1);
   group.name='bumper.practice.'+(i+1);
@@ -75,6 +84,13 @@ export function buildBumperView(def){const root=new THREE.Group();root.name=def.
  for(const z of[-2.92,2.92])for(let i=-5;i<=5;i++)kit.sphere(.055,P.gold,i*.62,4.44,z,1,1,1);
  let disposed=false;
  function setBumperFrame(f){if(disposed)return;player.position.set(f?.carX??C.dock.x,0,f?.carZ??C.dock.z);player.rotation.y=f?.carYaw??0;const pulse=f?.contactPulse??0;player.getObjectByName('bumper.player.bumper').scale.set(1+pulse*.05,1+pulse*.05,1-pulse*.08);const route=BUMPER_ROUTES[f?.routeIndex??0];
+ for(const[i,strip] of lights.entries()){
+  strip.visible=['colors','rainbow'].includes(f?.practiceState);
+  if(!strip.visible)continue;
+  const kept=f.cushions.includes(i);
+  strip.material.color.set(kept&&f.practiceState!=='rainbow'?'#fff6d8':CUSHIONS[i].color);
+  strip.scale.y=kept?1:2;
+ }
  for(const[i,marker]of routeMarkers.entries()){
   const p=route.points[i];
   marker.group.position.set(p.x,0,p.z);

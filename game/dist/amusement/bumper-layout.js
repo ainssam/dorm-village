@@ -1,6 +1,10 @@
 // Transient practice court. Dimensions fit the unchanged full-size original rider.
 export const BUMPER=Object.freeze({halfX:3.45,halfZ:2.7,radius:1.05,seatTop:.72,rootY:.72-.14111661911010742,dock:Object.freeze({x:1.25,z:1.3,yaw:0}),parked:Object.freeze({x:-1.15,z:-.65,yaw:-.35}),maxSpeed:1.1,reverseSpeed:.55,acceleration:1.3,brake:2.4,turnSpeed:1,mountDuration:5.7,boardDuration:5.4,rampDuration:.3});
 export const BUMPER_PRACTICE_POINTS=Object.freeze([{x:1.5,z:-1.15},{x:2.05,z:.45},{x:-.05,z:1.5}].map(Object.freeze));
+export const CUSHIONS=Object.freeze([
+ {name:'딸기',color:'#ff899a'}, {name:'민트',color:'#61dbb4'},
+ {name:'레몬',color:'#ffd657'}, {name:'포도',color:'#bd95ef'},
+].map(Object.freeze));
 export const BUMPER_ROUTES=Object.freeze([
  Object.freeze({name:'구름길',points:BUMPER_PRACTICE_POINTS}),
  Object.freeze({name:'지그재그길',points:Object.freeze([{x:1.85,z:1.35},{x:1.15,z:-1.35},{x:2.15,z:-.05}].map(Object.freeze))}),

@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import {batchHorseDecoration} from './horse-batches.js';
+import {PONY} from './carousel-saddle.js';
 
-// One rigid ornament. The real rider uses the separate, unchanged carriage.
+// Rigid details are batched together once. The riding horse and its contacts
+// move as a single group, independently of the coach.
 const P={white:'#fff5e5',rose:'#dca5ae',mane:'#bb8297',gold:'#d4b97e',ink:'#657d79'};
 function add(kit,parent,geometry,color,x=0,y=0,z=0) {
   const mesh=new THREE.Mesh(geometry,kit.mat(color));
@@ -51,22 +53,36 @@ function curvedSaddle(kit,parent,color,{width,height,depth,lift,endRise=0}) {
 
 export function buildCarouselHorse(kit,parent,angle,index) {
   const horse=new THREE.Group();horse.name=`amusement.carousel.horse.${index}`;
-  horse.position.set(Math.sin(angle)*2.22,0,Math.cos(angle)*2.22);horse.rotation.y=angle+Math.PI/2;parent.add(horse);
-  const coat=[P.white,'#e9d5bf','#d9dfd9'][index];
-  sweep(kit,horse,coat,[[-.55,.90,0],[-.42,.91,0],[-.12,.91,0],[.15,.94,0],[.33,1.10,0],[.35,1.32,0],[.46,1.52,0]],[.02,.18,.275,.25,.185,.14,.12],[.025,.25,.302,.285,.175,.145,.135],20,16);
-  ellipsoid(kit,horse,coat,.25,.51,1.55,0,1.14,.90,.72,16,10);
-  ellipsoid(kit,horse,coat,.19,.72,1.49,.015,1.12,.72,.84,16,8);
-  for(const z of [-.115,.115])ellipsoid(kit,horse,coat,.073,.41,1.77,z,.58,1.38,.70);
+  const rideable=index===PONY.index,neck=rideable?.26:0;
+  horse.position.set(Math.sin(angle)*PONY.track,0,Math.cos(angle)*PONY.track);
+  horse.rotation.y=rideable?angle:angle+Math.PI/2;parent.add(horse);
+  const coat=[P.white,'#e9d5bf','#fff1db'][index];
+  sweep(kit,horse,coat,[[-.55,.90,0],[-.42,.91,0],[-.12,.91,0],[.15+neck*.38,.94,0],[.33+neck*.8,1.10,0],[.35+neck,1.32,0],[.46+neck,1.52,0]],[.02,.18,.275,.25,.185,.14,.12],[.025,.25,.302,.285,.175,.145,.135],20,16);
+  ellipsoid(kit,horse,coat,.25,.51+neck,1.55,0,1.14,.90,.72,16,10);
+  ellipsoid(kit,horse,coat,.19,.72+neck,1.49,.015,1.12,.72,.84,16,8);
+  for(const z of [-.115,.115])ellipsoid(kit,horse,coat,.073,.41+neck,1.77,z,.58,1.38,.70);
   for(const x of [-.30,.30])for(const z of [-.17,.17]) {
     const hind=x<0,foot=x+(hind?.045:-.035);
     sweep(kit,horse,coat,[[x,.84,z],[x+(hind?-.06:.065),.57,z],[foot,.265,z]],[.075,.066,.054],[.071,.062,.056],6,8);
-    kit.box(.17,.085,.18,P.gold,foot,.2175,z,.04,horse);
+    // Compact round horseshoes keep the island's original geometry budget.
+    const hoof=add(kit,horse,new THREE.CylinderGeometry(.086,.095,.085,8),P.gold,foot,.2175,z);
+    hoof.scale.x=.95;
   }
-  sweep(kit,horse,P.mane,[[.42,1.68,0],[.25,1.59,0],[.20,1.40,0],[.13,1.20,0],[.06,1.05,0]],[.028,.080,.080,.065,.025],[.055,.095,.095,.085,.035],12,8);
+  sweep(kit,horse,P.mane,[[.42+neck,1.68,0],[.25+neck,1.59,0],[.20+neck,1.40,0],[.13+neck,1.20,0],[.06+neck*.5,1.05,0]],[.028,.080,.080,.065,.025],[.055,.095,.095,.085,.035],12,8);
   sweep(kit,horse,P.mane,[[-.49,1.00,0],[-.65,.87,0],[-.63,.67,0],[-.56,.60,0]],[.06,.10,.09,.025],[.07,.085,.065,.025],8,8);
   curvedSaddle(kit,horse,P.rose,{width:.61,height:.08,depth:.57,lift:.025});
   curvedSaddle(kit,horse,P.gold,{width:.43,height:.065,depth:.37,lift:.08,endRise:.018});
-  for(const z of [-.178,.178])ellipsoid(kit,horse,P.ink,.027,.56,1.61,z,1,1,1,8,6);
-  kit.cylinder(.029,.029,2.85,P.gold,-.07,1.69,0,horse);
+  for(const z of [-.178,.178])ellipsoid(kit,horse,P.ink,.027,.56+neck,1.61,z,1,1,1,8,6);
+  if(rideable){
+    // The pole runs through the mane, leaving room for the rider's head.
+    kit.cylinder(.032,.032,3.26,P.gold,.54,1.56,0,horse);
+    for(const side of [-1,1]){
+      kit.box(.35,.062,.26,P.gold,-.17,PONY.stirrupY-.031,side*.405,.026,horse);
+      kit.box(.095,.052,.24,P.rose,-.17,PONY.stirrupY-.04,side*.27,.016,horse);
+      sweep(kit,horse,P.gold,[[.55,1.33,side*.08],[.49,1.57,side*.24],[.35,PONY.gripY,side*.38],[.21,PONY.gripY,side*.4]],[.036,.034,.035,.032],[.036,.034,.035,.032],9,8);
+      const grip=add(kit,horse,new THREE.CylinderGeometry(.04,.04,.18,8),P.mane,PONY.gripX,PONY.gripY,side*.4);
+      grip.rotation.z=Math.PI/2;
+    }
+  }else kit.cylinder(.029,.029,2.85,P.gold,-.07,1.69,0,horse);
   return batchHorseDecoration(horse);
 }

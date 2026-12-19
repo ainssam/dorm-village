@@ -24,7 +24,21 @@ const selected=[
  ['Stretch','기지개','느긋한 순간','두 팔을 쭉 뻗고 몸을 풀어요'],
  ['HeadTilt','갸우뚱','느긋한 순간','궁금한 마음에 고개를 기울여요'],
  ['Think','생각하기','느긋한 순간','잠깐 멈춰 좋은 생각을 떠올려요'],
- ['NewYearBow','큰절 인사','느긋한 순간','천천히 앉아 정성껏 인사해요']
+ ['NewYearBow','큰절 인사','느긋한 순간','천천히 앉아 정성껏 인사해요'],
+ ["meshy:22","우스꽝 스텝","춤추기","살랑살랑 장난스레 스텝을 밟아요"],
+ ["meshy:24","들썩들썩 춤","춤추기","리듬을 타며 한바탕 웃어 봐요"],
+ ["meshy:63","빙글 셔플","춤추기","두 팔로 원을 그리며 셔플을 춰요"],
+ ["meshy:592","힙합 그루브","춤추기","한 박자씩 가볍게 리듬을 쪼개요"],
+ ["meshy:639","반짝 재즈 손","춤추기","두 손이 별처럼 반짝반짝"],
+ ["meshy:319","스쿼트","신나게 움직이기","무릎을 굽혔다 힘차게 일어나요"],
+ ["meshy:388","근육 자랑","신나게 움직이기","두 팔에 힘을 불끈 줘요"],
+ ["meshy:403","해냈어!","인사와 마음","주먹을 불끈 쥐고 기쁨을 나눠요"],
+ ["meshy:460","만세 점프","신나게 움직이기","두 팔을 벌리고 힘차게 뛰어요"],
+ ["meshy:38","꾸벅꾸벅","느긋한 순간","초승달이 뜨니 잠이 솔솔 와요"],
+ ["meshy:317","어깨 으쓱","인사와 마음","양 어깨를 가볍게 으쓱해요"],
+ ["meshy:36","긁적긁적","느긋한 순간","곰곰이 생각하며 머리를 긁적여요"],
+ ["meshy:601","공중제비","신나게 움직이기","제자리에서 뒤로 한 바퀴 돌아요"],
+ ["meshy:298","만세 응원","인사와 마음","두 손을 높이 들어 친구를 응원해요"]
 ];
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(()=>({name:'motion-export-texture',loadTexture:()=>Promise.resolve(new Texture({width:1,height:1}))}));
 const bytes=await readFile(resolve(base,'doreumi-master.glb'));
@@ -44,3 +58,4 @@ for(const [id,label,category,description] of selected){
 }
 await writeFile(out+'/index.json',JSON.stringify({version:1,source:'https://github.com/ainssam/doreumi-desktop-pet',commit:'4433dba715893d75de60948b1968d21f5c79efcb',attribution:'도름이 © 아인T · CC BY-NC 4.0',motions},null,2)+'\n');
 console.log('Exported',motions.length,'original Doreumi motions');
+await import('./doreumi/village-motions.mjs');
