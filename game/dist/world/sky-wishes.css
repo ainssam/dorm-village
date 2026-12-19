@@ -1,0 +1,48 @@
+/* Keep the sky clear between interactions. The existing close button and
+   observation form stay in their normal keyboard order throughout. */
+#sky-content > :is(.sky-heading,.sky-foot,[data-sky-observer-host]){transition:opacity .48s ease-out}
+#sky-content[data-quiet=true] > :is(.sky-heading,.sky-foot,[data-sky-observer-host]){opacity:0}
+#sky-content[data-quiet=true] :is(.sky-heading,.sky-foot,[data-sky-observer-host]) *{pointer-events:none}
+#sky-content .sky-stroll{margin:0 auto 9px}
+#sky-content .sky-actions button[hidden],#sky-content [data-sky-meteor][hidden]{display:none}
+#modal #sky-content .sky-stroll button{background:#ffe6ab;border:1px solid #fff5db;color:#604127;box-shadow:0 2px #cc9a68}
+#modal #sky-content .sky-stroll [data-sky-wish]{background:#ffd7ca;color:#673528;box-shadow:0 2px #d79481}
+#modal #sky-content .sky-stroll [data-sky-back]{background:#f5efd9}
+#sky-content .sky-explore-help{display:block;max-width:100%;color:#fff6db!important;text-shadow:0 1px 5px #102a43,0 0 12px #102a43}
+#sky-content .sky-meteor{
+ position:absolute;top:31%;left:70%;z-index:1;width:clamp(75px,19%,170px);height:3px;pointer-events:none;
+ background:linear-gradient(to right,#fffef5,#fff2b8aa 30%,transparent);border-radius:100%;transform-origin:left;
+ animation:sky-wish-fall 2.2s cubic-bezier(.15,.5,.55,1) both;
+}
+#sky-content .sky-meteor::before{
+ content:"";position:absolute;left:-4px;top:-3px;width:9px;height:9px;border-radius:50%;
+ background:#fff;box-shadow:0 0 5px 2px #fff9de,0 0 17px 6px #ffd693aa,0 0 34px 10px #ffddad55;
+}
+@keyframes sky-wish-fall{
+ 0%{opacity:0;left:79%;top:28%;transform:rotate(-24deg) scale(.1)}
+ 16%{opacity:1}60%{opacity:1;transform:rotate(-27deg) scale(1)}
+ 100%{opacity:0;left:19%;top:57%;transform:rotate(-29deg) scale(.45)}
+}
+@media(max-width:540px){
+ #sky-content .sky-actions button{padding:5px clamp(4px,2vw,10px);font-size:clamp(13px,3.9vw,16px)}
+ #sky-content .sky-explore-help{font-size:14px!important;margin-bottom:8px!important}
+ #sky-content .sky-foot{padding:20px 6px max(12px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#10253fc9 25%)}
+ #sky-content .sky-notice{margin:7px auto 0!important}
+}
+@media(max-height:530px) and (min-width:580px){
+ #sky-content .sky-foot{text-align:center;padding:14px 5px 6px}
+ #sky-content .sky-explore-help{margin-bottom:5px!important;font-size:14px!important}
+ #sky-content .sky-actions{display:inline-flex;gap:4px;margin:0 2px;vertical-align:middle}
+ #sky-content .sky-actions button{font-size:14px;min-height:43px;padding:5px 7px}
+ #sky-content .sky-notice{font-size:11px!important;margin:4px auto 0!important}
+}
+@media(max-height:600px) and (max-width:579px){
+ #sky-content .sky-settings:not([open]){top:120px}
+ #sky-content .sky-eyebrow{display:none}
+ #sky-content .sky-actions button{min-height:40px}
+ #sky-content .sky-notice{font-size:12px!important;line-height:1.2!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #sky-content > :is(.sky-heading,.sky-foot,[data-sky-observer-host]){transition:none}
+ #sky-content .sky-meteor{animation:none;transform:rotate(-26deg);top:45%;left:53%}
+}

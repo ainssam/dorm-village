@@ -39,7 +39,7 @@ def noise(rng, n, smooth=1):
 def voice(inst, key, length, rng):
     # Every oscillator starts from silence and rings across the loop boundary.
     sustain = inst in ("reed", "bow", "flute")
-    tail = dict(box=1.15, rose=.48, wood=.34, bow=.38, nylon=.34).get(inst, .16)
+    tail = dict(box=1.15, rose=.48, wood=.34, bow=.38, nylon=.34, piano=1.06).get(inst, .16)
     t = np.arange(round(SR*(length+tail)))/SR
     f = pitch(key) * rng.uniform(.999, 1.001)
     p = TAU*f*t
@@ -47,7 +47,17 @@ def voice(inst, key, length, rng):
         # Vibrato that grows gently as the phrase settles.
         p += .00072*f*sin(TAU*rng.uniform(4.4, 5.4)*t)*(1-exp(-6*t))
     attack = .004
-    if inst == "rose":
+    if inst == "piano":
+        # Soft hammer, a slowly beating pair of strings, then shorter, slightly
+        # stretched upper partials. Bass strings keep ringing under the melody.
+        attack = .011
+        decay = .72 + .00094*f
+        y = (.70*sin(p)+.30*sin(1.00145*p))*exp(-decay*t)
+        y += .39*sin(2.001*p)*exp(-(decay+.9)*t)
+        y += .18*sin(3.006*p)*exp(-(decay+2.1)*t)
+        y += .068*sin(4.014*p)*exp(-(decay+4.3)*t)
+        y += .019*noise(rng,len(t),17)*exp(-64*t)
+    elif inst == "rose":
         y = sin(p + (.5*exp(-6*t)+.08)*sin(2.006*p)) + .2*sin(2*p)*exp(-7*t)
         y = y*exp(-1.37*t) + .077*sin(5.05*p)*exp(-14*t)
         attack = .009
@@ -163,7 +173,7 @@ class Score:
             hiss=noise(self.rng,self.n,13)-.47*noise(self.rng,self.n,72)
             self.mix[c]+=hiss*surf*.016
 
-    def render(self, wet, loudness):
+    def render(self, wet, loudness, bitrate="160k"):
         # Circular convolution lets late reflections spill into the next downbeat.
         n=self.n
         data=self.mix
@@ -196,7 +206,7 @@ class Score:
         data*=10**(min(loudness-before+.27,-6-peak)/20)
         dest=OUT/(self.name+".mp3")
         ff(raw+["-map_metadata","-1","-metadata","title="+self.title,"-metadata","album=도름마을",
-                "-c:a","libmp3lame","-b:a","160k","-write_xing","1",str(dest)],pcm())
+                "-c:a","libmp3lame","-b:a",bitrate,"-write_xing","1",str(dest)],pcm())
         level,top=measure(ff(["-i",str(dest)]+meter))
         dec=np.frombuffer(ff(["-v","error","-i",str(dest),"-f","f32le","pipe:1"]).stdout,"<f4").reshape(-1,2)
         assert len(dec)==n and np.isfinite(dec).all() and top < -3
@@ -374,7 +384,40 @@ def sea():
     m.render(.179,-21.3)
 
 
+def cove():
+    # The music and the moving shore have independent volume controls.
+    m=Score("moonlit-cove","달빛 포구",80,16,4,713)
+    chords=harmony("""
+    F2 C3 A3 E4 | E2 C3 G3 D4 | D2 A2 F3 C4 | C2 G2 F3 A3 |
+    Bb2 F3 A3 D4 | A2 E3 G3 C4 | G2 D3 Bb3 F4 | C2 G2 Bb3 E4 |
+    D2 A2 F3 C4 | A2 E3 A3 C4 | Bb2 F3 A3 D4 | A2 F3 A3 C4 |
+    G2 D3 Bb3 F4 | A2 E3 G3 C4 | Bb2 F3 A3 D4 | C2 G2 Bb3 E4""")
+    lead=melody("""
+    . A4 C5 - G4 - A4 - | G4 - - . E4 G4 D5 - |
+    C5 - A4 - - . F4 A4 | G4 - - - . . . . |
+    . F4 A4 - D5 - C5 - | E5 - C5 - - . A4 G4 |
+    Bb4 - - A4 G4 - D4 - | E4 - G4 - - - . . |
+    A4 C5 F5 - - E5 D5 - | C5 - E5 - A4 - - . |
+    . D5 F5 - A5 - G5 F5 | E5 - C5 - - . A4 - |
+    Bb4 - D5 - A4 - G4 - | C5 - - G4 A4 - E4 - |
+    . F4 A4 - D5 C5 A4 - | G4 - - . E4 - . .""")
+    # Return to the opening interval after a higher, more open middle phrase.
+    dynamics=(.88,.78,.83,.70,.84,.86,.77,.69,.93,.80,1,.83,.86,.76,.81,.65)
+    for i,(root,low,mid,top) in enumerate(chords):
+        t=4*i
+        m.note("piano",t,root,3.45,.145,-.19)
+        m.note("piano",t+.52,low,2.72,.083,-.13)
+        m.note("piano",t+1.16,mid,2.10,.092,-.05)
+        if i not in (3,7,15):
+            m.note("piano",t+1.96,top,1.55,.065,.03)
+            m.note("piano",t+3.02,mid,.84,.055,-.05)
+        else:
+            m.chord("piano",t+2.04,[mid,top],1.32,.062,.05,.068)
+        m.tune(i,lead[i],"piano",.256*dynamics[i],.15)
+    m.render(.24,-21.8,"128k")
+
+
 if __name__=="__main__":
-    songs={"cafe-cream":cafe,"field-sun":field,"gym-bounce":gym,"cloud-carousel":cloud,"sea-breeze":sea}
+    songs={"cafe-cream":cafe,"field-sun":field,"gym-bounce":gym,"cloud-carousel":cloud,"sea-breeze":sea,"moonlit-cove":cove}
     for name in (sys.argv[1:] or songs):
         songs[name]()

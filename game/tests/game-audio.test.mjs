@@ -14,3 +14,47 @@ test('stale decode cannot revive during BFCache return, but its bounded cache ca
 test('an in-flight asynchronous resume cannot recreate playback after ordinary disposal',async()=>{const h=lifecycleAudio();await h.audio.setEnabled(true);await settle();await h.audio.suspend();h.setResumeMode('defer');const pending=h.audio.resume();await settle();assert.equal(h.resumePending,1);h.audio.dispose();h.releaseResume();assert.equal(await pending,false);assert.equal(h.sources.filter(s=>s.started&&!s.stopped).length,0);});
 test('a delayed suspend is serialized before a pageshow resume and leaves one live loop',async()=>{const h=lifecycleAudio();await h.audio.setEnabled(true);await settle();assert.equal(h.audio.snapshot().playing,'windowlight');h.setSuspendMode('defer');const suspending=h.audio.suspend();await settle();assert.equal(h.suspendPending,1);assert.equal(h.contexts[0].state,'running','the fake deliberately delays the state transition');const returning=h.audio.resume();h.releaseSuspend();assert.equal(await suspending,true);assert.equal(await returning,true);await settle();assert.equal(h.contexts[0].state,'running');assert.equal(h.sources.filter(s=>s.started&&!s.stopped).length,1);assert.equal(h.contexts.length,1);h.audio.dispose();});
 test('a focus-visible resume waits for delayed suspend before synchronizing audio',async()=>{const h=lifecycleAudio();await h.audio.setEnabled(true);await settle();h.setSuspendMode('defer');const suspending=h.audio.suspend();await settle();assert.equal(h.suspendPending,1);h.audio.setHidden(false);h.releaseSuspend();assert.equal(await suspending,true);await settle();assert.equal(h.contexts[0].state,'running');assert.equal(h.sources.filter(s=>s.started&&!s.stopped).length,1);assert.equal(h.contexts.length,1);h.audio.dispose();});
+
+test('night walk keeps one score, restarts on first burst and resumes the original room',async()=>{
+ const h=harness(),a=h.audio;
+ a.setRoom('park');
+ await a.night('sea');
+ assert.equal(h.creations(),0);
+ await a.setEnabled(true);
+ assert.equal(a.snapshot().playing,'moonlit-cove');
+ const loop=h.sources.at(-1);
+ for(const place of ['rain','fire','show'])await a.night(place);
+ assert.equal(h.sources.at(-1),loop);
+ await a.night('show',true);
+ assert.equal(loop.stopped,true);
+ assert.equal(h.sources.filter(s=>s.started&&!s.stopped).length,1);
+ a.setHidden(true);
+ assert.equal(a.snapshot().playing,null);
+ await a.night('sky');
+ assert.equal(a.snapshot().playing,null);
+ await a.resume();
+ assert.equal(a.snapshot().playing,'moonlit-cove');
+ await a.night(null);
+ assert.equal(a.snapshot().playing,'clover-waltz');
+ await a.setEnabled(false);
+ await a.night('show',true);
+ assert.equal(a.snapshot().playing,null);
+ assert.equal(h.creations(),1);
+ a.dispose();
+});
+test('ocean and rain use an independent loop with a short, bounded fade on exit',async()=>{
+ const {shoreSound}=await import('../dist/audio/shore-sound.js');
+ const node=()=>({connect(){},disconnect(){}}),timeline=[];
+ const c={currentTime:0,createBuffer:()=>({getChannelData:()=>new Float32Array(22050*12)}),
+  createBiquadFilter(){return {...node(),frequency:{}};},
+  createGain(){return {...node(),gain:{value:0,setValueAtTime(){},cancelScheduledValues(){},linearRampToValueAtTime(value,time){timeline.push([value,time]);}}};},
+  createBufferSource(){return {...node(),start(){timeline.push(this.loop);},stop(at){timeline.push(at);this.onended();}};}
+ };
+ for(const rain of [true,false]){
+  const stop=shoreSound(c,{},rain);
+  assert.equal(timeline[1],true);assert.ok(timeline[0][0]>0);
+  c.currentTime=1;stop();
+  assert.deepEqual(timeline.slice(-2),[[0,1.18],1.2]);
+  timeline.length=0;c.currentTime=0;
+ }
+});

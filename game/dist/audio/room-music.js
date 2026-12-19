@@ -4,7 +4,8 @@ export const newTracks=[
  {id:'field-sun',title:'햇살 응원단',genre:'응원가',mood:'기분 좋게 달리는 리듬',seconds:48},
  {id:'gym-bounce',title:'통통 체육관',genre:'댄스',mood:'발끝이 들썩이는 박자',seconds:42.86},
  {id:'cloud-carousel',title:'구름 회전목마',genre:'오르골 왈츠',mood:'구름 사이로 빙글빙글',seconds:40},
- {id:'sea-breeze',title:'수평선의 바람',genre:'어쿠스틱',mood:'물결 위로 부는 산들바람',seconds:48}
+ {id:'sea-breeze',title:'수평선의 바람',genre:'어쿠스틱',mood:'물결 위로 부는 산들바람',seconds:48},
+ {id:'moonlit-cove',title:'달빛 포구',genre:'피아노 소품',mood:'달빛 아래 천천히 번지는 건반 소리',seconds:48}
 ];
 const groups={
  'cafe-cream':['bakeryCafe','homeKitchen'],

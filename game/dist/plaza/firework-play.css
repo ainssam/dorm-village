@@ -1,0 +1,25 @@
+/* Keep repeat reachable from the normal camp strip and through the encore. */
+.plaza-panel [data-plaza-repeat]{
+ white-space:nowrap;min-width:59px;min-height:44px;background:#fff5cd;color:#604330;
+}
+.plaza-panel [data-plaza-repeat]::before{content:'↻';display:inline-block;margin-right:3px}
+.plaza-panel [data-plaza-repeat][aria-pressed=true]{
+ color:#224c42;background:#bde6cc;border-color:#69a887;box-shadow:inset 0 2px 0 #68a37b66
+}
+#stage .plaza-panel[data-mode="controls"] .plaza-actions{
+ display:grid;grid-template-columns:1fr 1fr;gap:8px;
+}
+#stage .plaza-panel[data-mode="controls"] .plaza-actions [data-plaza-sit]{grid-column:1/-1}
+#stage .plaza-panel:is([data-mode="show"],[data-mode="seat"]){gap:5px;align-items:center}
+#stage .plaza-panel:is([data-mode="show"],[data-mode="seat"]) button{
+ white-space:nowrap;min-height:44px;font-size:15px;padding:5px 10px;
+}
+#stage .plaza-panel[data-mode="show"] .plaza-audio label{margin:0 5px;gap:4px}
+@media(max-width:550px){
+ #stage .plaza-panel:is([data-mode="show"],[data-mode="seat"]){padding:5px;gap:4px}
+ #stage .plaza-panel:is([data-mode="show"],[data-mode="seat"]) button{
+  font-size:14px;min-width:44px;padding-inline:clamp(4px,1.6vw,8px);
+ }
+ #stage .plaza-panel[data-mode="show"] .plaza-audio label{font-size:0;gap:0;margin:0 4px}
+ #stage .plaza-panel[data-mode="show"] .plaza-audio input{width:clamp(65px,21vw,100px)}
+}

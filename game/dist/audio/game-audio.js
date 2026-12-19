@@ -1,3 +1,4 @@
+import {shoreSound} from './shore-sound.js';
 import {roomTrack,newTracks} from './room-music.js';
 import {playVillageEffect} from './village-effects.js';
 export const MUSIC_TRACKS=Object.freeze([{id:'windowlight',title:'창가의 작은 빛',genre:'피아노 소품',mood:'따뜻한 건반과 느슨한 숨',seconds:43.64},{id:'pocket-kites',title:'주머니 속 연',genre:'스윙 재즈',mood:'통통 튀는 전자 건반과 리듬',seconds:36.92},{id:'afterglow-paperboats',title:'노을 종이배',genre:'앰비언트',mood:'느린 신시사이저와 맑은 울림',seconds:42.35},{id:'clover-waltz',title:'클로버 왈츠',genre:'포크 왈츠',mood:'세 박자 현악기 뜯는 소리',seconds:40},{id:'pixel-parade',title:'픽셀 행진',genre:'8비트 칩튠',mood:'경쾌한 펄스 음색과 전자 드럼',seconds:38.4},...newTracks]);
@@ -7,9 +8,22 @@ export function createGameAudio({Audio=globalThis.AudioContext||globalThis.webki
  let context=null,output=null,alive=true,enabled=false,room='courtyard',hidden=false,unlocked=false,current=null,request=0,listening=null,listeningVolume=.7,error='',pending=null,audioTransition=Promise.resolve(),audioTransitionCount=0;const blocks=new Set(),buffers=new Map();
  let music=.65,effects=.72,fxBus=null,lastEffect='',lastTime=-1;
  const offsets=new Map();
+ let nightMode=null,surf=null,surfMode=null;
+ const score=()=>nightMode?'moonlit-cove':roomTrack(room);
+ function night(mode,reset=false){
+  if(nightMode===mode&&!reset)return;
+  nightMode=mode;
+  if(reset){
+   if(current?.id==='moonlit-cove'&&current.kind==='bgm')stop();
+   offsets.delete('moonlit-cove');
+  }
+  return sync();
+ }
  const clamp=v=>Math.max(0,Math.min(1,Number(v)||0));
  function persist(){try{storage?.setItem('dormi-audio-v1',JSON.stringify({enabled,music,effects}));}catch{}}
  function updateBus(){
+  const coast=alive&&enabled&&effects&&unlocked&&!hidden&&!listening&&!blocks.size&&['sea','rain'].includes(nightMode)?nightMode:null;
+  if(coast!==surfMode){surf?.();surfMode=coast;surf=coast?shoreSound(context,fxBus,coast==='rain'):null;}
   if(fxBus)fxBus.gain.value=alive&&enabled&&!hidden&&!listening?effects:0;
  }
  function setLevels(levels){
@@ -26,12 +40,12 @@ export function createGameAudio({Audio=globalThis.AudioContext||globalThis.webki
  try{const saved=JSON.parse(storage?.getItem('dormi-audio-v1')??'null');enabled=saved?.enabled===true;
   if(Number.isFinite(saved?.music))music=clamp(saved.music);
   if(Number.isFinite(saved?.effects))effects=clamp(saved.effects);}catch{}
- const state=()=>({enabled,unlocked,music,effects,track:roomTrack(room),playing:current?.id??null,listening:listening?{...listening}:null,error});const notify=()=>onState(state());
+ const state=()=>({enabled,unlocked,music,effects,track:score(),playing:current?.id??null,listening:listening?{...listening}:null,error});const notify=()=>onState(state());
  function stop(){request++;pending=null;if(current){const s=current;current=null;
   if(s.kind==='bgm'&&s.source.buffer?.duration){
    offsets.set(s.id,(s.offset+(context.currentTime-s.started))%s.source.buffer.duration);
   }try{s.source.stop();}catch{}s.source.disconnect();s.gain.disconnect();}}
- function desired(){if(!alive||!unlocked||hidden)return null;if(listening)return listening.playing?{id:listening.id,kind:'listening',volume:listeningVolume}:null;return enabled&&music>0&&!blocks.size?{id:roomTrack(room),kind:'bgm',volume:music*.46}:null;}
+ function desired(){if(!alive||!unlocked||hidden)return null;if(listening)return listening.playing?{id:listening.id,kind:'listening',volume:listeningVolume}:null;return enabled&&music>0&&!blocks.size?{id:score(),kind:'bgm',volume:music*.46}:null;}
  function decode(id){if(!buffers.has(id)){const promise=load(new URL(`./music/${id}.mp3`,import.meta.url)).then(r=>{if(!r.ok)throw Error('MusicFetch');return r.arrayBuffer();}).then(b=>context.decodeAudioData(b)).catch(e=>{buffers.delete(id);throw e;});if(buffers.size>=3)buffers.delete(buffers.keys().next().value);
   buffers.set(id,promise);}return buffers.get(id);}
  async function sync(){updateBus();const want=desired();if(!want){stop();notify();return;}if(current?.id===want.id&&current.kind===want.kind){if(current.volume!==want.volume){
@@ -72,7 +86,7 @@ export function createGameAudio({Audio=globalThis.AudioContext||globalThis.webki
   bell.connect(level);level.connect(fxBus);bell.onended=()=>{bell.disconnect();level.disconnect();};
   bell.start(now);bell.stop(now+.22);
  }
- return{chime,effect,setLevels,snapshot:state,unlock:gestureUnlock,async gesture(){if(!alive||!enabled)return;if(context?.state!=='running'||audioTransitionCount)await gestureUnlock();else unlocked=true;await sync();},async setEnabled(value){enabled=!!value;
+ return{night,chime,effect,setLevels,snapshot:state,unlock:gestureUnlock,async gesture(){if(!alive||!enabled)return;if(context?.state!=='running'||audioTransitionCount)await gestureUnlock();else unlocked=true;await sync();},async setEnabled(value){enabled=!!value;
   if(enabled&&!music&&!effects){music=.65;effects=.72;}
-  persist();updateBus();if(enabled)await gestureUnlock();await sync();},setRoom(id){if(room===id)return;room=id;sync();},block(reason,value){value?blocks.add(reason):blocks.delete(reason);sync();},setHidden(value){const wasHidden=hidden;hidden=!!value;if(hidden&&listening)listening.playing=false;if(hidden){void sync();return;}if(wasHidden){void resumeContext().then(ok=>{if(ok&&!hidden)void sync();});return;}void sync();},suspend(){if(!alive)return Promise.resolve(false);hidden=true;if(listening){listening.playing=false;listening=null;}stop();const target=context;const suspended=serializeAudio(async()=>{if(!alive||!target||context!==target||!hidden||target.state!=='running')return false;try{await target.suspend?.();}catch{}return alive&&context===target&&target.state!=='running';});notify();return suspended;},async resume(){if(!alive)return false;hidden=false;if(!enabled||!unlocked){await sync();return false;}const resumed=await resumeContext();if(!resumed){await sync();return false;}await sync();return !!current&&context?.state==='running';},async listen(id){if(!alive||!ids.has(id))return false;const selection={id,playing:true};listening=selection;stop();const ready=await gestureUnlock();if(!alive||listening!==selection)return false;if(!ready)selection.playing=false;await sync();return !!current&&current.id===id&&current.kind==='listening';},pauseListening(){if(listening)listening.playing=false;sync();},stopListening(){listening=null;stop();sync();},setListeningVolume,dispose(){if(!alive)return;alive=false;stop();buffers.clear();fxBus?.disconnect();output?.disconnect();context?.close?.();notify();}};
+  persist();updateBus();if(enabled)await gestureUnlock();await sync();},setRoom(id){if(room===id)return;room=id;sync();},block(reason,value){value?blocks.add(reason):blocks.delete(reason);sync();},setHidden(value){const wasHidden=hidden;hidden=!!value;if(hidden&&listening)listening.playing=false;if(hidden){void sync();return;}if(wasHidden){void resumeContext().then(ok=>{if(ok&&!hidden)void sync();});return;}void sync();},suspend(){if(!alive)return Promise.resolve(false);hidden=true;if(listening){listening.playing=false;listening=null;}updateBus();stop();const target=context;const suspended=serializeAudio(async()=>{if(!alive||!target||context!==target||!hidden||target.state!=='running')return false;try{await target.suspend?.();}catch{}return alive&&context===target&&target.state!=='running';});notify();return suspended;},async resume(){if(!alive)return false;hidden=false;if(!enabled||!unlocked){await sync();return false;}const resumed=await resumeContext();if(!resumed){await sync();return false;}await sync();return !!current&&context?.state==='running';},async listen(id){if(!alive||!ids.has(id))return false;const selection={id,playing:true};listening=selection;stop();const ready=await gestureUnlock();if(!alive||listening!==selection)return false;if(!ready)selection.playing=false;await sync();return !!current&&current.id===id&&current.kind==='listening';},pauseListening(){if(listening)listening.playing=false;sync();},stopListening(){listening=null;stop();sync();},setListeningVolume,dispose(){if(!alive)return;alive=false;updateBus();stop();buffers.clear();fxBus?.disconnect();output?.disconnect();context?.close?.();notify();}};
 }

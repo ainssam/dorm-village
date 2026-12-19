@@ -19,7 +19,7 @@ export function createCampViewModes({sourceCamera,getReturnViewport=()=>null,get
   if(!sourceCamera?.isOrthographicCamera)throw new TypeError('Camp modes require the existing orthographic camera');
   const camera=sourceCamera.clone(),interiorBackground=new THREE.Color('#d9ccb7'),seaSky=new THREE.Color();
   let alive=true,phase='idle',mode=null,modeKey=null,elapsed=0,duration=.8,start=null,destination=null,width=1,height=1,inside=false,paused=false,sceneRef=null,chair=null,suppressedKey=null,lastRequestedKey=null,focusPosition={x:TENT.x,z:TENT.z};
-  let seaGaze=null,showHandoff=null;
+  let seaGaze=null,showHandoff=null,seascape='live';
   const releaseSea=()=>{seaGaze?.dispose();seaGaze=null;};
   const coastZ=()=>Math.max(PLAZA.launch.z,...VILLAGE_LAYOUT.island.shorePolygon.map(p=>p[1]*1.05))+.8;
   const active=()=>phase!=='idle';
@@ -77,14 +77,36 @@ export function createCampViewModes({sourceCamera,getReturnViewport=()=>null,get
   function begin(next,frame){phase=next;elapsed=0;start=read(camera);destination=frame;const angle=start.quaternion.angleTo(destination.quaternion),distance=start.position.distanceTo(destination.position);duration=Math.min(6.5,Math.max(1,angle*1.5/(65*Math.PI/180),distance*1.5/12));if(reduced){apply(destination);if(next==='exiting')finish();else phase='active';}}
   function enter(next,key,nextChair){
     const wasActive=active();if(!wasActive){camera.copy(sourceCamera);apply(sourceFrame());}
-    mode=next;modeKey=key;chair=nextChair;if(next==='beach'){seaGaze??=createOceanView({camera,mood:getMood(),centerX:chair.anchor.x,coastZ:coastZ(),waterY:VILLAGE_LAYOUT.island.waterY});}else releaseSea();begin('entering',destinationFrame());if(!wasActive)onActiveChange(true);
+    mode=next;modeKey=key;chair=nextChair;
+    const frame=destinationFrame();
+    if(next==='beach'){
+      // Cut on the seated pose. Turning the high village camera through 180°
+      // otherwise points past the finite sea for most of the transition.
+      apply(frame);
+      camera.position.y-=(frame.top-frame.bottom)*.048;
+      seaGaze??=createOceanView({camera,mood:getMood(),seascape,centerX:chair.anchor.x,coastZ:coastZ(),waterY:VILLAGE_LAYOUT.island.waterY});
+    }else releaseSea();
+    begin('entering',frame);if(!wasActive)onActiveChange(true);
   }
-  function exit(){if(!active()||phase==='exiting')return;begin('exiting',sourceFrame());}
+  function exit(){
+    if(!active()||phase==='exiting')return;
+    if(mode!=='beach'){begin('exiting',sourceFrame());return;}
+    const frame=read(camera);
+    frame.position.y-=(frame.top-frame.bottom)*.025;
+    begin('exiting',frame);duration=.34;
+  }
   function cancel({suppressReentry=true,preserveHandoff=false}={}){if(!preserveHandoff)showHandoff?.dispose();if(suppressReentry)suppressedKey=lastRequestedKey;else suppressedKey=null;if(active())finish();inside=false;paused=false;}
   const api={
     get camera(){return active()?camera:null;},
     get active(){return active();},
     get mode(){return mode;},
+    get seascape(){return seascape;},
+    setSeascape(value){
+      if(!alive||!['live','sunset','rain','night'].includes(value))return false;
+      seascape=value;
+      seaGaze?.update(0,{seascape,reduced,paused,mood:getMood()});
+      return true;
+    },
     get blocksMovement(){return mode==='beach'&&phase==='exiting';},
     update({roomId,position,activity=null,activityState=null,paused:nextPaused=false,scene=sceneRef}={}){
       if(!alive)return;
@@ -107,6 +129,10 @@ export function createCampViewModes({sourceCamera,getReturnViewport=()=>null,get
     fit(w,h){
       if(!alive||!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0)return;
       if(width===w&&height===h)return;width=w;height=h;
+      if(mode==='beach'){
+        if(phase!=='exiting'){apply(destinationFrame());phase='active';}
+        return;
+      }
       if(active())begin(phase==='exiting'?'exiting':'entering',phase==='exiting'?sourceFrame():destinationFrame());
     },
     tick(dt){
@@ -126,7 +152,7 @@ export function createCampViewModes({sourceCamera,getReturnViewport=()=>null,get
         // Preserve the sky owner's texture and lighting. Only this synchronous
         // draw gets a gentle horizon tint derived from the current actual sea.
         const tint=seaHorizon(scene),oldBackground=scene.background;
-        seaGaze?.update(0,{reduced,paused,camera,mood:getMood(),waterColor:tint??undefined});
+        seaGaze?.update(0,{reduced,paused,camera,seascape,mood:getMood(),waterColor:tint??undefined});
         if(seaGaze)scene.add(seaGaze.root);if(tint)scene.background=tint;
         try{return draw(camera);}finally{if(tint&&scene.background===tint)scene.background=oldBackground;if(seaGaze?.root.parent===scene)scene.remove(seaGaze.root);}
       }
@@ -147,7 +173,7 @@ export function createCampViewModes({sourceCamera,getReturnViewport=()=>null,get
     },
     resumeFrom(frame){return showHandoff?.resumeFrom(frame)??false;},
     cancel,
-    snapshot:()=>({seaCue:seaGaze?.snapshot()??null,active:active(),mode,phase,duration,inside,paused,activityId:mode==='beach'?modeKey:null,isolated:mode==='tent'&&phase!=='exiting',width,height}),
+    snapshot:()=>({seaCue:seaGaze?.snapshot()??null,seascape,active:active(),mode,phase,duration,inside,paused,activityId:mode==='beach'?modeKey:null,isolated:mode==='tent'&&phase!=='exiting',width,height}),
     dispose(){if(!alive)return;cancel({suppressReentry:false});alive=false;sceneRef=null;}
   };
   return api;

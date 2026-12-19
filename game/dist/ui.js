@@ -154,10 +154,10 @@ export function setupUI(callbacks){
    dispatch:callbacks.decorate,day:kstDay,openJournal:tab=>api.switchTo(()=>journal(tab))});
  }
  function sky(options={}){
-  if(!canOpenModal())return false;const variant=options?.variant==='telescope'?'telescope':'sky';let view=null,closed=false,validateObservation=null;const initialState=skyObservation,releaseRest=variant==='telescope'?callbacks.prepareTelescope?.():callbacks.prepareSky?.();
+  if(!canOpenModal())return false;const healing=options?.healing===true;const variant=options?.variant==='telescope'?'telescope':'sky';let view=null,closed=false,validateObservation=null;const initialState=skyObservation,releaseRest=variant==='telescope'?callbacks.prepareTelescope?.():callbacks.prepareSky?.();
   open(skyViewerHTML({variant}),'sky-viewer',()=>{closed=true;try{const accepted=validateObservation?.(view?.observationState?.());if(accepted)skyObservation=accepted;}catch{}view?.dispose();view=null;releaseRest?.();});
   const generation=modalGeneration,skyHost=$('#sky-content'),current=()=>!closed&&dialog.open&&modalGeneration===generation&&$('#sky-content')===skyHost;
-  Promise.resolve().then(callbacks.loadSkyViewer??(()=>import('./world/sky-viewer.js'))).then(module=>{if(!current())return;const options=variant==='telescope'?{variant}:{};if(initialState)options.initialState=initialState;view=module.mountSkyViewer(skyHost,Object.keys(options).length?options:undefined);if(!current()){view.dispose();view=null;}else validateObservation=module.validObservationState;}).catch(()=>{if(current()){const status=skyHost.querySelector('[data-sky-clock]');if(status)status.textContent='하늘을 열지 못했어요. 닫고 다시 열어 주세요.';}});
+  Promise.resolve().then(callbacks.loadSkyViewer??(()=>import('./world/sky-viewer.js'))).then(module=>{if(!current())return;const options=variant==='telescope'?{variant}:{};if(healing)options.healing=true;if(initialState)options.initialState=initialState;view=module.mountSkyViewer(skyHost,Object.keys(options).length?options:undefined);if(!current()){view.dispose();view=null;}else validateObservation=module.validObservationState;}).catch(()=>{if(current()){const status=skyHost.querySelector('[data-sky-clock]');if(status)status.textContent='하늘을 열지 못했어요. 닫고 다시 열어 주세요.';}});
  }
  function map(){
   if(!canOpenModal())return false;

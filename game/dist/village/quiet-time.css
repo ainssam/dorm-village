@@ -1,0 +1,96 @@
+#hud-panel #quiet-open{
+ display:grid;grid-template-columns:42px 1fr;gap:1px 6px;text-align:left;width:100%;
+ margin:9px 0;padding:7px 10px;border:2px solid #fffbe4;border-radius:19px;
+ background:radial-gradient(circle at 92% 24%,#ffedac 1px,transparent 2px),radial-gradient(circle at 86% 42%,#fff7d5 1.5px,transparent 2px),linear-gradient(105deg,#364875,#6764a2);color:#fffdf5;box-shadow:0 3px #a89dbb;
+}
+#quiet-open strong{font:20px/1.18 var(--story-face)}
+#quiet-open small{font:600 13px/1.4 Pretendard,sans-serif}
+#quiet-open span{grid-row:span 2;text-align:center;color:#ffdd88;font:900 37px/1.1 serif;transform:rotate(-26deg)}
+#modal.quiet-picker{width:min(456px,calc(100vw - 22px));border:4px solid #fffef8;border-radius:32px;background:#fff6df;color:#54442e;box-shadow:var(--paper-shadow)}
+#modal.quiet-picker #modal-content{padding:clamp(12px,4vw,22px)}
+#modal.quiet-picker #modal-title{font:32px/1.2 var(--story-face);margin:0 55px 0 0;color:#474470}
+#modal.quiet-picker p{margin:3px 0 13px;font-size:15px;color:#6f533f}
+#modal.quiet-picker button:not(.modal-x){
+ padding:0;overflow:hidden;color:#553d32;border:2px solid white;border-radius:20px;background:#fffdf5;box-shadow:0 3px #dfc698;font:20px/1.26 var(--story-face);
+}
+#modal.quiet-picker button:active{transform:translateY(2px)}
+#modal.quiet-picker button:focus-visible,#quiet-dock button:focus-visible{outline:3px solid #2b9faf;outline-offset:2px}
+.quiet-picks{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}
+.quiet-picks strong{display:block;font-weight:normal;margin-top:5px}
+#modal.quiet-picker small{display:block;font:600 clamp(11.5px,3.35vw,13px)/1.5 Pretendard,sans-serif;word-break:keep-all}
+.quiet-picks small{margin:0 1px 9px}
+.quiet-picks i,.quiet-picks em{display:block;position:relative}
+.quiet-picks i{
+ height:clamp(60px,11vh,99px);overflow:hidden;
+ background:radial-gradient(ellipse 85% 32% at 50% 106%,#58698b 97%,transparent 100%),linear-gradient(#243668,#7f89b7);
+}
+.quiet-picks i::before,.quiet-picks i::after,.quiet-picks em::before,.quiet-picks em::after{content:'';position:absolute}
+.quiet-picks i::before{
+ width:3px;height:3px;left:9%;top:23%;border-radius:50%;background:#ffe7ac;
+ box-shadow:21px -6px #fff7dd,42px 4px #fff,84px 6px #fff7dd,106px -7px #fff7c0,100px 28px #fff,145px -3px #fff,16px 26px #fff8b1,4px 16px #fff,137px 13px #fff;
+}
+.quiet-picks em{position:absolute;bottom:50%;left:50%}
+.quiet-picks [data-quiet=fire] i{background:radial-gradient(ellipse 90% 44% at 50% 111%,#bd7756 20%,#734454 98%,transparent 100%),radial-gradient(circle at 50% 65%,#ffb36e,#a95e6e 37%,#494275 80%)}
+.quiet-picks [data-quiet=fire] em::before,.quiet-picks [data-quiet=fire] em::after{
+ width:49px;height:10px;top:14px;left:-24px;border-radius:45px;background:radial-gradient(circle at 11% 50%,#9e5537 1px,#fbc78a 2px 4px,#783c2f 5px);transform:rotate(16deg)
+}
+.quiet-picks [data-quiet=fire] em::after{transform:scaleX(-1) rotate(16deg)}
+.quiet-picks [data-quiet=fire] i::after{width:32px;height:32px;border-radius:65% 0 60% 50%;background:radial-gradient(circle at 27% 75%,#fff0a0 9px,#ffbf50 10px 16px,#ff7342 17px);transform:rotate(-45deg);left:calc(50% - 16px);bottom:calc(50% - 13px)}
+.quiet-picks [data-quiet=sea] i{background:radial-gradient(circle at 55% 58%,#fff1b2 17px,transparent 18px),linear-gradient(#bd91c4,#ffb488 56%,#f5d396)}
+.quiet-picks [data-quiet=sea] i::after{inset:59% 0 0;background:linear-gradient(120deg,transparent 42%,#fff5c280 54%,transparent 66%),linear-gradient(#6b96b4,#3891a3)}
+.quiet-picks [data-quiet=sea] em{z-index:1;bottom:29%;left:29%;width:30px;height:8px;border-radius:2px 2px 20px 20px;background:#894250}
+.quiet-picks [data-quiet=sea] em::before{left:1px;bottom:10px;border:12px solid transparent;border-width:24px 0 0 15px;border-left-color:#fff5d5;transform:scaleX(-1)}
+.quiet-picks [data-quiet=sea] em::after{width:27px;height:2px;background:#fff9d6;border-radius:12px;left:29px;top:7px;box-shadow:12px -6px #ffe5ad,-44px 8px #ffefbc,58px 4px #fff9c7}
+.quiet-picks [data-quiet=show] i{background:linear-gradient(#332453,#76437d 82%,#4e476f 83%)}
+.quiet-picks [data-quiet=show] em,.quiet-picks [data-quiet=show] i::after{
+ width:55px;height:55px;top:calc(47% - 27px);left:calc(42% - 28px);border-radius:50%;
+ background:radial-gradient(circle,#fff6c4 3px,transparent 8px),repeating-conic-gradient(#ffda72 0deg 7deg,transparent 8deg 21deg);
+ mask:radial-gradient(#000 49%,transparent 50% 58%,#000 60% 68%,transparent 69%)
+}
+.quiet-picks [data-quiet=show] i::after{transform:translate(34px,7px) scale(.72);background:repeating-conic-gradient(#ffacc4 0deg 10deg,transparent 11deg 27deg)}
+.quiet-picks [data-quiet=sky] em{width:37px;height:37px;border-radius:50%;transform:translate(-47%,-50%);top:43%;box-shadow:-10px 5px #ffe194}
+.quiet-picks [data-quiet=sky] i::after{content:'✦';font:24px/1 serif;color:#ffefa9;left:55%;top:30%;text-shadow:16px 9px 14px #fff0ac}
+#modal.quiet-picker button[data-quiet=tour]:not(.modal-x){width:100%;margin:15px 0 8px;background:#484978;color:#ffefbe;padding:9px;box-shadow:0 3px #292e52}
+#modal.quiet-picker [data-quiet=tour] b{font-weight:normal;font-size:22px}
+#modal.quiet-picker [data-quiet=tour] small{color:#fff9ec}
+.quiet-info{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:9px}
+#modal.quiet-picker .quiet-info button{font-size:16px;background:#e3eac9;min-height:44px;padding:4px 10px;white-space:nowrap}
+#auto-stroll #night-stroll{white-space:nowrap;background:#4d5087;color:#fff9ca}
+#stage:is([data-quiet],[data-quiet-idle]) :is(.scene-top,.scene-tools,.bottom-controls,.plaza-panel,#message,#activity-note,#camera-mouse-help,#rest-sky-open,#nearby-hint,.activity-guide),
+body:has(#stage:is([data-quiet],[data-quiet-idle])) .topbar,body:has(#stage:is([data-quiet],[data-quiet-idle])) footer:not(:has(#save-retry:not([hidden]))){
+ opacity:0!important;visibility:hidden!important;pointer-events:none!important
+}
+#stage[data-quiet] #world-viewport{pointer-events:none}
+#quiet-dock{position:absolute;inset:0;pointer-events:none;z-index:38;transition:opacity .45s}
+#quiet-dock[hidden],#quiet-dock [hidden]{display:none!important}
+#stage[data-quiet-idle] #quiet-dock{opacity:0}
+#stage[data-quiet-idle] #quiet-dock button{pointer-events:none}
+#quiet-dock div{position:absolute;display:flex;align-items:center;justify-content:center;gap:5px;left:50%;transform:translateX(-50%);padding:6px;max-width:calc(100% - 12px);background:#242c50df;border-radius:28px;border:1px solid #fff5da77;box-shadow:0 2px 14px #19143822;white-space:nowrap}
+.quiet-bar{bottom:max(16px,env(safe-area-inset-bottom))}
+.quiet-coast{top:max(17px,env(safe-area-inset-top))}
+#stage:not([data-quiet]) .quiet-coast{top:var(--hud-mission-top,100px)}
+#quiet-dock b{font:18px/1.22 var(--story-face);color:#fff2ca;margin:0 6px}
+#quiet-dock button,#modal .sky-holds button{min-height:42px;pointer-events:auto;border:1px solid #fff8d5aa;border-radius:20px;background:#f6f0df;color:#383756;font:17px/1 var(--story-face);padding:5px 12px;box-shadow:none}
+#quiet-dock [aria-pressed=true],#quiet-dock [data-quiet-hold]{background:#ffe2a7}
+#quiet-dock [data-quiet-end]{color:#fff9e8;background:transparent}
+#modal .sky-holds{display:flex;gap:5px;margin-top:5px}
+#modal .sky-holds button{padding:3px 11px;min-height:34px;font-size:15px}
+@media(max-width:430px){
+ #quiet-dock button{font-size:16px;padding:5px 9px}
+ #quiet-dock b{font-size:16px;margin:0 2px}
+ #auto-stroll span{display:none}
+}
+@media(max-width:366px){#quiet-dock .quiet-bar b{display:none}#quiet-dock button{padding:4px 7px}#auto-stroll:not([hidden]){gap:5px}}
+@media(prefers-reduced-motion:reduce){#quiet-dock{transition:none}}
+#stage[data-by-fire]:not([data-quiet=show]) #world-viewport::after{
+ content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:radial-gradient(ellipse 70% 35% at 50% 54%,#ffb55f12,transparent 50%,#1e173426 77%,#10173661 185%),linear-gradient(0deg,#12203c8f,transparent 40%);
+}
+#sky-content:has(.sky-holds) .sky-settings:not([open]){top:185px}
+@media(max-height:600px){
+ #sky-content:has(.sky-holds) .sky-settings:not([open]){top:147px}
+}
+@media(min-width:580px) and (max-height:530px){
+ #sky-content .sky-holds{position:absolute;top:4px;left:48%}
+ #sky-content:has(.sky-holds) .sky-settings:not([open]){top:54px;left:auto;right:20px}
+}

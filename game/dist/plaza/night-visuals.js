@@ -91,8 +91,11 @@ export function createNightVisuals(parent,{plaza,quality='high',reduced=false,ma
  return {root,update(state,{quality:q=quality,reduced:lowMotion=reduced,dpr=1,camera=null,viewportHeight=600}={}){
   if(!alive)return;const clock=Number.isFinite(state?.clock)?state.clock:0;
   if(camera){camera.updateMatrixWorld();right.setFromMatrixColumn(camera.matrixWorld,0).normalize();up.setFromMatrixColumn(camera.matrixWorld,1).normalize();right.toArray(r);up.toArray(u);}
-  veil.update(state?.fireworks?.elapsed??-1,24,{clock,showPreparing:!!state?.showPreparing,showSkyReady:!!state?.showSkyReady});
-  writeFlame(fire,clock,!!state?.burning,{reduced:lowMotion,quality:q});writeFireworks(fireworks,state?.fireworks?.elapsed??-1,{right:r,up:u,reduced:lowMotion,quality:q,compact:!!camera?.isOrthographicCamera&&(camera.right-camera.left)/(camera.top-camera.bottom)<.75});
+  // Keep a single night sky through every encore, even if the first camera
+  // was already on the show and had no pre-warming frame.
+  const show=state?.fireworks;
+  veil.update(show?.round>0?Math.max(1,show.elapsed):show?.elapsed??-1,24,{clock,showPreparing:!!state?.showPreparing,showSkyReady:!!state?.showSkyReady});
+  writeFlame(fire,clock,!!state?.burning,{reduced:lowMotion,quality:q});writeFireworks(fireworks,show?.elapsed??-1,{edition:show?.edition,right:r,up:u,reduced:lowMotion,quality:q,compact:!!camera?.isOrthographicCamera&&(camera.right-camera.left)/(camera.top-camera.bottom)<.75});
   sync(firePoints,fire,clock,lowMotion,camera,viewportHeight,dpr);sync(skyPoints,fireworks,clock,lowMotion,camera,viewportHeight,dpr);
   light.intensity=state?.burning?(lowMotion?1.38:1.38+.10*Math.sin(clock*2.35)+.06*Math.sin(clock*4.9)):0;
  },cancel,snapshot(){return {alive,flames:fire.count?fire.flameCount:0,embers:fire.emberCount,fireworks:fireworks.count,rockets:fireworks.rocketCount,staticTriangles:2,maxDynamicPoints:QUALITY.high.maxParticles+9+QUALITY.high.embers,drawCalls:3,pointLights:1,skyVeil:veil.mesh.visible,particleStages:{...fireworks.stats},overflow:fireworks.overflow};},dispose(){if(!alive)return;alive=false;cancel();veil.dispose();for(const p of [firePoints,skyPoints]){p.geometry.dispose();p.material.dispose();}root.removeFromParent();root.clear();}};
